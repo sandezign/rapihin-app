@@ -1138,7 +1138,7 @@ label.row {
   }
 }
 
-/* Assistant (Phase 4). Every result carries the AI label (D-29). */
+/* Assistant (Phase 4). Every result carries the AI label (D-37). */
 
 .visually-hidden {
   position: absolute;
@@ -1222,4 +1222,50 @@ label.row {
 
 .chat-input .icon-button:disabled {
   opacity: 0.45;
+}
+
+/* Used by Phase 5 screens: invitations and reminders */
+
+.simulated {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--info);
+  white-space: nowrap;
+  background: #e8eff7;
+  border-radius: 999px;
+}
+
+.draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Reminder settings (AI-09) */
+.toggle-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.toggle-row input {
+  width: 44px;
+  height: 26px;
+  cursor: pointer;
 }

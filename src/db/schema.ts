@@ -464,7 +464,74 @@ export const approvalRequests = sqliteTable(
   ]
 );
 
-/* Assistant (Phase 4). Only how often it was used, never what was asked (D-32). */
+/* Family (FM-02) and reminders (DC-07, RT-03, AI-07, AI-09). */
+
+/**
+ * A single-use invitation (D-09). Only a hash of the token is stored, so a
+ * copy of the database cannot be used to join a household.
+ */
+export const invitations = sqliteTable(
+  "invitations",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id").notNull(),
+    tokenHash: text("token_hash").notNull(),
+    role: text("role", { enum: MEMBER_ROLES }).notNull(),
+    invitedByMemberId: text("invited_by_member_id").notNull(),
+    expiresAt: timestamp("expires_at").notNull(),
+    acceptedAt: timestamp("accepted_at"),
+    acceptedByUserId: text("accepted_by_user_id").references(() => user.id),
+    revokedAt: timestamp("revoked_at"),
+    createdAt: timestamp("created_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("invitations_token_idx").on(table.tokenHash),
+    index("invitations_household_idx").on(table.householdId, table.expiresAt),
+    foreignKey({
+      columns: [table.householdId, table.invitedByMemberId],
+      foreignColumns: [householdMembers.householdId, householdMembers.id],
+      name: "invitations_inviter_fk",
+    }),
+    check(
+      "invitations_role_check",
+      sql`${table.role} in ('co_admin', 'member', 'limited')`
+    ),
+    check(
+      "invitations_used_once_check",
+      sql`not (${table.acceptedAt} is not null and ${table.revokedAt} is not null)`
+    ),
+  ]
+);
+
+/** In-app reminder settings, one row per member. Missing means the defaults. */
+export const memberPreferences = sqliteTable(
+  "member_preferences",
+  {
+    memberId: text("member_id").primaryKey(),
+    householdId: text("household_id").notNull(),
+    remindDue: integer("remind_due", { mode: "boolean" }).notNull(),
+    remindApprovals: integer("remind_approvals", { mode: "boolean" }).notNull(),
+    suggestions: integer("suggestions", { mode: "boolean" }).notNull(),
+    /** RT-03. Days between whole-home check-ups; null turns them off. */
+    reviewEveryDays: integer("review_every_days"),
+    lastReviewAt: timestamp("last_review_at"),
+    version: integer("version").notNull().default(1),
+    updatedAt: timestamp("updated_at").notNull(),
+  },
+  (table) => [
+    foreignKey({
+      columns: [table.householdId, table.memberId],
+      foreignColumns: [householdMembers.householdId, householdMembers.id],
+      name: "member_preferences_member_fk",
+    }),
+    check(
+      "member_preferences_interval_check",
+      sql`${table.reviewEveryDays} is null or ${table.reviewEveryDays} in (7, 30, 90)`
+    ),
+  ]
+);
+
+/* Assistant (Phase 4). Only how often it was used, never what was asked (D-40). */
 
 export const assistantRequests = sqliteTable(
   "assistant_requests",

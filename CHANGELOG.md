@@ -4,7 +4,10 @@
 
 ### Added
 
-- Phase 4 assistant, using real Claude API calls. Every result is labelled as a suggestion from Claude and stays a draft until confirmed.
+- Phase 5 family: Admins and Co-Admins create single-use invitation links that expire after 7 days and send them themselves. Only a hash of each link is stored. Admins change roles from Settings.
+- Shared release approval: another Admin or Co-Admin approves or refuses on Activity. A refusal returns the item to normal and keeps its history; an approval still waits for someone to confirm the item has left.
+- In-app reminders: items due for review, releases waiting for approval, a regular home check-up and suggestions on what to tidy next, each of which a member can turn off.
+- Phase 4 assistant, using real Claude API calls. It replaces the simulated assistant. Every result is labelled as a suggestion from Claude and stays a draft until confirmed.
 - Fill in the Add item form from a photo, and category suggestions while adding or editing an item.
 - Ask a question in Items search, and Claude turns it into search filters.
 - Assistant chat that answers questions about the items you can see, and can prepare a decision or a move for you to confirm.

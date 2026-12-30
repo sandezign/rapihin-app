@@ -1,0 +1,50 @@
+import { expect, test } from "@playwright/test";
+import { open, start } from "./helpers";
+
+const JOIN_LINK = /\/join\/[\w-]{43}$/u;
+
+test("an Admin invites a member who joins with the link once", async ({
+  browser,
+  page,
+}) => {
+  await start(page);
+  await open(page, "/settings");
+  await page.getByText("Anggota", { exact: true }).click();
+  await page.getByRole("button", { name: "Buat tautan undangan" }).click();
+  const link = await page.getByLabel("Tautan undangan").inputValue();
+  expect(link).toMatch(JOIN_LINK);
+
+  const guest = await browser.newContext();
+  const other = await guest.newPage();
+  await open(other, link);
+  await expect(
+    other.getByRole("heading", { name: "Gabung ke Rumah Sari" })
+  ).toBeVisible();
+  await other.getByRole("link", { name: "Masuk untuk bergabung" }).click();
+  const form = other.getByTestId("dev-sign-in");
+  await form
+    .getByLabel("Email")
+    .fill(`dimas-${crypto.randomUUID()}@example.test`);
+  await form.getByLabel("Password").fill("local-test-password");
+  await form.getByRole("button").click();
+  await expect(other).toHaveURL(JOIN_LINK);
+  await other.getByRole("button", { name: "Gabung ke Ruang Keluarga" }).click();
+  await expect(other).toHaveURL("/home");
+
+  // The link cannot be used a second time.
+  const third = await (await browser.newContext()).newPage();
+  await open(third, link);
+  await expect(
+    third.getByRole("heading", { name: "Tautan ini tidak bisa dipakai" })
+  ).toBeVisible();
+  await guest.close();
+});
+
+test("reminder settings save and are kept", async ({ page }) => {
+  await start(page);
+  await open(page, "/settings");
+  await page.getByLabel("Cek rumah").selectOption({ label: "Setiap minggu" });
+  await expect(page.getByText("Pengaturan pengingat disimpan.")).toBeVisible();
+  await page.reload();
+  await expect(page.getByLabel("Cek rumah")).toHaveValue("7");
+});

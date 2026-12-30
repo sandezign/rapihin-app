@@ -5,6 +5,7 @@ export type ErrorCode =
   | "assistant_limit"
   | "assistant_unavailable"
   | "forbidden"
+  | "invitation_invalid"
   | "not_found"
   | "photo_invalid"
   | "photo_limit"

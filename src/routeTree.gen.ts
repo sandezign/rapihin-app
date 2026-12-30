@@ -16,6 +16,7 @@ import { Route as AppActivityRouteImport } from './routes/_app/activity'
 import { Route as AppAssistantRouteImport } from './routes/_app/assistant'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
+import { Route as JoinTokenRouteImport } from './routes/join.$token'
 import { Route as OnboardingFamilyRouteImport } from './routes/onboarding.family'
 import { Route as AppDeclutterIndexRouteImport } from './routes/_app/declutter.index'
 import { Route as AppDeclutterSessionIdRouteImport } from './routes/_app/declutter.$sessionId'
@@ -63,6 +64,11 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
   getParentRoute: () => AppRoute,
+} as any)
+const JoinTokenRoute = JoinTokenRouteImport.update({
+  id: '/join/$token',
+  path: '/join/$token',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const OnboardingFamilyRoute = OnboardingFamilyRouteImport.update({
   id: '/onboarding/family',
@@ -137,6 +143,7 @@ export interface FileRoutesByFullPath {
   '/assistant': typeof AppAssistantRoute
   '/home': typeof AppHomeRoute
   '/settings': typeof AppSettingsRoute
+  '/join/$token': typeof JoinTokenRoute
   '/onboarding/family': typeof OnboardingFamilyRoute
   '/declutter/$sessionId': typeof AppDeclutterSessionIdRoute
   '/declutter/new': typeof AppDeclutterNewRoute
@@ -158,6 +165,7 @@ export interface FileRoutesByTo {
   '/assistant': typeof AppAssistantRoute
   '/home': typeof AppHomeRoute
   '/settings': typeof AppSettingsRoute
+  '/join/$token': typeof JoinTokenRoute
   '/onboarding/family': typeof OnboardingFamilyRoute
   '/declutter/$sessionId': typeof AppDeclutterSessionIdRoute
   '/declutter/new': typeof AppDeclutterNewRoute
@@ -181,6 +189,7 @@ export interface FileRoutesById {
   '/_app/assistant': typeof AppAssistantRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/settings': typeof AppSettingsRoute
+  '/join/$token': typeof JoinTokenRoute
   '/onboarding/family': typeof OnboardingFamilyRoute
   '/_app/declutter/$sessionId': typeof AppDeclutterSessionIdRoute
   '/_app/declutter/new': typeof AppDeclutterNewRoute
@@ -204,6 +213,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/home'
     | '/settings'
+    | '/join/$token'
     | '/onboarding/family'
     | '/declutter/$sessionId'
     | '/declutter/new'
@@ -225,6 +235,7 @@ export interface FileRouteTypes {
     | '/assistant'
     | '/home'
     | '/settings'
+    | '/join/$token'
     | '/onboarding/family'
     | '/declutter/$sessionId'
     | '/declutter/new'
@@ -247,6 +258,7 @@ export interface FileRouteTypes {
     | '/_app/assistant'
     | '/_app/home'
     | '/_app/settings'
+    | '/join/$token'
     | '/onboarding/family'
     | '/_app/declutter/$sessionId'
     | '/_app/declutter/new'
@@ -266,6 +278,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AppRoute: typeof AppRouteWithChildren
   AuthRoute: typeof AuthRoute
+  JoinTokenRoute: typeof JoinTokenRoute
   OnboardingFamilyRoute: typeof OnboardingFamilyRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiPhotosPhotoIdRoute: typeof ApiPhotosPhotoIdRoute
@@ -321,6 +334,13 @@ declare module '@tanstack/react-router' {
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
       parentRoute: typeof AppRoute
+    }
+    '/join/$token': {
+      id: '/join/$token'
+      path: '/join/$token'
+      fullPath: '/join/$token'
+      preLoaderRoute: typeof JoinTokenRouteImport
+      parentRoute: typeof rootRouteImport
     }
     '/onboarding/family': {
       id: '/onboarding/family'
@@ -456,6 +476,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AppRoute: AppRouteWithChildren,
   AuthRoute: AuthRoute,
+  JoinTokenRoute: JoinTokenRoute,
   OnboardingFamilyRoute: OnboardingFamilyRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiPhotosPhotoIdRoute: ApiPhotosPhotoIdRoute,

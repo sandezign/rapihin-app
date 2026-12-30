@@ -128,6 +128,80 @@ export const cancelRelease = (
   });
 };
 
+/** A pending request that the member did not make and may decide on, checked inside the write. */
+const resolvableBy = (member: MemberContext) => sql`
+  items.lifecycle = 'pending_approval'
+  and exists (
+    select 1 from approval_requests as request
+    where request.item_id = items.id and request.status = 'pending'
+      and request.requester_member_id <> ${member.memberId}
+  )
+  and exists (
+    select 1 from household_members as approver
+    where approver.id = ${member.memberId}
+      and approver.household_id = ${member.householdId}
+      and approver.status = 'active'
+      and approver.role in ('admin', 'co_admin')
+  )`;
+
+const resolveRequest = (
+  member: MemberContext,
+  itemId: string,
+  status: "approved" | "rejected",
+  now: number,
+  applied: ReturnType<typeof sql>
+) => sql`
+  update ${approvalRequests}
+  set status = ${status}, resolved_by_member_id = ${member.memberId}, resolved_at = ${now}
+  where item_id = ${itemId} and status = 'pending' and ${applied}`;
+
+/**
+ * FM-06. Another Admin or Co-Admin agrees that a shared item may leave. It then
+ * waits for someone to confirm it has gone; nothing is archived here (BR-07).
+ */
+export const approveRelease = (
+  db: Database,
+  member: MemberContext,
+  target: Target
+): Promise<Result<null>> => {
+  if (!can(member.role, "release.approve")) {
+    return Promise.resolve(fail("forbidden"));
+  }
+  const now = Date.now();
+  return changeVisible(db, member, target, {
+    audited: true,
+    event: "release_approved",
+    from: resolvableBy(member),
+    now,
+    set: sql`lifecycle = 'pending_release'`,
+    also: (applied) => [
+      resolveRequest(member, target.id, "approved", now, applied),
+    ],
+  });
+};
+
+/** FM-06 and REQ-003. A refusal returns the item to normal and keeps its history. */
+export const refuseRelease = (
+  db: Database,
+  member: MemberContext,
+  target: Target
+): Promise<Result<null>> => {
+  if (!can(member.role, "release.approve")) {
+    return Promise.resolve(fail("forbidden"));
+  }
+  const now = Date.now();
+  return changeVisible(db, member, target, {
+    audited: true,
+    event: "release_refused",
+    from: resolvableBy(member),
+    now,
+    set: sql`lifecycle = 'active', decision = 'unevaluated'`,
+    also: (applied) => [
+      resolveRequest(member, target.id, "rejected", now, applied),
+    ],
+  });
+};
+
 /** DC-06. Someone confirms the item has physically left. The only way to archive. */
 export const confirmRelease = (
   db: Database,
