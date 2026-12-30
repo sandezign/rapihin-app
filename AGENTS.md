@@ -8,7 +8,8 @@ Read [README.md](README.md), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PR
 - One authoritative record per item. Ownership, location, condition, availability, lifecycle and decision are separate fields.
 - Choosing donate, sell, recycle or discard never archives an item. Only a confirmed physical release does.
 - Personal items are visible to their owner only. An Admin role does not change that.
-- Assistant output is a draft. Nothing is saved until the person confirms it and the server validates it. Label simulated results as simulated.
+- Assistant output is a draft. Nothing is saved until the person confirms it and the server validates it. Label every assistant result as a suggestion from Claude (`AiLabel`, D-40). Rule-based suggestions, such as the AI-07 reminders, stay labelled as simulated.
+- Claude sees only what the member can see, through `visibleTo`, and never reflection answers (D-42). Tests use a fake model; never call the real API from a test or commit an API key.
 
 ## Code rules
 

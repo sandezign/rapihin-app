@@ -29,6 +29,13 @@
       "when": 1798616965501,
       "tag": "0003_family",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1798618278702,
+      "tag": "0004_assistant",
+      "breakpoints": true
     }
   ]
 }

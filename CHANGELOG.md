@@ -8,9 +8,12 @@
 - Phase 5 family: Admins and Co-Admins create single-use invitation links that expire after 7 days and send them themselves. Only a hash of each link is stored. Admins change roles from Settings.
 - Shared release approval: another Admin or Co-Admin approves or refuses on Activity. A refusal returns the item to normal and keeps its history; an approval still waits for someone to confirm the item has left.
 - In-app reminders: items due for review, releases waiting for approval, a regular home check-up and suggestions on what to tidy next, each of which a member can turn off.
-- Phase 4 simulated assistant, labelled as simulated everywhere it appears. It finds and counts items, lists what needs a look, gives KonMari-style guidance on one item, and drafts moves, new items and some decisions that run only after the person confirms.
-- Plain-language search on Items: press Enter to turn a sentence such as "buku di kamar anak" into filters.
-- Category suggestions from an item's name, and name, category and colour suggestions from a photo, when adding an item.
+- Phase 4 assistant, using real Claude API calls. It replaces the simulated assistant. Every result is labelled as a suggestion from Claude and stays a draft until confirmed.
+- Fill in the Add item form from a photo, and category suggestions while adding or editing an item.
+- Ask a question in Items search, and Claude turns it into search filters.
+- Assistant chat that answers questions about the items you can see, and can prepare a decision or a move for you to confirm.
+- Decision advice during a decluttering session.
+- A daily limit of 200 assistant requests per member.
 - Phase 3 decluttering: KonMari roadmap, guided sessions with pause and resume, reflection prompts and eight decisions.
 - Release queue, archive and restore. An item is archived only after someone confirms it has left the home.
 - Splitting a group, so part of it can be decided on separately.

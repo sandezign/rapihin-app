@@ -15,6 +15,7 @@ const EditItem = () => {
   const navigate = useNavigate();
   const showToast = useToast();
   const item = Route.useLoaderData();
+  const { assistant } = Route.useRouteContext();
   const { error, pending, save } = useSave();
 
   const submit = async (fields: ItemFields) => {
@@ -37,6 +38,7 @@ const EditItem = () => {
     <>
       <PageHeader fallback="/items" title={t("item.edit")} />
       <ItemForm
+        assistant={assistant}
         canMakePersonal={item.canMakePersonal}
         error={error}
         initial={item}

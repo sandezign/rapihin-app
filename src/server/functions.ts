@@ -6,6 +6,7 @@ import { user as userTable } from "@/db/schema";
 import type { Locale } from "@/i18n/config";
 import { DEFAULT_LOCALE, isLocale, LOCALES } from "@/i18n/config";
 import { fail, ok } from "@/lib/result";
+import { isAssistantConfigured } from "./assistant/config";
 import { isGoogleConfigured } from "./auth";
 import { getDb, getSessionUser, withMember } from "./context";
 import type { Workspace } from "./households/service";
@@ -23,6 +24,8 @@ const HOUSEHOLD_NAME_MAX = 60;
 const householdName = z.string().trim().min(1).max(HOUSEHOLD_NAME_MAX);
 
 export interface AppContext {
+  /** Whether a Claude API key is set, so assistant features can be offered. */
+  assistant: boolean;
   googleSignIn: boolean;
   locale: Locale;
   user: { email: string; name: string } | null;
@@ -39,6 +42,7 @@ export const getAppContext = createServerFn().handler(
       user: user && { name: user.name, email: user.email },
       workspace: user ? await findWorkspace(getDb(), user.id) : null,
       googleSignIn: isGoogleConfigured,
+      assistant: isAssistantConfigured,
     };
   }
 );

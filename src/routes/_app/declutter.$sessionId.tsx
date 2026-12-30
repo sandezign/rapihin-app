@@ -7,6 +7,7 @@ import {
 import { Check, Plus } from "lucide-react";
 import { useState } from "react";
 import { z } from "zod";
+import { DecisionAdvice } from "@/components/assistant/decision-advice";
 import { DecisionFields } from "@/components/declutter/decision-fields";
 import { SplitDialog } from "@/components/declutter/item-dialogs";
 import { Reflection } from "@/components/declutter/reflection";
@@ -103,6 +104,7 @@ const Summary = ({ session }: { session: DeclutterSession }) => {
 const Review = ({ item, onSkip }: { item: ItemDetail; onSkip: () => void }) => {
   const { t } = useI18n();
   const hydrated = useHydrated();
+  const { assistant } = Route.useRouteContext();
   const { error, fields, pending, submit } = useDecision(item);
   const [splitting, setSplitting] = useState(false);
   return (
@@ -120,6 +122,17 @@ const Review = ({ item, onSkip }: { item: ItemDetail; onSkip: () => void }) => {
       <Reflection />
       <section className="stack">
         <h2>{t("decision.title")}</h2>
+        {assistant ? (
+          <DecisionAdvice
+            itemId={item.id}
+            onUse={(decision, reviewOn) => {
+              fields.onDecision(decision);
+              if (reviewOn) {
+                fields.onReviewOn(reviewOn);
+              }
+            }}
+          />
+        ) : null}
         <DecisionFields {...fields} />
         {item.quantity > 1 ? (
           <button

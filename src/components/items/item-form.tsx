@@ -1,13 +1,12 @@
 import { useHydrated } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
-import { useEffect, useId, useState } from "react";
-import { SimulatedBadge } from "@/components/assistant/simulated-badge";
+import { useId, useRef, useState } from "react";
+import { CategorySuggestion } from "@/components/assistant/category-suggestion";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { TextInput } from "@/components/ui/text-input";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
-import { suggestCategory } from "@/lib/assistant/category";
 import type {
   Category,
   Condition,
@@ -78,49 +77,8 @@ export const EMPTY_ITEM: ItemFields = {
 };
 
 /** CP-02 and IV-03. The caller decides what saving means. */
-/** IV-04, simulated: offers a category from the name while it is still unset. */
-const CategorySuggestion = ({
-  category,
-  name,
-  onUse,
-}: {
-  category: Category;
-  name: string;
-  onUse: (category: Category) => void;
-}) => {
-  const { t } = useI18n();
-  const suggested = suggestCategory(name);
-  if (!suggested || category !== "uncategorized") {
-    return null;
-  }
-  return (
-    <div className="suggestion" role="status">
-      <span className="small">
-        {t("item.categorySuggested", {
-          category: t(`category.${suggested}`),
-        })}
-      </span>
-      <button
-        className="chip press"
-        onClick={() => onUse(suggested)}
-        type="button"
-      >
-        {t("item.useSuggestion")}
-      </button>
-      <SimulatedBadge />
-    </div>
-  );
-};
-
-/** Fields a helper (such as the photo suggestion) asks the form to fill in. */
-export interface Prefill {
-  category?: Category;
-  name?: string;
-  /** Changes on every request, so the same suggestion can be applied twice. */
-  stamp: number;
-}
-
 export const ItemForm = ({
+  assistant = false,
   canMakePersonal = true,
   children,
   error,
@@ -128,11 +86,11 @@ export const ItemForm = ({
   initial = EMPTY_ITEM,
   onSubmit,
   pending,
-  prefill,
   submitLabel,
 }: {
+  /** Offer the assistant's category suggestion (IV-04). */
+  assistant?: boolean;
   canMakePersonal?: boolean;
-  prefill?: Prefill;
   /** Extra fields shown before the notes. */
   children?: ReactNode;
   error?: MessageKey;
@@ -148,16 +106,8 @@ export const ItemForm = ({
   const hydrated = useHydrated();
   const conditionId = useId();
   const notesId = useId();
-  const [name, setName] = useState(initial.name);
+  const formRef = useRef<HTMLFormElement>(null);
   const [category, setCategory] = useState<Category>(initial.category);
-  useEffect(() => {
-    if (prefill?.name) {
-      setName(prefill.name);
-    }
-    if (prefill?.category) {
-      setCategory(prefill.category);
-    }
-  }, [prefill]);
   const [ownerType, setOwnerType] = useState<OwnerType>(initial.ownerType);
   const [quantity, setQuantity] = useState(String(initial.quantity));
   const [invalid, setInvalid] = useState<"name" | "quantity">();
@@ -166,18 +116,18 @@ export const ItemForm = ({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const typedName = String(form.get("name")).trim();
+    const name = String(form.get("name")).trim();
     const count = Number(quantity);
     const countIsValid =
       Number.isInteger(count) && count >= 1 && count <= QUANTITY_MAX;
-    if (!(typedName && countIsValid)) {
-      setInvalid(typedName ? "quantity" : "name");
+    if (!(name && countIsValid)) {
+      setInvalid(name ? "quantity" : "name");
       return;
     }
     setInvalid(undefined);
     onSubmit(
       {
-        name: typedName,
+        name,
         category,
         ownerType,
         quantity: count,
@@ -189,19 +139,23 @@ export const ItemForm = ({
   };
 
   return (
-    <form className="form" method="post" noValidate onSubmit={submit}>
+    <form
+      className="form"
+      method="post"
+      noValidate
+      onSubmit={submit}
+      ref={formRef}
+    >
       <TextInput
         autoComplete="off"
+        defaultValue={initial.name}
         error={invalid === "name" ? t("item.nameRequired") : undefined}
         label={t("item.name")}
         maxLength={ITEM_NAME_MAX}
         name="name"
-        onChange={(event) => setName(event.target.value)}
         placeholder={t("item.namePlaceholder")}
         required
-        value={name}
       />
-      <CategorySuggestion category={category} name={name} onUse={setCategory} />
       <ChoiceChips
         label={t("item.category")}
         onChange={setCategory}
@@ -211,6 +165,9 @@ export const ItemForm = ({
         }))}
         value={category}
       />
+      {assistant ? (
+        <CategorySuggestion form={formRef} onUse={setCategory} />
+      ) : null}
       <div className="columns">
         <QuantityInput
           error={invalid === "quantity" ? t("item.quantityInvalid") : undefined}

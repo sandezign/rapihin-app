@@ -8,7 +8,7 @@ Updated 2026-12-30. "Done" means built and covered by tests that passed.
 | 1     | Foundation: setup, sign-in, households, languages, layout | Built; real Google sign-in is untested     |
 | 2     | Inventory, spaces and search                              | Built                                      |
 | 3     | Declutter                                                 | Built                                      |
-| 4     | Simulated assistant                                       | Built                                      |
+| 4     | Assistant, using real Claude calls (D-40)                 | Built; real Claude calls untried           |
 | 5     | Family, approvals and reminders                           | Built                                      |
 | 6     | Release testing and deployment                            | Prepared; waiting on owner setup to deploy |
 
@@ -42,14 +42,14 @@ Updated 2026-12-30. "Done" means built and covered by tests that passed.
 | DC-05 | Item decision framework         | 3     | Done                                                |
 | DC-06 | Sell, donate & discard queue    | 3     | Done                                                |
 | IV-10 | Archive & restore               | 3     | Done                                                |
-| IV-02 | AI single-item capture          | 4     | Built                                               |
-| IV-04 | Smart category suggestion       | 4     | Built                                               |
-| FD-02 | Natural language search         | 4     | Built                                               |
-| AI-01 | Conversational assistant        | 4     | Built                                               |
-| AI-02 | Multimodal photo understanding  | 4     | Built                                               |
-| AI-03 | Contextual inventory Q&A        | 4     | Built                                               |
-| AI-04 | Guided decision support         | 4     | Built                                               |
-| AI-05 | Structured action preparation   | 4     | Built                                               |
+| IV-02 | AI single-item capture          | 4     | Built; tested with a fake model                     |
+| IV-04 | Smart category suggestion       | 4     | Built; tested with a fake model                     |
+| FD-02 | Natural language search         | 4     | Built; tested with a fake model                     |
+| AI-01 | Conversational assistant        | 4     | Built; tested with a fake model                     |
+| AI-02 | Multimodal photo understanding  | 4     | Built; tested with a fake model                     |
+| AI-03 | Contextual inventory Q&A        | 4     | Built; tested with a fake model                     |
+| AI-04 | Guided decision support         | 4     | Built; tested with a fake model                     |
+| AI-05 | Structured action preparation   | 4     | Built; tested with a fake model                     |
 | DC-07 | Review Later reminder           | 5     | Built: due reminders on Activity, can be turned off |
 | AI-07 | Proactive review suggestions    | 5     | Built: rule-based suggestions, labelled simulated   |
 | AI-09 | Notification preference control | 5     | Built: per-member in-app settings                   |
@@ -62,12 +62,12 @@ Updated 2026-12-30. "Done" means built and covered by tests that passed.
 - **Phase 1:** AU-01 Welcome, AU-02 Sign in, ON-01 Create family, ST-01 and FM-01 Settings.
 - **Phase 2:** HM-01 Home, IV-01 Items, IV-02 and IV-04 Item details with history, IV-03 Edit, CP-01 to CP-03 Add item (manual entry), SP-01 to SP-04 Spaces, ON-02 Suggested first rooms, ON-03 First activity on Home.
 - **Phase 3:** DC-01 Roadmap, DC-02 Session setup, DC-03 Item review, DC-04 Summary, DC-05 with HM-02 as the Activity screen, IV-05 Archive, HM-03 Progress on Home.
-- **Phase 4:** AI-01 Assistant with drafts for moving and adding items, decision guidance, plain-language search on Items, photo and category suggestions when adding an item.
+- **Phase 4:** AI-01 Assistant chat with steps to confirm, photo fill-in on CP-01 Add item, category suggestion on Add and Edit, question search on IV-01 Items, decision advice on DC-03 Item review.
 
 ## Not verified yet
 
 - Browser tests (54, on phone and desktop sizes) pass in CI on GitHub as of 2026-12-30. They run against the local simulation, not a deployed Worker.
-- The assistant is rule-based. It understands common Indonesian and English phrasings, not free conversation.
+- Calls to the real Claude API. No key was used, so prompts and answer quality have not been tried. The tests use a fake model.
 
 - Approving and sharing between two real accounts in a browser. The rules are tested on the server, and `tests/e2e/family.spec.ts` is written but has not run.
 - Photos taken with real phones, including HEIC files.

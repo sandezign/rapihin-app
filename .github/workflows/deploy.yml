@@ -47,9 +47,10 @@ jobs:
           BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
           GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
           GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
           umask 077
-          node -e 'const k=["BETTER_AUTH_SECRET","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET"];require("fs").writeFileSync(".secrets.json",JSON.stringify(Object.fromEntries(k.map(n=>[n,process.env[n]||""]))))'
+          node -e 'const k=["BETTER_AUTH_SECRET","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","ANTHROPIC_API_KEY"];require("fs").writeFileSync(".secrets.json",JSON.stringify(Object.fromEntries(k.map(n=>[n,process.env[n]||""]))))'
       - run: bunx cf deploy --mode "$MODE" --secrets-file .secrets.json
       - if: always()
         run: rm -f .secrets.json

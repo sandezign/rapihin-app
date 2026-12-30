@@ -1,171 +1,195 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { SendHorizontal, Sparkles } from "lucide-react";
 import type { FormEvent } from "react";
-import { useEffect, useId, useRef, useState } from "react";
-import type { AddReply } from "@/components/assistant/replies";
-import { ReplyView } from "@/components/assistant/replies";
-import { SimulatedBadge } from "@/components/assistant/simulated-badge";
+import { useId, useRef, useState } from "react";
+import { ActionCard } from "@/components/assistant/action-card";
+import { AiLabel } from "@/components/assistant/ai-label";
+import { ItemList } from "@/components/items/item-list";
 import { useI18n } from "@/i18n/provider";
-import type { AssistantReply } from "@/lib/assistant/reply";
+import type { MessageKey } from "@/i18n/translate";
+import type { ChatReply, ChatTurn } from "@/lib/assistant";
+import { CHAT_TURNS_MAX, QUESTION_MAX } from "@/lib/assistant";
+import { useAsk } from "@/lib/use-ask";
 import { askAssistant } from "@/server/assistant/functions";
 
-const MESSAGE_MAX = 300;
-const EXAMPLES = [
-  "assistant.example1",
-  "assistant.example2",
-  "assistant.example3",
-  "assistant.example4",
-] as const;
+type Message =
+  | { id: string; role: "user"; text: string }
+  | { id: string; reply: ChatReply; role: "assistant" };
 
-type Turn =
-  | { id: string; who: "me"; text: string }
-  | { id: string; who: "bot"; reply: AssistantReply }
-  | { id: string; who: "bot"; failed: true };
+const EXAMPLES: MessageKey[] = [
+  "assistant.example.find",
+  "assistant.example.next",
+  "assistant.example.count",
+];
 
-/**
- * AI-01. The conversation lives only on this screen: nothing typed here is
- * stored, so personal notes never end up in a shared log.
- */
-const AssistantPage = () => {
+/** The most recent turns, starting with one of the person's. */
+const turnsOf = (messages: Message[]): ChatTurn[] => {
+  const turns = messages
+    .map((message) =>
+      message.role === "user"
+        ? { role: "user" as const, text: message.text }
+        : { role: "assistant" as const, text: message.reply.text }
+    )
+    .slice(-CHAT_TURNS_MAX);
+  const start = turns.findIndex((turn) => turn.role === "user");
+  return start === -1 ? [] : turns.slice(start);
+};
+
+const AssistantMessage = ({ reply }: { reply: ChatReply }) => {
   const { t } = useI18n();
+  return (
+    <div className="chat-message assistant stack tight">
+      <AiLabel />
+      <p className="chat-text">{reply.text}</p>
+      {reply.partial ? (
+        <p className="secondary small">{t("assistant.partial")}</p>
+      ) : null}
+      {reply.items.length ? <ItemList items={reply.items} /> : null}
+      {reply.action ? <ActionCard action={reply.action} /> : null}
+    </div>
+  );
+};
+
+const NotSetUp = () => {
+  const { t } = useI18n();
+  return (
+    <>
+      <h1>{t("nav.assistant")}</h1>
+      <div className="card empty enter">
+        <span className="tile">
+          <Sparkles aria-hidden size={28} />
+        </span>
+        <h2>{t("assistant.offTitle")}</h2>
+        <p className="secondary">{t("assistant.offBody")}</p>
+      </div>
+    </>
+  );
+};
+
+/** AI-01 and AI-03, with prepared steps (AI-05). Chats live only on this page. */
+const Chat = () => {
+  const { locale, t } = useI18n();
   const inputId = useId();
-  const [turns, setTurns] = useState<Turn[]>([]);
+  const { ask, error, pending } = useAsk();
+  const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState("");
-  const [pending, setPending] = useState(false);
   const end = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    if (turns.length) {
-      end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
-    }
-  }, [turns.length]);
-
-  const addReply: AddReply = (reply) =>
-    setTurns((current) => [
-      ...current,
-      { id: crypto.randomUUID(), who: "bot", reply },
-    ]);
-
-  const ask = async (message: string) => {
-    const trimmed = message.trim().slice(0, MESSAGE_MAX);
+  const send = async (question: string) => {
+    const trimmed = question.trim();
     if (!trimmed || pending) {
       return;
     }
+    const asked: Message[] = [
+      ...messages,
+      { id: crypto.randomUUID(), role: "user", text: trimmed },
+    ];
+    setMessages(asked);
     setText("");
-    setPending(true);
-    setTurns((current) => [
-      ...current,
-      { id: crypto.randomUUID(), who: "me", text: trimmed },
-    ]);
-    try {
-      const result = await askAssistant({ data: { message: trimmed } });
-      if (result.ok) {
-        addReply(result.data);
-      } else {
-        throw new Error(result.code);
-      }
-    } catch {
-      setTurns((current) => [
-        ...current,
-        { id: crypto.randomUUID(), who: "bot", failed: true },
+    const reply = await ask(() =>
+      askAssistant({ data: { locale, turns: turnsOf(asked) } })
+    );
+    if (reply) {
+      setMessages([
+        ...asked,
+        { id: crypto.randomUUID(), role: "assistant", reply },
       ]);
-    } finally {
-      setPending(false);
     }
+    end.current?.scrollIntoView({ block: "end", behavior: "smooth" });
   };
 
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    ask(text);
+    send(text);
   };
 
   return (
-    <div className="assistant-page">
+    <>
       <header className="section-header">
-        <h1>{t("assistant.title")}</h1>
-        <SimulatedBadge />
+        <h1>{t("nav.assistant")}</h1>
+        {messages.length ? (
+          <button
+            className="text-link plain press"
+            disabled={pending}
+            onClick={() => setMessages([])}
+            type="button"
+          >
+            {t("assistant.newChat")}
+          </button>
+        ) : null}
       </header>
-      <p className="secondary small">{t("assistant.body")}</p>
-      <section
-        aria-label={t("assistant.conversation")}
-        aria-live="polite"
-        className="conversation"
-      >
-        {turns.length ? null : (
-          <div className="card empty enter">
-            <span className="tile">
-              <Sparkles aria-hidden size={28} />
-            </span>
-            <h2>{t("assistant.hello")}</h2>
-            <p className="secondary">{t("assistant.try")}</p>
-            <div className="chips">
-              {EXAMPLES.map((key) => (
-                <button
-                  className="chip press"
-                  key={key}
-                  onClick={() => ask(t(key))}
-                  type="button"
-                >
-                  {t(key)}
-                </button>
-              ))}
-            </div>
+      {messages.length ? null : (
+        <section className="card padded stack enter">
+          <p>{t("assistant.intro")}</p>
+          <div className="chips">
+            {EXAMPLES.map((example) => (
+              <button
+                className="chip press"
+                key={example}
+                onClick={() => send(t(example))}
+                type="button"
+              >
+                {t(example)}
+              </button>
+            ))}
           </div>
-        )}
-        {turns.map((turn) => {
-          if (turn.who === "me") {
-            return (
-              <p className="bubble me enter" key={turn.id}>
-                {turn.text}
-              </p>
-            );
-          }
-          return (
-            <div className="bot-turn enter" key={turn.id}>
-              {"failed" in turn ? (
-                <p className="note error" role="alert">
-                  {t("assistant.failed")}
-                </p>
-              ) : (
-                <ReplyView addReply={addReply} reply={turn.reply} />
-              )}
+        </section>
+      )}
+      <div aria-live="polite" className="chat stack">
+        {messages.map((message) =>
+          message.role === "user" ? (
+            <div className="chat-message user" key={message.id}>
+              <span className="visually-hidden">{t("assistant.you")}: </span>
+              <p className="chat-text">{message.text}</p>
             </div>
-          );
-        })}
+          ) : (
+            <AssistantMessage key={message.id} reply={message.reply} />
+          )
+        )}
         {pending ? (
-          <p className="bubble bot thinking" role="status">
+          <p className="secondary small" role="status">
             {t("assistant.thinking")}
           </p>
         ) : null}
+        {error ? (
+          <p className="note error" role="alert">
+            {t(error)}
+          </p>
+        ) : null}
         <div ref={end} />
-      </section>
-      <form className="composer" onSubmit={submit}>
+      </div>
+      <form className="chat-input" onSubmit={submit}>
         <label className="visually-hidden" htmlFor={inputId}>
           {t("assistant.inputLabel")}
         </label>
         <input
           autoComplete="off"
-          enterKeyHint="send"
           id={inputId}
-          maxLength={MESSAGE_MAX}
+          maxLength={QUESTION_MAX}
           onChange={(event) => setText(event.target.value)}
           placeholder={t("assistant.placeholder")}
+          type="text"
           value={text}
         />
         <button
           aria-label={t("assistant.send")}
-          className="send press"
+          className="icon-button press"
           disabled={pending || !text.trim()}
           type="submit"
         >
           <SendHorizontal aria-hidden size={20} />
         </button>
       </form>
-    </div>
+      <p className="secondary small">{t("assistant.private")}</p>
+    </>
   );
 };
 
-/** AI-01 to AI-05, simulated */
+const AssistantPage = () => {
+  const { assistant } = Route.useRouteContext();
+  return assistant ? <Chat /> : <NotSetUp />;
+};
+
 export const Route = createFileRoute("/_app/assistant")({
   component: AssistantPage,
 });
