@@ -1,6 +1,6 @@
 # Deploying Rapihin
 
-Nothing has been deployed yet. This is the plan for the first deploy and the routine after it. Steps marked **owner** need a person with access to the Cloudflare, GitHub or Google account.
+Only the demo is deployed (2026-12-30). Staging and production are not. This is the plan for the first deploy and the routine after it. Steps marked **owner** need a person with access to the Cloudflare, GitHub or Google account.
 
 ## Environments
 
@@ -15,6 +15,8 @@ The account's workers.dev subdomain is `rapihin-app`. `cf deploy` creates a miss
 ## Demo
 
 The demo (D-48) needs no R2, Google client or Claude key. In a GitHub environment named `demo`, add `CLOUDFLARE_API_TOKEN` (Workers Scripts and D1), `CLOUDFLARE_ACCOUNT_ID` and a random `BETTER_AUTH_SECRET`, then run the Deploy workflow with `demo`. Visitors' data has no automatic clean-up, so delete the `rapihin-demo` database when the trial ends.
+
+To deploy from a computer instead: `bunx cf auth login --scopes workers-scripts.write d1.write`, `bunx vite build --mode demo`, `node scripts/migrate-remote.mjs demo`, then `bunx cf deploy --prebuilt --secrets-file <file>` with a JSON file holding `BETTER_AUTH_SECRET`. Delete the file and run `bunx cf auth logout` afterwards. A new secret signs current visitors out.
 
 To run it locally: `bunx vite build --mode demo`, then `bunx vite preview --mode demo`.
 

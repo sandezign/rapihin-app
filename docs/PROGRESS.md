@@ -72,6 +72,6 @@ Updated 2026-12-30. "Done" means built and covered by tests that passed.
 - Approving and sharing between two real accounts in a browser. The rules are tested on the server, and `tests/e2e/family.spec.ts` is written but has not run.
 - Photos taken with real phones, including HEIC files.
 - Google sign-in with a real OAuth client.
-- Anything on Cloudflare itself. Nothing is deployed yet; `docs/DEPLOY.md` lists what the owner sets up first.
+- Staging and production on Cloudflare. Only the demo is deployed, and a two-visitor check passed on it on 2026-12-30; `docs/DEPLOY.md` lists what the owner sets up first.
 - Installing the app on a real phone. The manifest, icons and service worker are in place, but no phone test has been done.
 - Restoring from D1 Time Travel. The steps are in `docs/DEPLOY.md` but have not been rehearsed.
