@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { LogOut } from "lucide-react";
+import { Download, LogOut } from "lucide-react";
 import { useState } from "react";
 import { InviteCard } from "@/components/family/invite-card";
 import { ReminderSettings } from "@/components/family/reminder-settings";
@@ -103,6 +103,15 @@ const SettingsPage = () => {
         <h2>{t("language.label")}</h2>
         <LanguageSwitch />
         <p className="secondary small">{t("language.note")}</p>
+      </section>
+
+      <section className="stack">
+        <h2>{t("backup.title")}</h2>
+        <p className="secondary small">{t("backup.body")}</p>
+        <a className="button quiet press" download href="/api/export">
+          <Download aria-hidden size={18} />
+          {t("backup.download")}
+        </a>
       </section>
 
       <section className="stack">

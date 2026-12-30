@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { useI18n } from "@/i18n/provider";
 
 /**
- * Marks anything the assistant wrote (AGENTS.md, D-37): who it came from, and
+ * Marks anything the assistant wrote (AGENTS.md, D-40): who it came from, and
  * that it is a suggestion to check. Every assistant result shows it.
  */
 export const AiLabel = ({ children }: { children?: ReactNode }) => {

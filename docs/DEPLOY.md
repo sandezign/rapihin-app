@@ -1,0 +1,43 @@
+# Deploying Rapihin
+
+Nothing has been deployed yet. This is the plan for the first deploy and the routine after it. Steps marked **owner** need a person with access to the Cloudflare, GitHub or Google account.
+
+## Environments
+
+| Mode       | Worker              | Address                                             | D1              | R2                     |
+| ---------- | ------------------- | --------------------------------------------------- | --------------- | ---------------------- |
+| staging    | rapihin-app-staging | https://rapihin-app-staging.rapihin-app.workers.dev | rapihin-staging | rapihin-photos-staging |
+| production | rapihin-app         | https://rapihin-app.rapihin-app.workers.dev         | rapihin         | rapihin-photos         |
+
+The account's workers.dev subdomain is `rapihin-app`. `cf deploy` creates a missing D1 database or R2 bucket by name, and `scripts/migrate-remote.mjs` creates the database first if needed, so no IDs live in the repository.
+
+## Before the first deploy
+
+1. **Owner:** turn on R2 in the Cloudflare dashboard (R2 Object Storage). It asks for a payment method; the free allowance is 10 GB.
+2. **Owner:** create a Google OAuth client (Web application) with these redirect URIs:
+   - `https://rapihin-app-staging.rapihin-app.workers.dev/api/auth/callback/google`
+   - `https://rapihin-app.rapihin-app.workers.dev/api/auth/callback/google`
+3. **Owner:** create a Cloudflare API token with Workers Scripts, D1 and R2 edit permissions for this account only.
+4. **Owner:** in GitHub, under Settings → Environments, create `staging` and `production` (add required reviewers to `production`). In each, add these secrets:
+   - `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
+   - `BETTER_AUTH_SECRET`: a new random value per environment, for example from `openssl rand -base64 32`
+   - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
+   - `ANTHROPIC_API_KEY`: a Claude API key from the Claude Console, one per environment so each can be revoked alone. Without it the assistant is switched off and the rest of the app works.
+
+Never paste these into an issue, a chat or the repository.
+
+## Routine
+
+- Every push to `main` runs CI (lint, types, unit and database tests, build, browser tests) and deploys to staging.
+- Production deploys only when someone runs the Deploy workflow by hand and picks `production`.
+- Migrations run before the new Worker version goes live. Write them so the previous version still works during the switch: add columns and tables, don't rename or drop in the same release.
+
+## Backups and restore (D-11)
+
+- **Database:** D1 keeps a point-in-time history for 30 days. To restore, find the moment before the problem and run `cf d1 time-travel restore <database-id> --timestamp <ISO time>`. This replaces the whole database, so deploy nothing while doing it and tell the family afterwards.
+- **Photos:** R2 objects are not versioned. Deleting a photo in the app removes it for good.
+- **Members:** anyone can download a copy of what they can see from Settings → Your data. It is JSON with items, places and history, without photos.
+
+## After a deploy
+
+Open the address, sign in with Google, create a Family Space, add an item with a photo, then invite a second account and approve a shared release. This has not been done yet on a real deploy.

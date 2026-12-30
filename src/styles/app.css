@@ -1138,7 +1138,7 @@ label.row {
   }
 }
 
-/* Assistant (Phase 4). Every result carries the AI label (D-37). */
+/* Assistant (Phase 4). Every result carries the AI label (D-40). */
 
 .visually-hidden {
   position: absolute;
@@ -1268,4 +1268,11 @@ label.row {
   width: 44px;
   height: 26px;
   cursor: pointer;
+}
+
+/* Offline (D-12) */
+.offline-note {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
 }

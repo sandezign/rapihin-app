@@ -2,7 +2,7 @@ import type { DecisionChoice } from "./declutter";
 import type { Category, Condition, ItemSummary } from "./inventory";
 
 /**
- * Everything here comes from Claude and is a draft (AGENTS.md, D-37). Nothing is
+ * Everything here comes from Claude and is a draft (AGENTS.md, D-40). Nothing is
  * saved until the person confirms it and the server validates it again.
  */
 

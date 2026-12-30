@@ -531,7 +531,7 @@ export const memberPreferences = sqliteTable(
   ]
 );
 
-/* Assistant (Phase 4). Only how often it was used, never what was asked (D-40). */
+/* Assistant (Phase 4). Only how often it was used, never what was asked (D-43). */
 
 export const assistantRequests = sqliteTable(
   "assistant_requests",

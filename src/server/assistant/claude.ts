@@ -1,11 +1,11 @@
 import Anthropic from "@anthropic-ai/sdk";
 import type { AssistantModel, ModelMessage, ModelReply } from "./model";
 
-/** Chosen in D-38. Change it here only. */
+/** Chosen in D-41. Change it here only. */
 export const CLAUDE_MODEL = "claude-opus-5-6";
 const MAX_TOKENS = 16_000;
 const TIMEOUT_MS = 60_000;
-/** On a refusal the API retries on a fallback model it picks (D-38). */
+/** On a refusal the API retries on a fallback model it picks (D-41). */
 const FALLBACK_BETA = "server-side-fallback-2026-07-01";
 
 const toApi = (message: ModelMessage): Anthropic.Beta.BetaMessageParam => ({

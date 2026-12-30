@@ -9,7 +9,7 @@ import type { MemberContext } from "@/server/households/service";
 const DAY_MS = 86_400_000;
 
 /**
- * Counts one request against the member's daily limit (D-40), or refuses it.
+ * Counts one request against the member's daily limit (D-43), or refuses it.
  * The count and the insert run together, so parallel requests cannot pass it.
  */
 export const reserveRequest = async (

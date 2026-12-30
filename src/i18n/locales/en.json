@@ -431,5 +431,9 @@
   "advice.note": "Claude sees this item’s details, never your reflection answers. Nothing is saved until you tap Save & next.",
   "error.assistant_unavailable": "The assistant couldn’t answer just now. Nothing was changed. Try again in a moment.",
   "error.assistant_declined": "The assistant can’t help with this request.",
-  "error.assistant_limit": "You’ve reached today’s limit for the assistant. You can use it again within 24 hours."
+  "error.assistant_limit": "You’ve reached today’s limit for the assistant. You can use it again within 24 hours.",
+  "offline.note": "You’re offline. What’s on screen stays, but loading and saving need a connection.",
+  "backup.title": "Your data",
+  "backup.body": "Download a copy of the items, places and history you can see. Photos stay in the app.",
+  "backup.download": "Download a copy (JSON)"
 }
