@@ -1137,3 +1137,89 @@ label.row {
     bottom: 24px;
   }
 }
+
+/* Assistant (Phase 4). Every result carries the AI label (D-29). */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  white-space: nowrap;
+  clip-path: inset(50%);
+}
+
+.ai-label {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 8px;
+  align-items: center;
+}
+
+.badge.ai {
+  display: inline-flex;
+  gap: 4px;
+  align-items: center;
+  color: var(--info);
+  background: var(--surface-muted);
+}
+
+.ai-result {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  border-left: 3px solid var(--info);
+}
+
+.ai-result ul {
+  padding-left: 18px;
+  margin: 0;
+}
+
+.chat {
+  gap: 14px;
+}
+
+.chat-message.user {
+  align-self: flex-end;
+  max-width: 85%;
+  padding: 10px 14px;
+  color: var(--surface);
+  background: var(--accent);
+  border-radius: 16px 16px 4px 16px;
+}
+
+.chat-text {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.chat-input {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 6px 6px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.chat-input input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 0;
+  outline: none;
+  background: transparent;
+  border: 0;
+}
+
+.chat-input .icon-button {
+  margin-left: 0;
+  color: var(--surface);
+  background: var(--accent);
+}
+
+.chat-input .icon-button:disabled {
+  opacity: 0.45;
+}

@@ -10,6 +10,7 @@ import {
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import { ASSISTANT_KINDS } from "../lib/assistant.ts";
 import {
   AVAILABILITIES,
   CATEGORIES,
@@ -460,5 +461,29 @@ export const approvalRequests = sqliteTable(
       "approval_requests_resolved_check",
       sql`(${table.status} = 'pending') = (${table.resolvedAt} is null)`
     ),
+  ]
+);
+
+/* Assistant (Phase 4). Only how often it was used, never what was asked (D-32). */
+
+export const assistantRequests = sqliteTable(
+  "assistant_requests",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id").notNull(),
+    memberId: text("member_id").notNull(),
+    kind: text("kind", { enum: ASSISTANT_KINDS }).notNull(),
+    requestedAt: timestamp("requested_at").notNull(),
+  },
+  (table) => [
+    index("assistant_requests_member_idx").on(
+      table.memberId,
+      table.requestedAt
+    ),
+    foreignKey({
+      columns: [table.householdId, table.memberId],
+      foreignColumns: [householdMembers.householdId, householdMembers.id],
+      name: "assistant_requests_member_fk",
+    }),
   ]
 );

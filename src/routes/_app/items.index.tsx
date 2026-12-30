@@ -2,10 +2,17 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Archive, Package, Plus, Search, SearchX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
+import {
+  AskButton,
+  QuestionAnswer,
+} from "@/components/assistant/question-search";
 import { formatPath, ItemList } from "@/components/items/item-list";
 import { useI18n } from "@/i18n/provider";
+import type { SearchAnswer } from "@/lib/assistant";
 import { can } from "@/lib/roles";
 import { unwrap } from "@/lib/unwrap";
+import { useAsk } from "@/lib/use-ask";
+import { askSearch } from "@/server/assistant/functions";
 import { fetchItems } from "@/server/items/functions";
 import { fetchPlaces } from "@/server/spaces/functions";
 
@@ -96,15 +103,31 @@ const NoItems = ({ filtered }: { filtered: boolean }) => {
   );
 };
 
-/** IV-01 with FD-01 and FD-03 */
+/** IV-01 with FD-01 to FD-04 */
 const ItemsPage = () => {
-  const { t } = useI18n();
-  const { workspace } = Route.useRouteContext();
+  const { locale, t } = useI18n();
+  const { assistant, workspace } = Route.useRouteContext();
+  const asking = useAsk();
+  const [answer, setAnswer] = useState<{
+    question: string;
+    result: SearchAnswer;
+  } | null>(null);
   const { found, places } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
   const owner = search.owner ?? "all";
   const filtered = Boolean(search.q || search.owner || search.place);
+  const question = search.q ?? "";
+  // An answer belongs to the question it was asked for.
+  const shown = answer?.question === question ? answer.result : null;
+  const askClaude = async () => {
+    const result = await asking.ask(() =>
+      askSearch({ data: { locale, question } })
+    );
+    if (result) {
+      setAnswer({ question, result });
+    }
+  };
 
   return (
     <>
@@ -115,7 +138,22 @@ const ItemsPage = () => {
           {t("archive.title")}
         </Link>
       </header>
-      <SearchBox value={search.q ?? ""} />
+      <SearchBox value={question} />
+      {assistant && question && !shown ? (
+        <AskButton onAsk={askClaude} pending={asking.pending} />
+      ) : null}
+      {asking.error ? (
+        <p className="field-error" role="alert">
+          {t(asking.error)}
+        </p>
+      ) : null}
+      {shown ? (
+        <QuestionAnswer
+          answer={shown}
+          onClose={() => setAnswer(null)}
+          places={places}
+        />
+      ) : null}
       <div className="filters">
         <fieldset aria-label={t("items.filterOwner")} className="chips">
           {OWNERS.map((option) => (
@@ -176,7 +214,7 @@ const ItemsPage = () => {
       ) : (
         <p className="note">{t("readOnly.note")}</p>
       )}
-      {found.items.length ? (
+      {!shown && found.items.length ? (
         <section className="stack">
           <p className="secondary small" role="status">
             {t("items.count", { count: found.total })}
@@ -204,9 +242,8 @@ const ItemsPage = () => {
             </button>
           ) : null}
         </section>
-      ) : (
-        <NoItems filtered={filtered} />
-      )}
+      ) : null}
+      {shown || found.items.length ? null : <NoItems filtered={filtered} />}
     </>
   );
 };

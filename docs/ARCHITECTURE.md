@@ -9,6 +9,7 @@ One TanStack Start application on one Cloudflare Worker.
 | Data      | D1 (SQLite) through Drizzle, with SQL migrations in `migrations/`           |
 | Photos    | Private R2 bucket, served only through `/api/photos/:id`                    |
 | Sign-in   | Better Auth with Google, sessions stored in D1                              |
+| Assistant | Claude API (`@anthropic-ai/sdk`), called only from the server               |
 | Checks    | Ultracite with Biome, Vitest in the Workers runtime, Playwright             |
 
 ## Folders
@@ -39,9 +40,15 @@ Other safeguards: server functions reject requests from other sites, responses a
 
 `src/server/items/visibility.ts` holds the one rule for who can see an item. Every item, photo, count and search query must use it.
 
-Tables: `user`, `session`, `account`, `verification`, `rate_limit`, `households`, `household_members`, `audit_logs`, `places`, `items`, `item_photos`, `item_events`, `declutter_sessions`, `declutter_session_items`, `approval_requests`.
+Tables: `user`, `session`, `account`, `verification`, `rate_limit`, `households`, `household_members`, `audit_logs`, `places`, `items`, `item_photos`, `item_events`, `declutter_sessions`, `declutter_session_items`, `approval_requests`, `assistant_requests`.
 
 `src/server/declutter/decisions.ts` holds every change to an item's lifecycle: active, pending approval, pending release, archived. `confirmRelease` is the only way to archive. The baseline's `profiles` table is merged into `user`. Later tables follow `docs/product-baseline/06-product-design/DB-002-data-dictionary.md` and reference members through `(household_id, id)`, so the database itself rejects links between households.
+
+## Assistant
+
+`src/server/assistant/` holds the Phase 4 features. `model.ts` is the only interface to the language model; `claude.ts` implements it with the Claude API, and tests use a fake. `service.ts` builds each request from data read through `visibleTo`, asks for structured output, and validates the reply with Zod before anything reaches the browser. Item and place ids in a reply are kept only if the member could already see them.
+
+Nothing the assistant returns is saved by the assistant. A prepared step goes through the ordinary server function when the person confirms it (D-34). `usage.ts` enforces the daily limit (D-32). Without `ANTHROPIC_API_KEY` the assistant reports that it is not set up, and the rest of the app works as before.
 
 ## Environments
 

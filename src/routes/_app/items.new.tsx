@@ -1,38 +1,72 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { ImagePlus } from "lucide-react";
+import { ImagePlus, Sparkles } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
+import { PhotoDraftNote } from "@/components/assistant/photo-draft-note";
 import { EMPTY_ITEM, ItemForm } from "@/components/items/item-form";
 import { ItemList } from "@/components/items/item-list";
 import { PlaceSelect } from "@/components/items/place-select";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
+import type { MessageKey } from "@/i18n/translate";
+import type { PhotoDraft } from "@/lib/assistant";
 import type { ItemFields, ItemSummary } from "@/lib/inventory";
 import { CATEGORIES } from "@/lib/inventory";
-import { sendPhoto } from "@/lib/photo";
+import { sendPhoto, shrinkForAssistant } from "@/lib/photo";
 import { can } from "@/lib/roles";
 import { unwrap } from "@/lib/unwrap";
+import { useAsk } from "@/lib/use-ask";
 import { useSave } from "@/lib/use-save";
+import { askAboutPhoto } from "@/server/assistant/functions";
 import { includeInSession } from "@/server/declutter/functions";
 import { checkDuplicates, saveNewItem } from "@/server/items/functions";
 import { fetchPlaces } from "@/server/spaces/functions";
 
-const PhotoField = () => {
+/** The photo is kept here, so filling the form in from it never loses it. */
+const PhotoField = ({
+  assistant,
+  error,
+  file,
+  filling,
+  onFile,
+  onFill,
+}: {
+  assistant: boolean;
+  error?: MessageKey;
+  file: File | null;
+  filling: boolean;
+  onFile: (file: File | null) => void;
+  onFill: () => void;
+}) => {
   const { t } = useI18n();
-  const [fileName, setFileName] = useState("");
   return (
     <div className="stack">
       <label className="add-photo wide">
         <ImagePlus aria-hidden size={24} />
-        <span className="one-line">{fileName || t("photo.add")}</span>
+        <span className="one-line">{file?.name || t("photo.add")}</span>
         <input
           accept="image/*"
-          name="photo"
-          onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
+          onChange={(event) => onFile(event.target.files?.[0] ?? null)}
           type="file"
         />
       </label>
+      {assistant && file ? (
+        <button
+          className="button quiet press"
+          disabled={filling}
+          onClick={onFill}
+          type="button"
+        >
+          <Sparkles aria-hidden size={18} />
+          {filling ? t("capture.filling") : t("capture.fill")}
+        </button>
+      ) : null}
+      {error ? (
+        <p className="field-error" role="alert">
+          {t(error)}
+        </p>
+      ) : null}
       <p className="secondary small">{t("photo.note")}</p>
     </div>
   );
@@ -40,19 +74,45 @@ const PhotoField = () => {
 
 /** CP-01 to CP-03 for manual entry (IV-01, IV-05, DC-03) */
 const NewItem = () => {
-  const { t } = useI18n();
+  const { locale, t } = useI18n();
+  const { assistant } = Route.useRouteContext();
   const navigate = useNavigate();
   const showToast = useToast();
   const places = Route.useLoaderData();
   const { category, place, session } = Route.useSearch();
   const { error, pending, save } = useSave();
+  const reading = useAsk();
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [placeId, setPlaceId] = useState(place ?? "");
+  const [draft, setDraft] = useState<PhotoDraft | null>(null);
   const [duplicates, setDuplicates] = useState<ItemSummary[]>([]);
   /** The name the person already confirmed is a different item. */
   const reviewedName = useRef<string>(undefined);
   // Stays the same across retries, so one form can only create one item.
   const requestId = useRef<string>(undefined);
 
-  const submit = async (fields: ItemFields, form: FormData) => {
+  /** AI-02 and IV-02: the form is filled in, never saved, from the photo. */
+  const fill = async () => {
+    if (!photo) {
+      return;
+    }
+    const small = await shrinkForAssistant(photo);
+    if (!small) {
+      reading.setError("error.photo_invalid");
+      return;
+    }
+    const data = new FormData();
+    data.set("locale", locale);
+    data.set("photo", small);
+    const filled = await reading.ask(() => askAboutPhoto({ data }));
+    if (filled) {
+      setDraft(filled);
+      setDuplicates([]);
+      reviewedName.current = undefined;
+    }
+  };
+
+  const submit = async (fields: ItemFields) => {
     if (reviewedName.current !== fields.name) {
       const check = await save(() =>
         checkDuplicates({ data: { name: fields.name } })
@@ -72,7 +132,7 @@ const NewItem = () => {
       saveNewItem({
         data: {
           ...fields,
-          placeId: String(form.get("place")) || null,
+          placeId: placeId || null,
           requestId: attempt,
         },
       })
@@ -81,9 +141,8 @@ const NewItem = () => {
       return;
     }
     const itemId = created.data.id;
-    const photo = form.get("photo");
     const uploaded =
-      photo instanceof File && photo.size > 0
+      photo && photo.size > 0
         ? await sendPhoto(itemId, photo).catch(() => ({ ok: false }))
         : { ok: true };
     if (session) {
@@ -109,7 +168,9 @@ const NewItem = () => {
   return (
     <>
       <PageHeader fallback="/items" title={t("item.add")} />
+      {draft ? <PhotoDraftNote draft={draft} /> : null}
       <ItemForm
+        assistant={assistant}
         error={error}
         footer={
           duplicates.length ? (
@@ -125,19 +186,43 @@ const NewItem = () => {
             </section>
           ) : null
         }
-        initial={{ ...EMPTY_ITEM, category: category ?? EMPTY_ITEM.category }}
+        initial={
+          draft
+            ? {
+                ...EMPTY_ITEM,
+                name: draft.name,
+                category: draft.category,
+                condition: draft.condition,
+                quantity: draft.quantity,
+                notes: draft.notes,
+              }
+            : { ...EMPTY_ITEM, category: category ?? EMPTY_ITEM.category }
+        }
+        // A new draft replaces what is in the fields.
+        key={draft ? JSON.stringify(draft) : "empty"}
         onSubmit={submit}
         pending={pending}
         submitLabel={t(duplicates.length ? "duplicate.save" : "item.save")}
       >
         <PlaceSelect
-          defaultValue={place ?? ""}
           emptyLabel={t("location.none")}
           label={t("item.location")}
           name="place"
+          onChange={(event) => setPlaceId(event.target.value)}
           places={places}
+          value={placeId}
         />
-        <PhotoField />
+        <PhotoField
+          assistant={assistant}
+          error={reading.error}
+          file={photo}
+          filling={reading.pending}
+          onFile={(file) => {
+            setPhoto(file);
+            reading.setError(undefined);
+          }}
+          onFill={fill}
+        />
       </ItemForm>
     </>
   );

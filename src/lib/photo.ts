@@ -1,4 +1,5 @@
 import { deletePhoto, uploadPhoto } from "@/server/items/functions";
+import { ASSISTANT_PHOTO_EDGE } from "./assistant";
 
 const FULL_EDGE = 1600;
 const THUMB_EDGE = 240;
@@ -45,6 +46,19 @@ export const sendPhoto = async (itemId: string, file: File) => {
   data.set("full", full);
   data.set("thumb", thumb);
   return uploadPhoto({ data });
+};
+
+/** A smaller copy for the assistant (AI-02). Null when the file isn't an image. */
+export const shrinkForAssistant = async (file: File): Promise<File | null> => {
+  const image = await createImageBitmap(file).catch(() => null);
+  if (!image) {
+    return null;
+  }
+  try {
+    return await toJpeg(image, ASSISTANT_PHOTO_EDGE);
+  } finally {
+    image.close();
+  }
 };
 
 export const erasePhoto = (id: string) => deletePhoto({ data: { id } });

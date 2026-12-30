@@ -1,6 +1,9 @@
 /** Expected failures. Codes are stable and map to `error.*` translation keys. */
 export type ErrorCode =
   | "already_in_household"
+  | "assistant_declined"
+  | "assistant_limit"
+  | "assistant_unavailable"
   | "forbidden"
   | "not_found"
   | "photo_invalid"

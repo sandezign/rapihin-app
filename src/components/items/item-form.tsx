@@ -1,7 +1,8 @@
 import { useHydrated } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
-import { useId, useState } from "react";
+import { useId, useRef, useState } from "react";
+import { CategorySuggestion } from "@/components/assistant/category-suggestion";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { TextInput } from "@/components/ui/text-input";
 import { useI18n } from "@/i18n/provider";
@@ -77,6 +78,7 @@ export const EMPTY_ITEM: ItemFields = {
 
 /** CP-02 and IV-03. The caller decides what saving means. */
 export const ItemForm = ({
+  assistant = false,
   canMakePersonal = true,
   children,
   error,
@@ -86,6 +88,8 @@ export const ItemForm = ({
   pending,
   submitLabel,
 }: {
+  /** Offer the assistant's category suggestion (IV-04). */
+  assistant?: boolean;
   canMakePersonal?: boolean;
   /** Extra fields shown before the notes. */
   children?: ReactNode;
@@ -102,6 +106,7 @@ export const ItemForm = ({
   const hydrated = useHydrated();
   const conditionId = useId();
   const notesId = useId();
+  const formRef = useRef<HTMLFormElement>(null);
   const [category, setCategory] = useState<Category>(initial.category);
   const [ownerType, setOwnerType] = useState<OwnerType>(initial.ownerType);
   const [quantity, setQuantity] = useState(String(initial.quantity));
@@ -134,7 +139,13 @@ export const ItemForm = ({
   };
 
   return (
-    <form className="form" method="post" noValidate onSubmit={submit}>
+    <form
+      className="form"
+      method="post"
+      noValidate
+      onSubmit={submit}
+      ref={formRef}
+    >
       <TextInput
         autoComplete="off"
         defaultValue={initial.name}
@@ -154,6 +165,9 @@ export const ItemForm = ({
         }))}
         value={category}
       />
+      {assistant ? (
+        <CategorySuggestion form={formRef} onUse={setCategory} />
+      ) : null}
       <div className="columns">
         <QuantityInput
           error={invalid === "quantity" ? t("item.quantityInvalid") : undefined}
