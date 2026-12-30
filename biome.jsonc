@@ -1,0 +1,26 @@
+{
+  "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
+  "extends": ["ultracite/biome/core", "ultracite/biome/react"],
+  "files": {
+    "includes": [
+      "!docs/product-baseline",
+      "!docs/prototype",
+      // Vendored from affectUI (MIT); updated by re-downloading.
+      "!src/components/ui/dialog.tsx",
+      "!src/routeTree.gen.ts",
+      "!migrations"
+    ]
+  },
+  "overrides": [
+    {
+      // TanStack Router requires `$` for catch-all routes.
+      "includes": ["src/routes/api/auth/$.ts"],
+      "linter": { "rules": { "style": { "useFilenamingConvention": "off" } } }
+    },
+    {
+      // Browser steps must run one after another.
+      "includes": ["tests/e2e/**"],
+      "linter": { "rules": { "performance": { "noAwaitInLoops": "off" } } }
+    }
+  ]
+}

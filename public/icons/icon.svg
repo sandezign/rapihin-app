@@ -1,0 +1,16 @@
+<svg
+  aria-label="Rapihin"
+  role="img"
+  viewBox="0 0 28 28"
+  xmlns="http://www.w3.org/2000/svg"
+>
+  <rect fill="#32694F" height="28" rx="8" width="28" />
+  <path
+    d="M8 20V9.5h7a3.6 3.6 0 0 1 0 7.2H8m6.4 0L19 20"
+    fill="none"
+    stroke="#fff"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+    stroke-width="2.4"
+  />
+</svg>

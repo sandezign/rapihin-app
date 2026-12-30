@@ -1,0 +1,44 @@
+# Architecture
+
+One TanStack Start application on one Cloudflare Worker.
+
+| Part      | Choice                                                                      |
+| --------- | --------------------------------------------------------------------------- |
+| Interface | React, TanStack Router, plain CSS with design tokens, Satoshi, Lucide icons |
+| Server    | TanStack Start server functions on Workers                                  |
+| Data      | D1 (SQLite) through Drizzle, with SQL migrations in `migrations/`           |
+| Photos    | Private R2 bucket (used from Phase 2)                                       |
+| Sign-in   | Better Auth with Google, sessions stored in D1                              |
+| Checks    | Ultracite with Biome, Vitest in the Workers runtime, Playwright             |
+
+## Folders
+
+```text
+src/routes/       Screens and the auth endpoint
+src/components/   Shared interface parts; ui/ holds primitives
+src/server/       Sign-in, member context, and one folder per module
+src/db/           Schema, client and atomic writes
+src/i18n/         Languages
+src/lib/          Roles and result types shared by browser and server
+migrations/       Generated SQL. Never edit one that has been applied.
+tests/            unit, integration, e2e
+```
+
+## How access is enforced
+
+1. Better Auth reads the session cookie.
+2. `withMember` looks up that user's active membership and builds a `MemberContext` with the household, member and role. None of it comes from the browser.
+3. The module's service checks the role, and later the owner, then runs queries filtered by `householdId`.
+4. Role changes are checked again inside the write, so a member who was just demoted cannot use an old context.
+
+Screens also redirect visitors who are signed out or have no household. That is for convenience; step 2 is the protection.
+
+Other safeguards: server functions reject requests from other sites, responses are never cached, pages cannot be framed, and sign-in is rate limited outside development.
+
+## Data
+
+Phase 1 tables: `user`, `session`, `account`, `verification`, `rate_limit`, `households`, `household_members`, `audit_logs`. The baseline's `profiles` table is merged into `user`. Later tables follow `docs/product-baseline/06-product-design/DB-002-data-dictionary.md` and reference members through `(household_id, id)`, so the database itself rejects links between households.
+
+## Environments
+
+`cloudflare.config.ts` defines development, staging and production with separate Workers, databases, buckets and secrets. Only development exists today, as a local simulation.

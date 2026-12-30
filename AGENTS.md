@@ -1,0 +1,26 @@
+# Working instructions
+
+Read [README.md](README.md), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PROGRESS.md](docs/PROGRESS.md) first. `docs/product-baseline/` is the original specification: use its feature, screen and business-rule IDs, and never edit it.
+
+## Product rules
+
+- Build only the 40 Must-have features. Anything else needs the owner's approval and a decision-log entry.
+- One authoritative record per item. Ownership, location, condition, availability, lifecycle and decision are separate fields.
+- Choosing donate, sell, recycle or discard never archives an item. Only a confirmed physical release does.
+- Personal items are visible to their owner only. An Admin role does not change that.
+- Assistant output is a draft. Nothing is saved until the person confirms it and the server validates it. Label simulated results as simulated.
+
+## Code rules
+
+- D1 has no row-level security. Every protected server function goes through `withMember`, and every query is scoped by the household ID it returns. Never accept a household ID, member ID of the caller, or role from the client.
+- Put rules in `src/server/<module>/service.ts`, which takes the database as an argument so it can be tested in the Workers runtime.
+- Use `runAtomically` for writes that belong together, and record important changes in `audit_logs` in the same transaction.
+- Updates check `version` and return `version_conflict` instead of overwriting. Creates take a client request ID so a retry is harmless.
+- All interface text goes in both files in `src/i18n/locales/`. Code, comments, docs and commits are in English.
+- Never commit secrets, `.env`, or real household photos.
+
+## Before you finish
+
+Run `bun run lint`, `bun run typecheck`, `bun run test` and `bun run test:e2e`. Add a test for every permission you introduce, including one that is refused. Report only results you have seen.
+
+Use the `cf` CLI for Cloudflare. Configuration is in `cloudflare.config.ts`; there is no Wrangler file.
