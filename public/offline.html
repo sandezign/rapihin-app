@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+      name="viewport"
+    >
+    <meta content="#F5F6F5" name="theme-color">
+    <title>Rapihin · Offline</title>
+    <link href="/icons/icon.svg" rel="icon" type="image/svg+xml">
+    <style>
+    :root {
+      font-family: Satoshi, system-ui, -apple-system, "Segoe UI", sans-serif;
+      color: #182420;
+      color-scheme: light;
+      background: #f5f6f5;
+    }
+    body {
+      box-sizing: border-box;
+      display: grid;
+      place-items: center;
+      min-height: 100vh;
+      padding: 24px;
+      margin: 0;
+    }
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      max-width: 360px;
+      padding: 28px 24px;
+      text-align: center;
+      background: #fff;
+      border-radius: 20px;
+      box-shadow:
+        0 1px 2px rgb(24 36 32 / 4%),
+        0 6px 18px rgb(50 105 79 / 7%);
+    }
+    img {
+      width: 56px;
+      height: 56px;
+      margin: 0 auto;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    p {
+      margin: 0;
+      line-height: 1.5;
+      color: #64716b;
+    }
+    button {
+      min-height: 48px;
+      font: inherit;
+      font-weight: 700;
+      color: #fff;
+      cursor: pointer;
+      background: #32694f;
+      border: 0;
+      border-radius: 14px;
+    }
+    hr {
+      width: 100%;
+      border: 0;
+      border-top: 1px solid #e2e6e3;
+    }
+    </style>
+  </head>
+  <body>
+    <main>
+      <img alt="" src="/icons/icon.svg">
+      <h1>Kamu sedang offline</h1>
+      <p>
+        Rapihin perlu koneksi untuk menampilkan dan menyimpan barangmu. Tidak
+        ada yang berubah.
+      </p>
+      <hr>
+      <h1 lang="en">You’re offline</h1>
+      <p lang="en">
+        Rapihin needs a connection to show and save your things. Nothing was
+        changed.
+      </p>
+      <button onclick="location.reload()" type="button">
+        Coba lagi · Try again
+      </button>
+    </main>
+  </body>
+</html>

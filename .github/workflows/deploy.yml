@@ -1,0 +1,51 @@
+name: Deploy
+
+# Staging deploys after every push to main. Production only when started by hand.
+on:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Where to deploy
+        required: true
+        default: staging
+        type: choice
+        options: [ staging, production ]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-${{ github.event.inputs.target || 'staging' }}
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: ${{ github.event.inputs.target || 'staging' }}
+    env:
+      CF_SEND_TELEMETRY: "false"
+      MODE: ${{ github.event.inputs.target || 'staging' }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v6
+      - uses: oven-sh/setup-bun@v2
+      - run: bun install --frozen-lockfile
+      - run: bunx cf workers types
+      - run: bun run lint && bun run typecheck && bun run test
+      - run: bun run font
+      - name: Apply database migrations
+        run: node scripts/migrate-remote.mjs "$MODE"
+      - name: Write secrets file
+        env:
+          BETTER_AUTH_SECRET: ${{ secrets.BETTER_AUTH_SECRET }}
+          GOOGLE_CLIENT_ID: ${{ secrets.GOOGLE_CLIENT_ID }}
+          GOOGLE_CLIENT_SECRET: ${{ secrets.GOOGLE_CLIENT_SECRET }}
+        run: |
+          umask 077
+          node -e 'const k=["BETTER_AUTH_SECRET","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET"];require("fs").writeFileSync(".secrets.json",JSON.stringify(Object.fromEntries(k.map(n=>[n,process.env[n]||""]))))'
+      - run: bunx cf deploy --mode "$MODE" --secrets-file .secrets.json
+      - if: always()
+        run: rm -f .secrets.json

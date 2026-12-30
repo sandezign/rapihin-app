@@ -462,5 +462,9 @@
   "notifications.weekly": "Setiap minggu",
   "notifications.monthly": "Setiap bulan",
   "notifications.quarterly": "Setiap 3 bulan",
-  "notifications.saved": "Pengaturan pengingat disimpan."
+  "notifications.saved": "Pengaturan pengingat disimpan.",
+  "offline.note": "Kamu sedang offline. Yang ada di layar tetap terlihat, tapi memuat dan menyimpan perlu koneksi.",
+  "backup.title": "Datamu",
+  "backup.body": "Unduh salinan barang, tempat, dan riwayat yang bisa kamu lihat. Foto tetap di aplikasi.",
+  "backup.download": "Unduh salinan (JSON)"
 }

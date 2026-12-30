@@ -1352,3 +1352,10 @@ label.row {
   height: 26px;
   cursor: pointer;
 }
+
+/* Offline (D-12) */
+.offline-note {
+  position: sticky;
+  top: 8px;
+  z-index: 20;
+}

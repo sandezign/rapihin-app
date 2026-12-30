@@ -2,15 +2,15 @@
 
 Updated 2026-12-30. "Done" means built and covered by tests that passed.
 
-| Phase | Scope                                                     | Status                                 |
-| ----- | --------------------------------------------------------- | -------------------------------------- |
-| 0     | Discovery and stack checks                                | Done                                   |
-| 1     | Foundation: setup, sign-in, households, languages, layout | Built; real Google sign-in is untested |
-| 2     | Inventory, spaces and search                              | Built                                  |
-| 3     | Declutter                                                 | Built                                  |
-| 4     | Simulated assistant                                       | Built; browser tests written, not run  |
-| 5     | Family, approvals and reminders                           | Built; browser tests written, not run  |
-| 6     | Release testing and deployment                            | Next                                   |
+| Phase | Scope                                                     | Status                                     |
+| ----- | --------------------------------------------------------- | ------------------------------------------ |
+| 0     | Discovery and stack checks                                | Done                                       |
+| 1     | Foundation: setup, sign-in, households, languages, layout | Built; real Google sign-in is untested     |
+| 2     | Inventory, spaces and search                              | Built                                      |
+| 3     | Declutter                                                 | Built                                      |
+| 4     | Simulated assistant                                       | Built; browser tests written, not run      |
+| 5     | Family, approvals and reminders                           | Built; browser tests written, not run      |
+| 6     | Release testing and deployment                            | Prepared; waiting on owner setup to deploy |
 
 ## The 40 Must-have features
 
@@ -72,6 +72,6 @@ Updated 2026-12-30. "Done" means built and covered by tests that passed.
 - Approving and sharing between two real accounts in a browser. The rules are tested on the server, and `tests/e2e/family.spec.ts` is written but has not run.
 - Photos taken with real phones, including HEIC files.
 - Google sign-in with a real OAuth client.
-- Anything on Cloudflare itself. No Worker, database or bucket has been created.
-- Installing the app on a phone, and the offline message (Phase 6).
-- Backup and restore (Phase 6).
+- Anything on Cloudflare itself. Nothing is deployed yet; `docs/DEPLOY.md` lists what the owner sets up first.
+- Installing the app on a real phone. The manifest, icons and service worker are in place, but no phone test has been done.
+- Restoring from D1 Time Travel. The steps are in `docs/DEPLOY.md` but have not been rehearsed.

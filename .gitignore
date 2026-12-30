@@ -16,3 +16,6 @@ public/fonts/
 # Waiting for the owner's approval before they become public.
 docs/product-baseline/
 docs/prototype/
+
+# Deploy secrets file, written only during CI
+.secrets.json

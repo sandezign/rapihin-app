@@ -462,5 +462,9 @@
   "notifications.weekly": "Every week",
   "notifications.monthly": "Every month",
   "notifications.quarterly": "Every 3 months",
-  "notifications.saved": "Reminder settings saved."
+  "notifications.saved": "Reminder settings saved.",
+  "offline.note": "You’re offline. What’s on screen stays, but loading and saving need a connection.",
+  "backup.title": "Your data",
+  "backup.body": "Download a copy of the items, places and history you can see. Photos stay in the app.",
+  "backup.download": "Download a copy (JSON)"
 }
