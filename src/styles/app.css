@@ -1137,3 +1137,201 @@ label.row {
     bottom: 24px;
   }
 }
+
+/* Assistant (AI-01). Bubbles and drafts follow the prototype. */
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  white-space: nowrap;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+.simulated {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  align-self: flex-start;
+  padding: 3px 9px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--info);
+  white-space: nowrap;
+  background: #e8eff7;
+  border-radius: 999px;
+}
+
+.assistant-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 100%;
+}
+
+.conversation {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  padding-bottom: 8px;
+}
+
+.bubble {
+  max-width: 85%;
+  padding: 10px 14px;
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+  border-radius: 18px;
+}
+
+.bubble.me {
+  align-self: flex-end;
+  color: var(--surface);
+  background: var(--ink);
+  border-bottom-right-radius: 6px;
+}
+
+.bubble.bot {
+  align-self: flex-start;
+  background: var(--surface);
+  border-bottom-left-radius: 6px;
+  box-shadow: var(--shadow);
+}
+
+.bubble.thinking {
+  color: var(--text-secondary);
+}
+
+.bot-turn {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.draft {
+  overflow: hidden;
+}
+
+.draft header {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--surface-muted);
+}
+
+.draft dl {
+  display: grid;
+  grid-template-columns: 80px minmax(0, 1fr);
+  gap: 8px 12px;
+  padding: 14px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.draft dt {
+  color: var(--text-secondary);
+}
+
+.draft dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.draft .note {
+  margin: 0 14px 14px;
+}
+
+.draft-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.draft .draft-actions {
+  padding: 0 14px 14px;
+}
+
+.reasons {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-left: 18px;
+  margin: 0;
+  font-size: 14px;
+}
+
+.composer {
+  position: sticky;
+  bottom: calc(96px + env(safe-area-inset-bottom));
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 8px;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: 0 4px 24px rgb(24 36 32 / 12%);
+}
+
+.composer input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 8px;
+  font: inherit;
+  font-size: 16px;
+  background: none;
+  border: 0;
+}
+
+.composer input:focus {
+  outline: none;
+}
+
+.composer:focus-within {
+  box-shadow:
+    0 4px 24px rgb(24 36 32 / 12%),
+    0 0 0 2px var(--accent);
+}
+
+.composer .send {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: var(--surface);
+  cursor: pointer;
+  background: var(--ink);
+  border: 0;
+  border-radius: 16px;
+}
+
+.composer .send:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+
+.suggestion {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+
+@media (min-width: 900px) {
+  .composer {
+    bottom: 24px;
+  }
+}

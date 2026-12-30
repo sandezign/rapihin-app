@@ -2,14 +2,18 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { ImagePlus } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
+import { SimulatedBadge } from "@/components/assistant/simulated-badge";
+import type { Prefill } from "@/components/items/item-form";
 import { EMPTY_ITEM, ItemForm } from "@/components/items/item-form";
 import { ItemList } from "@/components/items/item-list";
 import { PlaceSelect } from "@/components/items/place-select";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
+import type { PhotoSuggestion } from "@/lib/assistant/photo";
+import { describePhoto } from "@/lib/assistant/photo";
 import type { ItemFields, ItemSummary } from "@/lib/inventory";
-import { CATEGORIES } from "@/lib/inventory";
+import { CATEGORIES, ITEM_NAME_MAX, QUANTITY_MAX } from "@/lib/inventory";
 import { sendPhoto } from "@/lib/photo";
 import { can } from "@/lib/roles";
 import { unwrap } from "@/lib/unwrap";
@@ -18,7 +22,53 @@ import { includeInSession } from "@/server/declutter/functions";
 import { checkDuplicates, saveNewItem } from "@/server/items/functions";
 import { fetchPlaces } from "@/server/spaces/functions";
 
-const PhotoField = () => {
+/** IV-02 and AI-02, simulated: what the photo suggests, for the person to accept. */
+const PhotoHint = ({
+  onUse,
+  suggestion,
+}: {
+  onUse: (prefill: Omit<Prefill, "stamp">) => void;
+  suggestion: PhotoSuggestion;
+}) => {
+  const { t } = useI18n();
+  const { category, color, name } = suggestion;
+  return (
+    <section className="note stack" role="status">
+      <header className="suggestion">
+        <strong>{t("photo.suggestTitle")}</strong>
+        <SimulatedBadge />
+      </header>
+      {name ? <span>{t("photo.suggestName", { name })}</span> : null}
+      {category ? (
+        <span>
+          {t("item.categorySuggested", { category: t(`category.${category}`) })}
+        </span>
+      ) : null}
+      {color ? (
+        <span>{t("photo.suggestColor", { color: t(`color.${color}`) })}</span>
+      ) : null}
+      {name || category ? (
+        <button
+          className="chip press"
+          onClick={() =>
+            onUse({ name: name ?? undefined, category: category ?? undefined })
+          }
+          type="button"
+        >
+          {t("photo.useSuggestion")}
+        </button>
+      ) : (
+        <span className="secondary">{t("photo.suggestNone")}</span>
+      )}
+    </section>
+  );
+};
+
+const PhotoField = ({
+  onSuggest,
+}: {
+  onSuggest: (suggestion: PhotoSuggestion | null) => void;
+}) => {
   const { t } = useI18n();
   const [fileName, setFileName] = useState("");
   return (
@@ -29,7 +79,16 @@ const PhotoField = () => {
         <input
           accept="image/*"
           name="photo"
-          onChange={(event) => setFileName(event.target.files?.[0]?.name ?? "")}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            setFileName(file?.name ?? "");
+            onSuggest(null);
+            if (file) {
+              describePhoto(file)
+                .then(onSuggest)
+                .catch(() => onSuggest(null));
+            }
+          }}
           type="file"
         />
       </label>
@@ -44,7 +103,9 @@ const NewItem = () => {
   const navigate = useNavigate();
   const showToast = useToast();
   const places = Route.useLoaderData();
-  const { category, place, session } = Route.useSearch();
+  const { category, name, place, quantity, session } = Route.useSearch();
+  const [photoHint, setPhotoHint] = useState<PhotoSuggestion | null>(null);
+  const [prefill, setPrefill] = useState<Prefill>();
   const { error, pending, save } = useSave();
   const [duplicates, setDuplicates] = useState<ItemSummary[]>([]);
   /** The name the person already confirmed is a different item. */
@@ -125,9 +186,15 @@ const NewItem = () => {
             </section>
           ) : null
         }
-        initial={{ ...EMPTY_ITEM, category: category ?? EMPTY_ITEM.category }}
+        initial={{
+          ...EMPTY_ITEM,
+          name: name ?? EMPTY_ITEM.name,
+          quantity: quantity ?? EMPTY_ITEM.quantity,
+          category: category ?? EMPTY_ITEM.category,
+        }}
         onSubmit={submit}
         pending={pending}
+        prefill={prefill}
         submitLabel={t(duplicates.length ? "duplicate.save" : "item.save")}
       >
         <PlaceSelect
@@ -137,7 +204,13 @@ const NewItem = () => {
           name="place"
           places={places}
         />
-        <PhotoField />
+        <PhotoField onSuggest={setPhotoHint} />
+        {photoHint ? (
+          <PhotoHint
+            onUse={(fields) => setPrefill({ ...fields, stamp: Date.now() })}
+            suggestion={photoHint}
+          />
+        ) : null}
       </ItemForm>
     </>
   );
@@ -146,6 +219,9 @@ const NewItem = () => {
 export const Route = createFileRoute("/_app/items/new")({
   validateSearch: z.object({
     category: z.enum(CATEGORIES).optional().catch(undefined),
+    // Filled in by the assistant's draft (AI-05). The person still checks and saves.
+    name: z.string().max(ITEM_NAME_MAX).optional().catch(undefined),
+    quantity: z.int().positive().max(QUANTITY_MAX).optional().catch(undefined),
     place: z.uuid().optional().catch(undefined),
     session: z.uuid().optional().catch(undefined),
   }),

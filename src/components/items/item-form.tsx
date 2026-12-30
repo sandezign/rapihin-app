@@ -1,11 +1,13 @@
 import { useHydrated } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
+import { SimulatedBadge } from "@/components/assistant/simulated-badge";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { TextInput } from "@/components/ui/text-input";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
+import { suggestCategory } from "@/lib/assistant/category";
 import type {
   Category,
   Condition,
@@ -76,6 +78,48 @@ export const EMPTY_ITEM: ItemFields = {
 };
 
 /** CP-02 and IV-03. The caller decides what saving means. */
+/** IV-04, simulated: offers a category from the name while it is still unset. */
+const CategorySuggestion = ({
+  category,
+  name,
+  onUse,
+}: {
+  category: Category;
+  name: string;
+  onUse: (category: Category) => void;
+}) => {
+  const { t } = useI18n();
+  const suggested = suggestCategory(name);
+  if (!suggested || category !== "uncategorized") {
+    return null;
+  }
+  return (
+    <div className="suggestion" role="status">
+      <span className="small">
+        {t("item.categorySuggested", {
+          category: t(`category.${suggested}`),
+        })}
+      </span>
+      <button
+        className="chip press"
+        onClick={() => onUse(suggested)}
+        type="button"
+      >
+        {t("item.useSuggestion")}
+      </button>
+      <SimulatedBadge />
+    </div>
+  );
+};
+
+/** Fields a helper (such as the photo suggestion) asks the form to fill in. */
+export interface Prefill {
+  category?: Category;
+  name?: string;
+  /** Changes on every request, so the same suggestion can be applied twice. */
+  stamp: number;
+}
+
 export const ItemForm = ({
   canMakePersonal = true,
   children,
@@ -84,9 +128,11 @@ export const ItemForm = ({
   initial = EMPTY_ITEM,
   onSubmit,
   pending,
+  prefill,
   submitLabel,
 }: {
   canMakePersonal?: boolean;
+  prefill?: Prefill;
   /** Extra fields shown before the notes. */
   children?: ReactNode;
   error?: MessageKey;
@@ -102,7 +148,16 @@ export const ItemForm = ({
   const hydrated = useHydrated();
   const conditionId = useId();
   const notesId = useId();
+  const [name, setName] = useState(initial.name);
   const [category, setCategory] = useState<Category>(initial.category);
+  useEffect(() => {
+    if (prefill?.name) {
+      setName(prefill.name);
+    }
+    if (prefill?.category) {
+      setCategory(prefill.category);
+    }
+  }, [prefill]);
   const [ownerType, setOwnerType] = useState<OwnerType>(initial.ownerType);
   const [quantity, setQuantity] = useState(String(initial.quantity));
   const [invalid, setInvalid] = useState<"name" | "quantity">();
@@ -111,18 +166,18 @@ export const ItemForm = ({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const name = String(form.get("name")).trim();
+    const typedName = String(form.get("name")).trim();
     const count = Number(quantity);
     const countIsValid =
       Number.isInteger(count) && count >= 1 && count <= QUANTITY_MAX;
-    if (!(name && countIsValid)) {
-      setInvalid(name ? "quantity" : "name");
+    if (!(typedName && countIsValid)) {
+      setInvalid(typedName ? "quantity" : "name");
       return;
     }
     setInvalid(undefined);
     onSubmit(
       {
-        name,
+        name: typedName,
         category,
         ownerType,
         quantity: count,
@@ -137,14 +192,16 @@ export const ItemForm = ({
     <form className="form" method="post" noValidate onSubmit={submit}>
       <TextInput
         autoComplete="off"
-        defaultValue={initial.name}
         error={invalid === "name" ? t("item.nameRequired") : undefined}
         label={t("item.name")}
         maxLength={ITEM_NAME_MAX}
         name="name"
+        onChange={(event) => setName(event.target.value)}
         placeholder={t("item.namePlaceholder")}
         required
+        value={name}
       />
+      <CategorySuggestion category={category} name={name} onUse={setCategory} />
       <ChoiceChips
         label={t("item.category")}
         onChange={setCategory}

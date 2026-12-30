@@ -4,6 +4,9 @@
 
 ### Added
 
+- Phase 4 simulated assistant, labelled as simulated everywhere it appears. It finds and counts items, lists what needs a look, gives KonMari-style guidance on one item, and drafts moves, new items and some decisions that run only after the person confirms.
+- Plain-language search on Items: press Enter to turn a sentence such as "buku di kamar anak" into filters.
+- Category suggestions from an item's name, and name, category and colour suggestions from a photo, when adding an item.
 - Phase 3 decluttering: KonMari roadmap, guided sessions with pause and resume, reflection prompts and eight decisions.
 - Release queue, archive and restore. An item is archived only after someone confirms it has left the home.
 - Splitting a group, so part of it can be decided on separately.
