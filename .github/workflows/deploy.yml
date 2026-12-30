@@ -22,7 +22,11 @@ concurrency:
 
 jobs:
   deploy:
+    # Automatic staging deploys start once the owner sets the repository
+    # variable DEPLOY_STAGING to true, after the setup in docs/DEPLOY.md.
+    if: github.event_name == 'workflow_dispatch' || vars.DEPLOY_STAGING == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     environment: ${{ github.event.inputs.target || 'staging' }}
     env:
       CF_SEND_TELEMETRY: "false"
