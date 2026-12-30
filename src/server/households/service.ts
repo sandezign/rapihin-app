@@ -1,11 +1,12 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import { runAtomically } from "@/db/batch";
 import type { Database } from "@/db/client";
-import { auditLogs, householdMembers, households, user } from "@/db/schema";
+import { householdMembers, households, user } from "@/db/schema";
 import type { Result } from "@/lib/result";
 import { fail, ok } from "@/lib/result";
 import type { MemberRole } from "@/lib/roles";
 import { can } from "@/lib/roles";
+import { auditIfChanged } from "@/server/audit";
 
 /**
  * Proof that a user is an active member of a household. It is only built from
@@ -23,6 +24,7 @@ export interface Workspace {
   memberId: string;
   name: string;
   role: MemberRole;
+  timezone: string;
   version: number;
 }
 
@@ -34,28 +36,6 @@ export interface MemberSummary {
   role: MemberRole;
 }
 
-interface AuditEntry {
-  actorMemberId: string;
-  eventType: string;
-  householdId: string;
-  metadata?: Record<string, string>;
-  resourceId: string;
-  resourceType: string;
-}
-
-/**
- * Writes the audit row only if the previous statement in the same batch changed
- * exactly one row. D1 runs a batch as one transaction on one connection.
- */
-const auditIfChanged = (entry: AuditEntry, now: number) =>
-  sql`
-    insert into ${auditLogs}
-      (id, household_id, actor_member_id, resource_type, resource_id, event_type, metadata, occurred_at)
-    select ${crypto.randomUUID()}, ${entry.householdId}, ${entry.actorMemberId},
-      ${entry.resourceType}, ${entry.resourceId}, ${entry.eventType},
-      ${entry.metadata ? JSON.stringify(entry.metadata) : null}, ${now}
-    where changes() = 1`;
-
 export const findWorkspace = async (
   db: Database,
   userId: string
@@ -64,6 +44,7 @@ export const findWorkspace = async (
     .select({
       id: households.id,
       name: households.name,
+      timezone: households.timezone,
       version: households.version,
       memberId: householdMembers.id,
       role: householdMembers.role,
@@ -120,6 +101,7 @@ export const createHousehold = async (
     return ok({
       id: householdId,
       name: input.name,
+      timezone: "Asia/Jakarta",
       version: 1,
       memberId,
       role: "admin",

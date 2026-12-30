@@ -1,9 +1,6 @@
-import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
-import { createDb } from "@/db/client";
-import { auditLogs, householdMembers, households, user } from "@/db/schema";
-import type { MemberRole } from "@/lib/roles";
+import { auditLogs, householdMembers, households } from "@/db/schema";
 import type { MemberContext } from "@/server/households/service";
 import {
   changeMemberRole,
@@ -12,52 +9,7 @@ import {
   listMembers,
   renameHousehold,
 } from "@/server/households/service";
-
-const db = createDb(env.DB);
-
-const addUser = async (name: string): Promise<string> => {
-  const id = crypto.randomUUID();
-  const now = new Date();
-  await db.insert(user).values({
-    id,
-    name,
-    email: `${id}@example.test`,
-    emailVerified: true,
-    createdAt: now,
-    updatedAt: now,
-  });
-  return id;
-};
-
-const addHousehold = async (name: string): Promise<MemberContext> => {
-  const userId = await addUser(`${name} admin`);
-  const result = await createHousehold(db, userId, {
-    name,
-    requestId: crypto.randomUUID(),
-  });
-  if (!result.ok) {
-    throw new Error(result.code);
-  }
-  const { id, memberId, role } = result.data;
-  return { householdId: id, memberId, role, userId };
-};
-
-const addMember = async (
-  householdId: string,
-  role: MemberRole
-): Promise<MemberContext> => {
-  const userId = await addUser(role);
-  const memberId = crypto.randomUUID();
-  await db.insert(householdMembers).values({
-    id: memberId,
-    householdId,
-    userId,
-    role,
-    status: "active",
-    joinedAt: new Date(),
-  });
-  return { householdId, memberId, role, userId };
-};
+import { addHousehold, addMember, addUser, db } from "./fixtures";
 
 const auditTypes = async (householdId: string) => {
   const rows = await db

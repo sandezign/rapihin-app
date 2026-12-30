@@ -1,0 +1,138 @@
+import { env } from "cloudflare:workers";
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import {
+  CATEGORIES,
+  CONDITIONS,
+  ITEM_NAME_MAX,
+  NOTES_MAX,
+  OWNER_TYPES,
+  QUANTITY_MAX,
+} from "@/lib/inventory";
+import { ok } from "@/lib/result";
+import { getDb, withMember } from "@/server/context";
+import { addPhoto, removePhoto } from "./photos";
+import {
+  confirmLocation,
+  createItem,
+  findDuplicates,
+  getItem,
+  getOverview,
+  listItems,
+  moveItem,
+  updateItem,
+} from "./service";
+
+const RECENT_ITEMS = 3;
+const MAX_LISTED = 1000;
+const QUERY_MAX = 200;
+const PHOTO_BYTES_MAX = 4_000_000;
+
+const id = z.uuid();
+const target = z.object({ id, expectedVersion: z.int().positive() });
+const itemName = z.string().trim().min(1).max(ITEM_NAME_MAX);
+const fields = z.object({
+  name: itemName,
+  category: z.enum(CATEGORIES),
+  condition: z.enum(CONDITIONS),
+  ownerType: z.enum(OWNER_TYPES),
+  quantity: z.int().positive().max(QUANTITY_MAX),
+  notes: z.string().trim().max(NOTES_MAX),
+});
+
+export const fetchItems = createServerFn()
+  .validator(
+    z.object({
+      query: z.string().max(QUERY_MAX),
+      owner: z.enum(["all", "mine", "shared"]),
+      placeId: z.union([id, z.literal("none")]).optional(),
+      limit: z.int().positive().max(MAX_LISTED),
+    })
+  )
+  .handler(({ data }) =>
+    withMember(async (member) => ok(await listItems(getDb(), member, data)))
+  );
+
+export const fetchHome = createServerFn().handler(() =>
+  withMember(async (member) => {
+    const [overview, recent] = await Promise.all([
+      getOverview(getDb(), member),
+      listItems(getDb(), member, {
+        query: "",
+        owner: "all",
+        limit: RECENT_ITEMS,
+      }),
+    ]);
+    return ok({ overview, recent: recent.items });
+  })
+);
+
+export const fetchItem = createServerFn()
+  .validator(z.object({ id: z.string() }))
+  .handler(({ data }) =>
+    withMember((member) => getItem(getDb(), member, data.id))
+  );
+
+export const checkDuplicates = createServerFn({ method: "POST" })
+  .validator(z.object({ name: itemName }))
+  .handler(({ data }) =>
+    withMember(async (member) =>
+      ok(await findDuplicates(getDb(), member, data.name))
+    )
+  );
+
+export const saveNewItem = createServerFn({ method: "POST" })
+  .validator(fields.extend({ placeId: id.nullable(), requestId: id }))
+  .handler(({ data }) =>
+    withMember((member) => createItem(getDb(), member, data))
+  );
+
+export const saveItem = createServerFn({ method: "POST" })
+  .validator(fields.extend(target.shape))
+  .handler(({ data }) =>
+    withMember((member) => updateItem(getDb(), member, data))
+  );
+
+export const relocateItem = createServerFn({ method: "POST" })
+  .validator(target.extend({ placeId: id.nullable() }))
+  .handler(({ data }) =>
+    withMember((member) => moveItem(getDb(), member, data))
+  );
+
+export const confirmFound = createServerFn({ method: "POST" })
+  .validator(target)
+  .handler(({ data }) =>
+    withMember((member) => confirmLocation(getDb(), member, data))
+  );
+
+const photoFile = z
+  .instanceof(File)
+  .refine((file) => file.size <= PHOTO_BYTES_MAX);
+const photoForm = z.object({ itemId: id, full: photoFile, thumb: photoFile });
+
+export const uploadPhoto = createServerFn({ method: "POST" })
+  .validator((form: FormData) => {
+    if (!(form instanceof FormData)) {
+      throw new TypeError("Expected form data");
+    }
+    return photoForm.parse(Object.fromEntries(form));
+  })
+  .handler(({ data }) =>
+    withMember(async (member) => {
+      const [full, thumb] = await Promise.all([
+        data.full.arrayBuffer(),
+        data.thumb.arrayBuffer(),
+      ]);
+      return addPhoto(getDb(), env.PHOTOS, member, {
+        itemId: data.itemId,
+        full: new Uint8Array(full),
+        thumb: new Uint8Array(thumb),
+      });
+    })
+  );
+
+export const deletePhoto = createServerFn({ method: "POST" })
+  .validator(z.object({ id }))
+  .handler(({ data }) =>
+    withMember((member) => removePhoto(getDb(), env.PHOTOS, member, data.id))
+  );

@@ -15,11 +15,16 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppActivityRouteImport } from './routes/_app/activity'
 import { Route as AppAssistantRouteImport } from './routes/_app/assistant'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
-import { Route as AppItemsRouteImport } from './routes/_app/items'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
-import { Route as AppSpacesRouteImport } from './routes/_app/spaces'
 import { Route as OnboardingFamilyRouteImport } from './routes/onboarding.family'
+import { Route as AppItemsIndexRouteImport } from './routes/_app/items.index'
+import { Route as AppItemsNewRouteImport } from './routes/_app/items.new'
+import { Route as AppSpacesIndexRouteImport } from './routes/_app/spaces.index'
+import { Route as AppSpacesPlaceIdRouteImport } from './routes/_app/spaces.$placeId'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
+import { Route as ApiPhotosPhotoIdRouteImport } from './routes/api/photos.$photoId'
+import { Route as AppItemsItemIdIndexRouteImport } from './routes/_app/items.$itemId.index'
+import { Route as AppItemsItemIdEditRouteImport } from './routes/_app/items.$itemId.edit'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -50,19 +55,9 @@ const AppHomeRoute = AppHomeRouteImport.update({
   path: '/home',
   getParentRoute: () => AppRoute,
 } as any)
-const AppItemsRoute = AppItemsRouteImport.update({
-  id: '/items',
-  path: '/items',
-  getParentRoute: () => AppRoute,
-} as any)
 const AppSettingsRoute = AppSettingsRouteImport.update({
   id: '/settings',
   path: '/settings',
-  getParentRoute: () => AppRoute,
-} as any)
-const AppSpacesRoute = AppSpacesRouteImport.update({
-  id: '/spaces',
-  path: '/spaces',
   getParentRoute: () => AppRoute,
 } as any)
 const OnboardingFamilyRoute = OnboardingFamilyRouteImport.update({
@@ -70,10 +65,45 @@ const OnboardingFamilyRoute = OnboardingFamilyRouteImport.update({
   path: '/onboarding/family',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppItemsIndexRoute = AppItemsIndexRouteImport.update({
+  id: '/items/',
+  path: '/items/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppItemsNewRoute = AppItemsNewRouteImport.update({
+  id: '/items/new',
+  path: '/items/new',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSpacesIndexRoute = AppSpacesIndexRouteImport.update({
+  id: '/spaces/',
+  path: '/spaces/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppSpacesPlaceIdRoute = AppSpacesPlaceIdRouteImport.update({
+  id: '/spaces/$placeId',
+  path: '/spaces/$placeId',
+  getParentRoute: () => AppRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
   getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPhotosPhotoIdRoute = ApiPhotosPhotoIdRouteImport.update({
+  id: '/api/photos/$photoId',
+  path: '/api/photos/$photoId',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AppItemsItemIdIndexRoute = AppItemsItemIdIndexRouteImport.update({
+  id: '/items/$itemId/',
+  path: '/items/$itemId/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppItemsItemIdEditRoute = AppItemsItemIdEditRouteImport.update({
+  id: '/items/$itemId/edit',
+  path: '/items/$itemId/edit',
+  getParentRoute: () => AppRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -82,11 +112,16 @@ export interface FileRoutesByFullPath {
   '/activity': typeof AppActivityRoute
   '/assistant': typeof AppAssistantRoute
   '/home': typeof AppHomeRoute
-  '/items': typeof AppItemsRoute
   '/settings': typeof AppSettingsRoute
-  '/spaces': typeof AppSpacesRoute
   '/onboarding/family': typeof OnboardingFamilyRoute
+  '/items/new': typeof AppItemsNewRoute
+  '/spaces/$placeId': typeof AppSpacesPlaceIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/photos/$photoId': typeof ApiPhotosPhotoIdRoute
+  '/items/': typeof AppItemsIndexRoute
+  '/spaces/': typeof AppSpacesIndexRoute
+  '/items/$itemId/edit': typeof AppItemsItemIdEditRoute
+  '/items/$itemId/': typeof AppItemsItemIdIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -94,11 +129,16 @@ export interface FileRoutesByTo {
   '/activity': typeof AppActivityRoute
   '/assistant': typeof AppAssistantRoute
   '/home': typeof AppHomeRoute
-  '/items': typeof AppItemsRoute
   '/settings': typeof AppSettingsRoute
-  '/spaces': typeof AppSpacesRoute
   '/onboarding/family': typeof OnboardingFamilyRoute
+  '/items/new': typeof AppItemsNewRoute
+  '/spaces/$placeId': typeof AppSpacesPlaceIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/photos/$photoId': typeof ApiPhotosPhotoIdRoute
+  '/items': typeof AppItemsIndexRoute
+  '/spaces': typeof AppSpacesIndexRoute
+  '/items/$itemId/edit': typeof AppItemsItemIdEditRoute
+  '/items/$itemId': typeof AppItemsItemIdIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -108,11 +148,16 @@ export interface FileRoutesById {
   '/_app/activity': typeof AppActivityRoute
   '/_app/assistant': typeof AppAssistantRoute
   '/_app/home': typeof AppHomeRoute
-  '/_app/items': typeof AppItemsRoute
   '/_app/settings': typeof AppSettingsRoute
-  '/_app/spaces': typeof AppSpacesRoute
   '/onboarding/family': typeof OnboardingFamilyRoute
+  '/_app/items/new': typeof AppItemsNewRoute
+  '/_app/spaces/$placeId': typeof AppSpacesPlaceIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/api/photos/$photoId': typeof ApiPhotosPhotoIdRoute
+  '/_app/items/': typeof AppItemsIndexRoute
+  '/_app/spaces/': typeof AppSpacesIndexRoute
+  '/_app/items/$itemId/edit': typeof AppItemsItemIdEditRoute
+  '/_app/items/$itemId/': typeof AppItemsItemIdIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -122,11 +167,16 @@ export interface FileRouteTypes {
     | '/activity'
     | '/assistant'
     | '/home'
-    | '/items'
     | '/settings'
-    | '/spaces'
     | '/onboarding/family'
+    | '/items/new'
+    | '/spaces/$placeId'
     | '/api/auth/$'
+    | '/api/photos/$photoId'
+    | '/items/'
+    | '/spaces/'
+    | '/items/$itemId/edit'
+    | '/items/$itemId/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -134,11 +184,16 @@ export interface FileRouteTypes {
     | '/activity'
     | '/assistant'
     | '/home'
-    | '/items'
     | '/settings'
-    | '/spaces'
     | '/onboarding/family'
+    | '/items/new'
+    | '/spaces/$placeId'
     | '/api/auth/$'
+    | '/api/photos/$photoId'
+    | '/items'
+    | '/spaces'
+    | '/items/$itemId/edit'
+    | '/items/$itemId'
   id:
     | '__root__'
     | '/'
@@ -147,11 +202,16 @@ export interface FileRouteTypes {
     | '/_app/activity'
     | '/_app/assistant'
     | '/_app/home'
-    | '/_app/items'
     | '/_app/settings'
-    | '/_app/spaces'
     | '/onboarding/family'
+    | '/_app/items/new'
+    | '/_app/spaces/$placeId'
     | '/api/auth/$'
+    | '/api/photos/$photoId'
+    | '/_app/items/'
+    | '/_app/spaces/'
+    | '/_app/items/$itemId/edit'
+    | '/_app/items/$itemId/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -160,6 +220,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   OnboardingFamilyRoute: typeof OnboardingFamilyRoute
   ApiAuthSplatRoute: typeof ApiAuthSplatRoute
+  ApiPhotosPhotoIdRoute: typeof ApiPhotosPhotoIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -206,25 +267,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AppHomeRouteImport
       parentRoute: typeof AppRoute
     }
-    '/_app/items': {
-      id: '/_app/items'
-      path: '/items'
-      fullPath: '/items'
-      preLoaderRoute: typeof AppItemsRouteImport
-      parentRoute: typeof AppRoute
-    }
     '/_app/settings': {
       id: '/_app/settings'
       path: '/settings'
       fullPath: '/settings'
       preLoaderRoute: typeof AppSettingsRouteImport
-      parentRoute: typeof AppRoute
-    }
-    '/_app/spaces': {
-      id: '/_app/spaces'
-      path: '/spaces'
-      fullPath: '/spaces'
-      preLoaderRoute: typeof AppSpacesRouteImport
       parentRoute: typeof AppRoute
     }
     '/onboarding/family': {
@@ -234,12 +281,61 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingFamilyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/items/': {
+      id: '/_app/items/'
+      path: '/items'
+      fullPath: '/items/'
+      preLoaderRoute: typeof AppItemsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/items/new': {
+      id: '/_app/items/new'
+      path: '/items/new'
+      fullPath: '/items/new'
+      preLoaderRoute: typeof AppItemsNewRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/spaces/': {
+      id: '/_app/spaces/'
+      path: '/spaces'
+      fullPath: '/spaces/'
+      preLoaderRoute: typeof AppSpacesIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/spaces/$placeId': {
+      id: '/_app/spaces/$placeId'
+      path: '/spaces/$placeId'
+      fullPath: '/spaces/$placeId'
+      preLoaderRoute: typeof AppSpacesPlaceIdRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
       fullPath: '/api/auth/$'
       preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/api/photos/$photoId': {
+      id: '/api/photos/$photoId'
+      path: '/api/photos/$photoId'
+      fullPath: '/api/photos/$photoId'
+      preLoaderRoute: typeof ApiPhotosPhotoIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/_app/items/$itemId/': {
+      id: '/_app/items/$itemId/'
+      path: '/items/$itemId'
+      fullPath: '/items/$itemId/'
+      preLoaderRoute: typeof AppItemsItemIdIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/items/$itemId/edit': {
+      id: '/_app/items/$itemId/edit'
+      path: '/items/$itemId/edit'
+      fullPath: '/items/$itemId/edit'
+      preLoaderRoute: typeof AppItemsItemIdEditRouteImport
+      parentRoute: typeof AppRoute
     }
   }
 }
@@ -248,18 +344,26 @@ interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
   AppAssistantRoute: typeof AppAssistantRoute
   AppHomeRoute: typeof AppHomeRoute
-  AppItemsRoute: typeof AppItemsRoute
   AppSettingsRoute: typeof AppSettingsRoute
-  AppSpacesRoute: typeof AppSpacesRoute
+  AppItemsNewRoute: typeof AppItemsNewRoute
+  AppSpacesPlaceIdRoute: typeof AppSpacesPlaceIdRoute
+  AppItemsIndexRoute: typeof AppItemsIndexRoute
+  AppSpacesIndexRoute: typeof AppSpacesIndexRoute
+  AppItemsItemIdEditRoute: typeof AppItemsItemIdEditRoute
+  AppItemsItemIdIndexRoute: typeof AppItemsItemIdIndexRoute
 }
 
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
   AppAssistantRoute: AppAssistantRoute,
   AppHomeRoute: AppHomeRoute,
-  AppItemsRoute: AppItemsRoute,
   AppSettingsRoute: AppSettingsRoute,
-  AppSpacesRoute: AppSpacesRoute,
+  AppItemsNewRoute: AppItemsNewRoute,
+  AppSpacesPlaceIdRoute: AppSpacesPlaceIdRoute,
+  AppItemsIndexRoute: AppItemsIndexRoute,
+  AppSpacesIndexRoute: AppSpacesIndexRoute,
+  AppItemsItemIdEditRoute: AppItemsItemIdEditRoute,
+  AppItemsItemIdIndexRoute: AppItemsItemIdIndexRoute,
 }
 
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren)
@@ -270,6 +374,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   OnboardingFamilyRoute: OnboardingFamilyRoute,
   ApiAuthSplatRoute: ApiAuthSplatRoute,
+  ApiPhotosPhotoIdRoute: ApiPhotosPhotoIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -1,12 +1,24 @@
 import { sql } from "drizzle-orm";
+import type { AnySQLiteColumn } from "drizzle-orm/sqlite-core";
 import {
   check,
+  foreignKey,
   index,
   integer,
   sqliteTable,
   text,
   uniqueIndex,
 } from "drizzle-orm/sqlite-core";
+import {
+  AVAILABILITIES,
+  CATEGORIES,
+  CONDITIONS,
+  DECISIONS,
+  ITEM_EVENTS,
+  LIFECYCLES,
+  OWNER_TYPES,
+  PLACE_TYPES,
+} from "../lib/inventory.ts";
 import { MEMBER_ROLES } from "../lib/roles.ts";
 
 const timestamp = (name: string) => integer(name, { mode: "timestamp_ms" });
@@ -163,5 +175,173 @@ export const auditLogs = sqliteTable(
   },
   (table) => [
     index("audit_logs_household_idx").on(table.householdId, table.occurredAt),
+  ]
+);
+
+/* Spaces (SP-01, SP-03). A room, its storage and their sections share one table. */
+
+export const places = sqliteTable(
+  "places",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id),
+    parentId: text("parent_id"),
+    type: text("type", { enum: PLACE_TYPES }).notNull(),
+    name: text("name").notNull(),
+    creationRequestId: text("creation_request_id").notNull(),
+    version: integer("version").notNull().default(1),
+    createdAt: timestamp("created_at").notNull(),
+    updatedAt: timestamp("updated_at").notNull(),
+  },
+  (table) => [
+    uniqueIndex("places_scope_idx").on(table.householdId, table.id),
+    uniqueIndex("places_creation_request_idx").on(
+      table.householdId,
+      table.creationRequestId
+    ),
+    index("places_parent_idx").on(table.householdId, table.parentId),
+    foreignKey({
+      columns: [table.householdId, table.parentId],
+      foreignColumns: [
+        table.householdId as AnySQLiteColumn,
+        table.id as AnySQLiteColumn,
+      ],
+      name: "places_parent_fk",
+    }),
+    check("places_name_check", sql`length(trim(${table.name})) > 0`),
+    check(
+      "places_type_check",
+      sql`(${table.type} = 'room' and ${table.parentId} is null) or (${table.type} in ('storage', 'section') and ${table.parentId} is not null)`
+    ),
+  ]
+);
+
+/* Inventory. One authoritative row per item or group of equal items (BR-01). */
+
+export const items = sqliteTable(
+  "items",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id")
+      .notNull()
+      .references(() => households.id),
+    name: text("name").notNull(),
+    /** Lower-cased name. SQLite only lower-cases ASCII itself. */
+    searchName: text("search_name").notNull(),
+    category: text("category", { enum: CATEGORIES }).notNull(),
+    ownerType: text("owner_type", { enum: OWNER_TYPES }).notNull(),
+    ownerMemberId: text("owner_member_id"),
+    placeId: text("place_id"),
+    quantity: integer("quantity").notNull(),
+    condition: text("condition", { enum: CONDITIONS }).notNull(),
+    lifecycle: text("lifecycle", { enum: LIFECYCLES })
+      .notNull()
+      .default("active"),
+    availability: text("availability", { enum: AVAILABILITIES })
+      .notNull()
+      .default("unknown"),
+    decision: text("decision", { enum: DECISIONS })
+      .notNull()
+      .default("unevaluated"),
+    notes: text("notes").notNull().default(""),
+    locationUpdatedAt: timestamp("location_updated_at"),
+    locationConfirmedAt: timestamp("location_confirmed_at"),
+    createdByMemberId: text("created_by_member_id").notNull(),
+    creationRequestId: text("creation_request_id").notNull(),
+    version: integer("version").notNull().default(1),
+    createdAt: timestamp("created_at").notNull(),
+    updatedAt: timestamp("updated_at").notNull(),
+    archivedAt: timestamp("archived_at"),
+  },
+  (table) => [
+    uniqueIndex("items_scope_idx").on(table.householdId, table.id),
+    uniqueIndex("items_creation_request_idx").on(
+      table.createdByMemberId,
+      table.creationRequestId
+    ),
+    index("items_recent_idx").on(
+      table.householdId,
+      table.lifecycle,
+      table.updatedAt
+    ),
+    index("items_place_idx").on(table.householdId, table.placeId),
+    // Household-scoped links: another household's place or member cannot match (BR-13).
+    foreignKey({
+      columns: [table.householdId, table.placeId],
+      foreignColumns: [places.householdId, places.id],
+      name: "items_place_fk",
+    }),
+    foreignKey({
+      columns: [table.householdId, table.ownerMemberId],
+      foreignColumns: [householdMembers.householdId, householdMembers.id],
+      name: "items_owner_fk",
+    }),
+    foreignKey({
+      columns: [table.householdId, table.createdByMemberId],
+      foreignColumns: [householdMembers.householdId, householdMembers.id],
+      name: "items_creator_fk",
+    }),
+    check("items_name_check", sql`length(trim(${table.name})) > 0`),
+    check(
+      "items_quantity_check",
+      sql`${table.quantity} > 0 and typeof(${table.quantity}) = 'integer'`
+    ),
+    check(
+      "items_owner_check",
+      sql`(${table.ownerType} = 'personal') = (${table.ownerMemberId} is not null)`
+    ),
+    check(
+      "items_archived_check",
+      sql`(${table.lifecycle} = 'archived') = (${table.archivedAt} is not null)`
+    ),
+  ]
+);
+
+export const itemPhotos = sqliteTable(
+  "item_photos",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id").notNull(),
+    itemId: text("item_id").notNull(),
+    uploadedByMemberId: text("uploaded_by_member_id").notNull(),
+    createdAt: timestamp("created_at").notNull(),
+  },
+  (table) => [
+    index("item_photos_item_idx").on(table.itemId, table.createdAt),
+    foreignKey({
+      columns: [table.householdId, table.itemId],
+      foreignColumns: [items.householdId, items.id],
+      name: "item_photos_item_fk",
+    }),
+  ]
+);
+
+/** Append-only item history (IV-09). Readable only by people who can see the item. */
+export const itemEvents = sqliteTable(
+  "item_events",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id").notNull(),
+    itemId: text("item_id").notNull(),
+    actorMemberId: text("actor_member_id").notNull(),
+    type: text("type", { enum: ITEM_EVENTS }).notNull(),
+    /** JSON. Place names are copied, so history survives a renamed or deleted place. */
+    metadata: text("metadata"),
+    occurredAt: timestamp("occurred_at").notNull(),
+  },
+  (table) => [
+    index("item_events_item_idx").on(table.itemId, table.occurredAt),
+    foreignKey({
+      columns: [table.householdId, table.itemId],
+      foreignColumns: [items.householdId, items.id],
+      name: "item_events_item_fk",
+    }),
+    foreignKey({
+      columns: [table.householdId, table.actorMemberId],
+      foreignColumns: [householdMembers.householdId, householdMembers.id],
+      name: "item_events_actor_fk",
+    }),
   ]
 );

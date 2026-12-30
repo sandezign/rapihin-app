@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand";
+import { ToastProvider } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 
@@ -79,7 +80,9 @@ const Sidebar = () => {
 export const AppShell = ({ children }: { children: ReactNode }) => (
   <div className="app">
     <Sidebar />
-    <main className="view">{children}</main>
+    <main className="view">
+      <ToastProvider>{children}</ToastProvider>
+    </main>
     <TabBar />
   </div>
 );

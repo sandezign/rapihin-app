@@ -1,36 +1,6 @@
-import type { Page } from "@playwright/test";
 import { expect, test } from "@playwright/test";
 
-/** Opens a page and waits until its buttons respond. */
-const open = async (page: Page, path: string) => {
-  const response = await page.goto(path);
-  await page.locator("html[data-hydrated=true]").waitFor();
-  return response;
-};
-
-const signUp = async (page: Page) => {
-  await open(page, "/auth");
-  const form = page.getByTestId("dev-sign-in");
-  await form
-    .getByLabel("Email")
-    .fill(`sari-${crypto.randomUUID()}@example.test`);
-  await form.getByLabel("Password").fill("local-test-password");
-  await form.getByRole("button").click();
-  await expect(page).toHaveURL("/onboarding/family");
-};
-
-const createFamily = async (page: Page, name: string) => {
-  await page.getByLabel("Nama Ruang Keluarga").fill(name);
-  await page.getByRole("button", { name: "Buat Ruang Keluarga" }).click();
-  await expect(page).toHaveURL("/home");
-};
-
-const expectNoSidewaysScroll = async (page: Page) => {
-  const overflow = await page.evaluate(
-    () => document.documentElement.scrollWidth - window.innerWidth
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-};
+import { createFamily, expectNoSidewaysScroll, open, signUp } from "./helpers";
 
 test("visitor sees Indonesian first and can switch to English", async ({
   page,
@@ -157,6 +127,7 @@ test("every screen fits the viewport and has one main heading", async ({
   const paths = [
     "/home",
     "/items",
+    "/items/new",
     "/assistant",
     "/spaces",
     "/activity",

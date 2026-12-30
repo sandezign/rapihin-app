@@ -1,99 +1,22 @@
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute } from "@tanstack/react-router";
 import { LogOut } from "lucide-react";
-import type { FormEvent } from "react";
 import { useState } from "react";
 import { LanguageSwitch } from "@/components/language-switch";
-import { Dialog } from "@/components/ui/dialog";
-import { TextInput } from "@/components/ui/text-input";
+import { NameDialog } from "@/components/ui/name-dialog";
 import { useI18n } from "@/i18n/provider";
-import type { MessageKey } from "@/i18n/translate";
 import { authClient } from "@/lib/auth-client";
 import { can } from "@/lib/roles";
+import { useFormatDate } from "@/lib/use-format-date";
 import { getMembers, renameFamilySpace } from "@/server/functions";
-
-const RenameDialog = ({ onClose }: { onClose: () => void }) => {
-  const { t } = useI18n();
-  const router = useRouter();
-  const { workspace } = Route.useRouteContext();
-  const [pending, setPending] = useState(false);
-  const [error, setError] = useState<MessageKey>();
-
-  const submit = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const name = String(new FormData(event.currentTarget).get("name")).trim();
-    if (!name) {
-      setError("family.nameRequired");
-      return;
-    }
-    setPending(true);
-    try {
-      const result = await renameFamilySpace({
-        data: { name, expectedVersion: workspace.version },
-      });
-      await router.invalidate();
-      if (result.ok) {
-        onClose();
-        return;
-      }
-      setError(`error.${result.code}`);
-    } catch {
-      setError("error.unexpected");
-    }
-    setPending(false);
-  };
-
-  return (
-    <Dialog
-      closeLabel={t("common.close")}
-      footer={
-        <>
-          <button
-            className="button quiet compact press"
-            onClick={onClose}
-            type="button"
-          >
-            {t("common.cancel")}
-          </button>
-          <button
-            className="button compact press"
-            disabled={pending}
-            form="rename-family"
-            type="submit"
-          >
-            {t(pending ? "common.saving" : "common.save")}
-          </button>
-        </>
-      }
-      onOpenChange={onClose}
-      open
-      title={t("family.rename")}
-    >
-      <form id="rename-family" noValidate onSubmit={submit}>
-        <TextInput
-          autoComplete="off"
-          defaultValue={workspace.name}
-          error={error && t(error)}
-          label={t("family.name")}
-          maxLength={60}
-          name="name"
-          required
-        />
-      </form>
-    </Dialog>
-  );
-};
 
 /** ST-01 Preferences and FM-01 Family Space */
 const SettingsPage = () => {
-  const { locale, t } = useI18n();
+  const { t } = useI18n();
   const { user, workspace } = Route.useRouteContext();
   const members = Route.useLoaderData();
   const [renaming, setRenaming] = useState(false);
   const [signOutFailed, setSignOutFailed] = useState(false);
-  const formatDate = new Intl.DateTimeFormat(locale, {
-    dateStyle: "medium",
-    timeZone: "Asia/Jakarta",
-  });
+  const formatDate = useFormatDate();
 
   const signOut = async () => {
     const result = await authClient.signOut().catch(() => ({ error: true }));
@@ -145,7 +68,7 @@ const SettingsPage = () => {
                 </span>
                 <span className="secondary small">
                   {t("family.joined", {
-                    date: formatDate.format(member.joinedAt),
+                    date: formatDate(member.joinedAt),
                   })}
                 </span>
               </span>
@@ -185,7 +108,21 @@ const SettingsPage = () => {
         ) : null}
       </section>
 
-      {renaming ? <RenameDialog onClose={() => setRenaming(false)} /> : null}
+      {renaming ? (
+        <NameDialog
+          initialName={workspace.name}
+          label={t("family.name")}
+          maxLength={60}
+          onClose={() => setRenaming(false)}
+          onSave={(name) =>
+            renameFamilySpace({
+              data: { name, expectedVersion: workspace.version },
+            })
+          }
+          requiredMessage="family.nameRequired"
+          title={t("family.rename")}
+        />
+      ) : null}
     </>
   );
 };

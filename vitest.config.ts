@@ -19,6 +19,7 @@ export default defineConfig(async () => ({
               compatibilityDate: "2026-08-22",
               compatibilityFlags: ["nodejs_compat"],
               d1Databases: ["DB"],
+              r2Buckets: ["PHOTOS"],
               bindings: { MIGRATIONS: await readD1Migrations("./migrations") },
             },
           }),

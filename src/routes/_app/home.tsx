@@ -1,20 +1,24 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
-import { Bell, LayoutGrid, Package, Settings, Sparkles } from "lucide-react";
+import { MapPin, Plus, Search, Settings } from "lucide-react";
+import { ItemList } from "@/components/items/item-list";
 import { useI18n } from "@/i18n/provider";
-import type { MessageKey } from "@/i18n/translate";
+import { can } from "@/lib/roles";
+import { unwrap } from "@/lib/unwrap";
+import { fetchHome } from "@/server/items/functions";
 
-const MODULES: { body: MessageKey; icon: LucideIcon; title: MessageKey }[] = [
-  { icon: Package, title: "nav.items", body: "module.items" },
-  { icon: LayoutGrid, title: "nav.spaces", body: "module.spaces" },
-  { icon: Sparkles, title: "nav.assistant", body: "module.assistant" },
-  { icon: Bell, title: "nav.activity", body: "module.activity" },
-];
-
-/** HM-01 Home. Totals and progress arrive with the inventory in Phase 2. */
+/** HM-01. Decluttering progress and pending actions join it in Phase 3. */
 const Home = () => {
   const { t } = useI18n();
   const { user, workspace } = Route.useRouteContext();
+  const { overview, recent } = Route.useLoaderData();
+  const placedShare = overview.items
+    ? `${Math.floor((overview.placed / overview.items) * 100)}%`
+    : "–";
+  const facts = [
+    { label: t("home.items"), value: overview.items },
+    { label: t("home.placed"), value: placedShare },
+    { label: t("home.rooms"), value: overview.rooms },
+  ];
   return (
     <>
       <header className="section-header">
@@ -30,26 +34,61 @@ const Home = () => {
           <Settings aria-hidden />
         </Link>
       </header>
-      <section className="card padded enter">
-        <h2>{t("home.firstTitle")}</h2>
-        <p className="secondary">{t("home.firstBody")}</p>
-      </section>
-      <ul className="card list">
-        {MODULES.map(({ body, icon: Icon, title }) => (
-          <li className="row" key={title}>
+      <Link className="search press" to="/items">
+        <Search aria-hidden size={20} />
+        <span className="secondary">{t("home.search")}</span>
+      </Link>
+      {overview.items ? null : (
+        <section className="card padded enter">
+          <h2>{t("home.firstTitle")}</h2>
+          <p className="secondary">{t("home.firstBody")}</p>
+        </section>
+      )}
+      {can(workspace.role, "inventory.edit") ? (
+        <div className="columns">
+          <Link className="card action press" to="/items/new">
             <span className="tile">
-              <Icon aria-hidden size={20} />
+              <Plus aria-hidden size={20} />
             </span>
-            <span className="row-text">
-              <span className="row-title">{t(title)}</span>
-              <span className="secondary small">{t(body)}</span>
+            {t("item.add")}
+          </Link>
+          <Link className="card action press" to="/spaces">
+            <span className="tile">
+              <MapPin aria-hidden size={20} />
             </span>
-            <span className="badge">{t("module.soon")}</span>
-          </li>
-        ))}
-      </ul>
+            {t("home.organize")}
+          </Link>
+        </div>
+      ) : null}
+      {overview.items ? (
+        <>
+          <section className="stack">
+            <h2>{t("home.summary")}</h2>
+            <dl className="card facts large">
+              {facts.map((fact) => (
+                <div key={fact.label}>
+                  <dt>{fact.label}</dt>
+                  <dd>{fact.value}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+          <section className="stack">
+            <div className="section-header">
+              <h2>{t("home.recent")}</h2>
+              <Link className="text-link" to="/items">
+                {t("home.seeAll")}
+              </Link>
+            </div>
+            <ItemList items={recent} />
+          </section>
+        </>
+      ) : null}
     </>
   );
 };
 
-export const Route = createFileRoute("/_app/home")({ component: Home });
+export const Route = createFileRoute("/_app/home")({
+  loader: async () => unwrap(await fetchHome()),
+  component: Home,
+});

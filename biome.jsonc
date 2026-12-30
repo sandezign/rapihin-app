@@ -13,8 +13,13 @@
   },
   "overrides": [
     {
-      // TanStack Router requires `$` for catch-all routes.
-      "includes": ["src/routes/api/auth/$.ts"],
+      // Grouped by component, not by specificity.
+      "includes": ["src/styles/**"],
+      "linter": { "rules": { "style": { "noDescendingSpecificity": "off" } } }
+    },
+    {
+      // TanStack Router uses `$` for route parameters.
+      "includes": ["src/routes/**"],
       "linter": { "rules": { "style": { "useFilenamingConvention": "off" } } }
     },
     {
