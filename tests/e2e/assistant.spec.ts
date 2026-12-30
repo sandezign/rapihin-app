@@ -40,7 +40,7 @@ test("a drafted item opens the form filled in, with a category suggestion", asyn
   await page.getByRole("button", { name: "Tambah 3 kaos ke kamar" }).click();
   await page.getByRole("link", { name: "Periksa dan simpan" }).click();
   await expect(page.getByLabel("Nama barang")).toHaveValue("kaos");
-  await expect(page.getByLabel("Jumlah")).toHaveValue("3");
+  await expect(page.getByRole("textbox", { name: "Jumlah" })).toHaveValue("3");
   await expect(page.getByRole("radio", { name: "Pakaian" })).toBeChecked();
 
   // A blank form suggests a category from the name while none is chosen.
