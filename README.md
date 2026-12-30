@@ -18,7 +18,9 @@ Everything runs on your machine: the database and photo storage are local simula
 
 To use Google sign-in locally, put an OAuth client ID and secret in `.env`. The redirect URI is `http://localhost:5173/api/auth/callback/google`.
 
-The assistant calls the Claude API. To try it locally, put an API key from the [Claude Console](https://platform.claude.com) in `.env` as `ANTHROPIC_API_KEY`. Without one, the assistant gives sample answers labelled "Simulated AI", so you can try every screen. Tests never need a key.
+The assistant calls the Claude API. To try it locally, put an API key from the [Claude Console](https://platform.claude.com) in `.env` as `ANTHROPIC_API_KEY`. Without one, the assistant gives sample answers labelled "Simulated AI", so you can try every screen.
+
+To have something to try it with, open Settings and choose **Add sample items**. That adds 16 sample items in 8 places. **Remove sample items** takes them out again. Both buttons exist only in local development. Tests never need a key.
 
 ## Commands
 

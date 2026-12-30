@@ -1,6 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { Download, LogOut } from "lucide-react";
 import { useState } from "react";
+import { SampleDataCard } from "@/components/dev/sample-data-card";
 import { InviteCard } from "@/components/family/invite-card";
 import { ReminderSettings } from "@/components/family/reminder-settings";
 import { RoleSelect } from "@/components/family/role-select";
@@ -104,6 +105,10 @@ const SettingsPage = () => {
         <LanguageSwitch />
         <p className="secondary small">{t("language.note")}</p>
       </section>
+
+      {import.meta.env.DEV && can(workspace.role, "inventory.edit") ? (
+        <SampleDataCard />
+      ) : null}
 
       <section className="stack">
         <h2>{t("backup.title")}</h2>

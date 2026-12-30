@@ -447,5 +447,13 @@
   "sample.advice.repair": "Barang ini tercatat rusak, jadi mungkin layak diperbaiki dulu.",
   "sample.advice.keep": "Kertas dan kenang-kenangan sering layak disimpan sampai kamu memeriksanya dengan teliti.",
   "sample.advice.review_later": "Belum ada alasan yang jelas, jadi meninjau lagi sebulan lagi mungkin membantu.",
-  "sample.advice.question": "Apakah kamu memakainya dalam setahun terakhir?"
+  "sample.advice.question": "Apakah kamu memakainya dalam setahun terakhir?",
+  "sample.title": "Barang contoh (khusus pengembangan)",
+  "sample.body": "Menambahkan 8 tempat dan 16 barang contoh, tiga di antaranya milik pribadimu, supaya kamu bisa mencoba aplikasi dan asistennya. Menghapus hanya mengeluarkan contoh ini beserta riwayatnya.",
+  "sample.add": "Tambah barang contoh",
+  "sample.remove": "Hapus barang contoh",
+  "sample.added": "{count} barang contoh ditambahkan.",
+  "sample.already": "Barang contoh sudah ada.",
+  "sample.removed": "Barang contoh dihapus.",
+  "sample.open": "Buka Barang"
 }

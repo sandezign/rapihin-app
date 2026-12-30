@@ -447,5 +447,13 @@
   "sample.advice.repair": "It’s recorded as damaged, so a repair may be worth a look first.",
   "sample.advice.keep": "Papers and keepsakes are often worth keeping until you’ve looked at them closely.",
   "sample.advice.review_later": "There’s nothing clear either way, so a second look in a month may help.",
-  "sample.advice.question": "Have you used it in the past year?"
+  "sample.advice.question": "Have you used it in the past year?",
+  "sample.title": "Sample items (development only)",
+  "sample.body": "Adds 8 sample places and 16 sample items, three of them personal to you, so you can try the app and the assistant. Removing takes out only these samples and their history.",
+  "sample.add": "Add sample items",
+  "sample.remove": "Remove sample items",
+  "sample.added": "Added {count} sample items.",
+  "sample.already": "The sample items are already here.",
+  "sample.removed": "Sample items removed.",
+  "sample.open": "Open Items"
 }

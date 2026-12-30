@@ -15,6 +15,7 @@
 - Decision advice during a decluttering session.
 - A daily limit of 200 assistant requests per member.
 - Sample answers, labelled "Simulated AI", whenever no Claude API key is set, so the assistant can be tried first.
+- Sample items for local development: Settings can add 16 sample items in 8 places and remove them again.
 - Phase 3 decluttering: KonMari roadmap, guided sessions with pause and resume, reflection prompts and eight decisions.
 - Release queue, archive and restore. An item is archived only after someone confirms it has left the home.
 - Splitting a group, so part of it can be decided on separately.
