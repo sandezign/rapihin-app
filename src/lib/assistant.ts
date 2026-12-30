@@ -6,6 +6,9 @@ import type { Category, Condition, ItemSummary } from "./inventory";
  * saved until the person confirms it and the server validates it again.
  */
 
+/** "sample" answers are made up for trying the app without a Claude key (D-46). */
+export type AssistantMode = "claude" | "sample";
+
 export const ASSISTANT_KINDS = [
   "photo",
   "category",

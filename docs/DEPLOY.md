@@ -22,7 +22,7 @@ The account's workers.dev subdomain is `rapihin-app`. `cf deploy` creates a miss
    - `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`
    - `BETTER_AUTH_SECRET`: a new random value per environment, for example from `openssl rand -base64 32`
    - `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`
-   - `ANTHROPIC_API_KEY`: a Claude API key from the Claude Console, one per environment so each can be revoked alone. Without it the assistant is switched off and the rest of the app works.
+   - `ANTHROPIC_API_KEY`: a Claude API key from the Claude Console, one per environment so each can be revoked alone. Without it the assistant gives labelled sample answers instead of calling Claude (D-46).
 
 Never paste these into an issue, a chat or the repository.
 

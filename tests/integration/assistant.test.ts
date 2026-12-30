@@ -8,6 +8,7 @@ import type {
   ModelReply,
   ModelRequest,
 } from "@/server/assistant/model";
+import { createSampleModel } from "@/server/assistant/sample";
 import {
   adviseDecision,
   chat,
@@ -466,5 +467,95 @@ describe("decision support (AI-04)", () => {
       await adviseDecision(db, model, limited, { itemId: shared, locale: "id" })
     ).toEqual(FORBIDDEN);
     expect(calls).toHaveLength(1);
+  });
+});
+
+describe("sample answers without a Claude key (D-46)", () => {
+  const sample = createSampleModel();
+
+  it("answers from the items the member can see", async () => {
+    const blanket = await addItem(admin, { name: "Selimut tebal" });
+    await addItem(admin, { name: "Selimut admin", ownerType: "personal" });
+    const reply = await chat(db, sample, member, {
+      locale: "id",
+      turns: [{ role: "user", text: "Di mana selimut?" }],
+    });
+    expect(reply.ok && reply.data.items.map((item) => item.id)).toEqual([
+      blanket,
+    ]);
+    expect(reply.ok && reply.data.action).toBeNull();
+  });
+
+  it("prepares a decision and a move, still only for the member to confirm", async () => {
+    const room = await addPlace(admin, "Gudang");
+    const id = await addItem(admin, { name: "Kaus lama" });
+    const decide = await chat(db, sample, admin, {
+      locale: "id",
+      turns: [{ role: "user", text: "Donasikan kaus lama" }],
+    });
+    expect(decide.ok && decide.data.action).toMatchObject({
+      kind: "decide",
+      decision: "donate",
+      item: { id },
+    });
+    const move = await chat(db, sample, admin, {
+      locale: "en",
+      turns: [{ role: "user", text: "Move kaus to gudang" }],
+    });
+    expect(move.ok && move.data.action).toMatchObject({
+      kind: "move",
+      placeId: room,
+    });
+    expect((await itemOf(admin, id)).decision).toBe("unevaluated");
+  });
+
+  it("fills in the other features with labelled samples", async () => {
+    const room = await addPlace(admin, "Kamar");
+    const inRoom = await addItem(admin, { name: "Buku resep", placeId: room });
+    await addItem(admin, { name: "Buku tulis" });
+
+    const found = await searchByQuestion(db, sample, admin, {
+      locale: "id",
+      question: "Di mana buku di kamar?",
+    });
+    expect(found.ok && found.data.interpretation).toMatchObject({
+      terms: ["buku"],
+      placeId: room,
+    });
+    expect(found.ok && found.data.items.map((item) => item.id)).toEqual([
+      inRoom,
+    ]);
+
+    expect(
+      await suggestCategory(db, sample, admin, {
+        locale: "en",
+        name: "Paspor Sari",
+        notes: "",
+      })
+    ).toMatchObject({ ok: true, data: { category: "papers" } });
+
+    expect(
+      await describePhoto(db, sample, admin, { locale: "en", photo: jpeg() })
+    ).toMatchObject({
+      ok: true,
+      data: { name: "New item", confidence: "low" },
+    });
+
+    const damaged = await addItem(admin, {
+      name: "Kipas",
+      condition: "damaged",
+    });
+    expect(
+      await adviseDecision(db, sample, admin, { itemId: damaged, locale: "en" })
+    ).toMatchObject({
+      ok: true,
+      data: { decision: "repair", reviewInDays: null },
+    });
+  });
+
+  it("still refuses what a member may not do", async () => {
+    expect(
+      await describePhoto(db, sample, limited, { locale: "en", photo: jpeg() })
+    ).toEqual(FORBIDDEN);
   });
 });

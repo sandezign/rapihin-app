@@ -81,7 +81,7 @@ const ask = async <T>(
   model: Model,
   member: MemberContext,
   kind: AssistantKind,
-  request: ModelRequest,
+  request: Omit<ModelRequest, "kind">,
   read: (json: unknown) => T | null
 ): Promise<Result<T>> => {
   if (!model) {
@@ -90,7 +90,7 @@ const ask = async <T>(
   if (!(await reserveRequest(db, member, kind))) {
     return fail("assistant_limit");
   }
-  const reply = await model.generate(request);
+  const reply = await model.generate({ ...request, kind });
   if (!reply.ok) {
     return fail(
       reply.reason === "declined"
@@ -158,7 +158,9 @@ export const describePhoto = (
     member,
     "photo",
     {
+      context: {},
       effort: "medium",
+      locale: input.locale,
       schema: photoSchema,
       system: photoPrompt(input.locale),
       messages: [
@@ -214,7 +216,9 @@ export const suggestCategory = (
     member,
     "category",
     {
+      context: { text: `${input.name} ${input.notes}` },
       effort: "low",
+      locale: input.locale,
       schema: categorySchema,
       system: categoryPrompt(input.locale),
       messages: [
@@ -272,7 +276,9 @@ export const searchByQuestion = async (
     member,
     "search",
     {
+      context: { places, text: input.question },
       effort: "low",
+      locale: input.locale,
       schema: searchSchema,
       system: searchPrompt(input.locale, describePlaces(places)),
       messages: [
@@ -406,7 +412,13 @@ export const chat = async (
     member,
     "chat",
     {
+      context: {
+        items: inventory.items,
+        places,
+        text: input.turns.at(-1)?.text ?? "",
+      },
       effort: "medium",
+      locale: input.locale,
       schema: chatSchema,
       system: chatPrompt({
         canEdit,
@@ -501,7 +513,9 @@ export const adviseDecision = async (
     member,
     "advice",
     {
+      context: { item: facts },
       effort: "medium",
+      locale: input.locale,
       schema: adviceSchema,
       system: advicePrompt(input.locale),
       messages: [textMessage(`<item>\n${description}\n</item>`)],

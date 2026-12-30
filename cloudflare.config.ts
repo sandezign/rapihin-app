@@ -28,7 +28,7 @@ export default defineConfig(({ mode }) => {
         BETTER_AUTH_SECRET: bindings.secret(),
         GOOGLE_CLIENT_ID: bindings.secret(),
         GOOGLE_CLIENT_SECRET: bindings.secret(),
-        // Claude API key for the assistant (Phase 4). Without it the assistant is off.
+        // Claude API key for the assistant (Phase 4). Without it the assistant gives sample answers.
         ANTHROPIC_API_KEY: bindings.secret(),
       },
     },

@@ -3,6 +3,9 @@ import { CLAUDE_MODEL, createClaudeModel } from "@/server/assistant/claude";
 import type { ModelRequest } from "@/server/assistant/model";
 
 const REQUEST: ModelRequest = {
+  context: {},
+  kind: "chat",
+  locale: "en",
   effort: "low",
   schema: { type: "object" },
   system: "System prompt",

@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { SendHorizontal, Sparkles } from "lucide-react";
+import { SendHorizontal } from "lucide-react";
 import type { FormEvent } from "react";
 import { useId, useRef, useState } from "react";
 import { ActionCard } from "@/components/assistant/action-card";
@@ -47,22 +47,6 @@ const AssistantMessage = ({ reply }: { reply: ChatReply }) => {
       {reply.items.length ? <ItemList items={reply.items} /> : null}
       {reply.action ? <ActionCard action={reply.action} /> : null}
     </div>
-  );
-};
-
-const NotSetUp = () => {
-  const { t } = useI18n();
-  return (
-    <>
-      <h1>{t("nav.assistant")}</h1>
-      <div className="card empty enter">
-        <span className="tile">
-          <Sparkles aria-hidden size={28} />
-        </span>
-        <h2>{t("assistant.offTitle")}</h2>
-        <p className="secondary">{t("assistant.offBody")}</p>
-      </div>
-    </>
   );
 };
 
@@ -185,11 +169,6 @@ const Chat = () => {
   );
 };
 
-const AssistantPage = () => {
-  const { assistant } = Route.useRouteContext();
-  return assistant ? <Chat /> : <NotSetUp />;
-};
-
 export const Route = createFileRoute("/_app/assistant")({
-  component: AssistantPage,
+  component: Chat,
 });

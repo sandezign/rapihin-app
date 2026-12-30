@@ -1276,3 +1276,8 @@ label.row {
   top: 8px;
   z-index: 20;
 }
+
+.badge.ai.sample {
+  color: var(--warning);
+  background: var(--warning-surface);
+}
