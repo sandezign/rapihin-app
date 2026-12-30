@@ -48,7 +48,7 @@ Tables: `user`, `session`, `account`, `verification`, `rate_limit`, `households`
 
 `src/server/assistant/` holds the Phase 4 features. `model.ts` is the only interface to the language model; `claude.ts` implements it with the Claude API, and tests use a fake. `service.ts` builds each request from data read through `visibleTo`, asks for structured output, and validates the reply with Zod before anything reaches the browser. Item and place ids in a reply are kept only if the member could already see them.
 
-Nothing the assistant returns is saved by the assistant. A prepared step goes through the ordinary server function when the person confirms it (D-44). `usage.ts` enforces the daily limit (D-43). Without `ANTHROPIC_API_KEY` the assistant reports that it is not set up, and the rest of the app works as before.
+Nothing the assistant returns is saved by the assistant. A prepared step goes through the ordinary server function when the person confirms it (D-44). `usage.ts` enforces the daily limit (D-43). Without `ANTHROPIC_API_KEY`, `sample.ts` gives made-up answers built from the same records, labelled as simulated, so the app can be tried before a key is set (D-46).
 
 ## Environments
 

@@ -106,7 +106,7 @@ const NoItems = ({ filtered }: { filtered: boolean }) => {
 /** IV-01 with FD-01 to FD-04 */
 const ItemsPage = () => {
   const { locale, t } = useI18n();
-  const { assistant, workspace } = Route.useRouteContext();
+  const { workspace } = Route.useRouteContext();
   const asking = useAsk();
   const [answer, setAnswer] = useState<{
     question: string;
@@ -139,7 +139,7 @@ const ItemsPage = () => {
         </Link>
       </header>
       <SearchBox value={question} />
-      {assistant && question && !shown ? (
+      {question && !shown ? (
         <AskButton onAsk={askClaude} pending={asking.pending} />
       ) : null}
       {asking.error ? (

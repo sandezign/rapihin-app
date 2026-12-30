@@ -104,7 +104,6 @@ const Summary = ({ session }: { session: DeclutterSession }) => {
 const Review = ({ item, onSkip }: { item: ItemDetail; onSkip: () => void }) => {
   const { t } = useI18n();
   const hydrated = useHydrated();
-  const { assistant } = Route.useRouteContext();
   const { error, fields, pending, submit } = useDecision(item);
   const [splitting, setSplitting] = useState(false);
   return (
@@ -122,17 +121,15 @@ const Review = ({ item, onSkip }: { item: ItemDetail; onSkip: () => void }) => {
       <Reflection />
       <section className="stack">
         <h2>{t("decision.title")}</h2>
-        {assistant ? (
-          <DecisionAdvice
-            itemId={item.id}
-            onUse={(decision, reviewOn) => {
-              fields.onDecision(decision);
-              if (reviewOn) {
-                fields.onReviewOn(reviewOn);
-              }
-            }}
-          />
-        ) : null}
+        <DecisionAdvice
+          itemId={item.id}
+          onUse={(decision, reviewOn) => {
+            fields.onDecision(decision);
+            if (reviewOn) {
+              fields.onReviewOn(reviewOn);
+            }
+          }}
+        />
         <DecisionFields {...fields} />
         {item.quantity > 1 ? (
           <button

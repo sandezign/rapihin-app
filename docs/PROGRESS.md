@@ -8,7 +8,7 @@ Updated 2026-12-30. "Done" means built and covered by tests that passed.
 | 1     | Foundation: setup, sign-in, households, languages, layout | Built; real Google sign-in is untested     |
 | 2     | Inventory, spaces and search                              | Built                                      |
 | 3     | Declutter                                                 | Built                                      |
-| 4     | Assistant, using real Claude calls (D-40)                 | Built; real Claude calls untried           |
+| 4     | Assistant, using real Claude calls (D-40)                 | Built; sample answers until a key is set   |
 | 5     | Family, approvals and reminders                           | Built                                      |
 | 6     | Release testing and deployment                            | Prepared; waiting on owner setup to deploy |
 
@@ -67,7 +67,7 @@ Updated 2026-12-30. "Done" means built and covered by tests that passed.
 ## Not verified yet
 
 - Browser tests (54, on phone and desktop sizes) pass in CI on GitHub as of 2026-12-30. They run against the local simulation, not a deployed Worker.
-- Calls to the real Claude API. No key was used, so prompts and answer quality have not been tried. The tests use a fake model.
+- Calls to the real Claude API. No key was used, so prompts and answer quality have not been tried. Without a key the assistant gives sample answers (D-46); the tests use those and a fake model.
 
 - Approving and sharing between two real accounts in a browser. The rules are tested on the server, and `tests/e2e/family.spec.ts` is written but has not run.
 - Photos taken with real phones, including HEIC files.

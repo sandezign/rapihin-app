@@ -78,7 +78,6 @@ export const EMPTY_ITEM: ItemFields = {
 
 /** CP-02 and IV-03. The caller decides what saving means. */
 export const ItemForm = ({
-  assistant = false,
   canMakePersonal = true,
   children,
   error,
@@ -88,8 +87,6 @@ export const ItemForm = ({
   pending,
   submitLabel,
 }: {
-  /** Offer the assistant's category suggestion (IV-04). */
-  assistant?: boolean;
   canMakePersonal?: boolean;
   /** Extra fields shown before the notes. */
   children?: ReactNode;
@@ -165,9 +162,7 @@ export const ItemForm = ({
         }))}
         value={category}
       />
-      {assistant ? (
-        <CategorySuggestion form={formRef} onUse={setCategory} />
-      ) : null}
+      <CategorySuggestion form={formRef} onUse={setCategory} />
       <div className="columns">
         <QuantityInput
           error={invalid === "quantity" ? t("item.quantityInvalid") : undefined}

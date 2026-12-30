@@ -25,14 +25,12 @@ import { fetchPlaces } from "@/server/spaces/functions";
 
 /** The photo is kept here, so filling the form in from it never loses it. */
 const PhotoField = ({
-  assistant,
   error,
   file,
   filling,
   onFile,
   onFill,
 }: {
-  assistant: boolean;
   error?: MessageKey;
   file: File | null;
   filling: boolean;
@@ -51,7 +49,7 @@ const PhotoField = ({
           type="file"
         />
       </label>
-      {assistant && file ? (
+      {file ? (
         <button
           className="button quiet press"
           disabled={filling}
@@ -75,7 +73,6 @@ const PhotoField = ({
 /** CP-01 to CP-03 for manual entry (IV-01, IV-05, DC-03) */
 const NewItem = () => {
   const { locale, t } = useI18n();
-  const { assistant } = Route.useRouteContext();
   const navigate = useNavigate();
   const showToast = useToast();
   const places = Route.useLoaderData();
@@ -170,7 +167,6 @@ const NewItem = () => {
       <PageHeader fallback="/items" title={t("item.add")} />
       {draft ? <PhotoDraftNote draft={draft} /> : null}
       <ItemForm
-        assistant={assistant}
         error={error}
         footer={
           duplicates.length ? (
@@ -213,7 +209,6 @@ const NewItem = () => {
           value={placeId}
         />
         <PhotoField
-          assistant={assistant}
           error={reading.error}
           file={photo}
           filling={reading.pending}
