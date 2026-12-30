@@ -23,8 +23,8 @@
       "linter": { "rules": { "style": { "useFilenamingConvention": "off" } } }
     },
     {
-      // Browser steps must run one after another.
-      "includes": ["tests/e2e/**"],
+      // Browser and database steps must run one after another.
+      "includes": ["tests/**"],
       "linter": { "rules": { "performance": { "noAwaitInLoops": "off" } } }
     }
   ]

@@ -106,6 +106,7 @@ describe("FM-04 private items stay private", () => {
     expect(await getOverview(db, admin)).toEqual({
       items: 0,
       placed: 0,
+      released: 0,
       rooms: 1,
     });
     expect((await listPlaces(db, admin))[0]?.itemCount).toBe(0);

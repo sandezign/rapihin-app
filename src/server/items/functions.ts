@@ -11,6 +11,7 @@ import {
 } from "@/lib/inventory";
 import { ok } from "@/lib/result";
 import { getDb, withMember } from "@/server/context";
+import { getProgress, listActions } from "@/server/declutter/progress";
 import { addPhoto, removePhoto } from "./photos";
 import {
   confirmLocation,
@@ -45,6 +46,8 @@ export const fetchItems = createServerFn()
     z.object({
       query: z.string().max(QUERY_MAX),
       owner: z.enum(["all", "mine", "shared"]),
+      category: z.enum(CATEGORIES).optional(),
+      status: z.enum(["archived", "owned", "reviewable"]).optional(),
       placeId: z.union([id, z.literal("none")]).optional(),
       limit: z.int().positive().max(MAX_LISTED),
     })
@@ -55,15 +58,17 @@ export const fetchItems = createServerFn()
 
 export const fetchHome = createServerFn().handler(() =>
   withMember(async (member) => {
-    const [overview, recent] = await Promise.all([
+    const [overview, recent, progress, actions] = await Promise.all([
       getOverview(getDb(), member),
       listItems(getDb(), member, {
         query: "",
         owner: "all",
         limit: RECENT_ITEMS,
       }),
+      getProgress(getDb(), member),
+      listActions(getDb(), member),
     ]);
-    return ok({ overview, recent: recent.items });
+    return ok({ actions, overview, progress, recent: recent.items });
   })
 );
 

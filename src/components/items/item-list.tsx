@@ -5,7 +5,7 @@ import { photoUrl } from "@/lib/photo";
 
 const WORDS = /\s+/u;
 
-const initials = (name: string) =>
+export const initials = (name: string) =>
   name
     .split(WORDS)
     .slice(0, 2)
@@ -13,6 +13,18 @@ const initials = (name: string) =>
     .join("");
 
 export const formatPath = (path: string[]) => path.join(" › ");
+
+/** What matters most about the item: waiting to leave, or else who owns it. */
+const ItemBadge = ({ item }: { item: ItemSummary }) => {
+  const { t } = useI18n();
+  return item.lifecycle === "active" ? (
+    <span className={`badge ${item.ownerType}`}>
+      {t(`owner.${item.ownerType}`)}
+    </span>
+  ) : (
+    <span className="badge release">{t(`release.${item.lifecycle}`)}</span>
+  );
+};
 
 export const ItemList = ({ items }: { items: ItemSummary[] }) => {
   const { t } = useI18n();
@@ -49,9 +61,7 @@ export const ItemList = ({ items }: { items: ItemSummary[] }) => {
                   : t("location.none")}
               </span>
             </span>
-            <span className={`badge ${item.ownerType}`}>
-              {t(`owner.${item.ownerType}`)}
-            </span>
+            <ItemBadge item={item} />
           </Link>
         </li>
       ))}

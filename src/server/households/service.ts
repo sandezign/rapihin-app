@@ -16,6 +16,8 @@ export interface MemberContext {
   householdId: string;
   memberId: string;
   role: MemberRole;
+  /** The household's time zone, which decides what "today" is. */
+  timezone: string;
   userId: string;
 }
 

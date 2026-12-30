@@ -824,6 +824,7 @@ img.tile {
   gap: 12px;
   padding: 14px;
   font-weight: 600;
+  overflow-wrap: anywhere;
 }
 
 .location {
@@ -977,6 +978,162 @@ details[open] .chevron {
   }
 
   .toast-region {
+    bottom: 24px;
+  }
+}
+
+/* Decluttering */
+.text-link.plain {
+  align-self: flex-start;
+  padding: 0;
+  background: none;
+  border: 0;
+}
+
+.badge.release {
+  color: var(--info);
+  background: #e8eff7;
+}
+
+.step {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-secondary);
+  border: 2px solid var(--border);
+  border-radius: 50%;
+}
+
+.step[data-state="started"] {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.step[data-state="done"] {
+  color: var(--surface);
+  background: var(--accent);
+  border-color: var(--accent);
+}
+
+.state {
+  color: var(--text-secondary);
+}
+
+.state[data-state="started"] {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.resume {
+  width: 100%;
+  text-align: left;
+  border: 0;
+}
+
+.checkbox {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  /* biome-ignore lint/suspicious/useBaseline: cosmetic; other browsers show their own tick colour. */
+  accent-color: var(--accent);
+}
+
+label.row {
+  cursor: pointer;
+}
+
+.stack.tight {
+  gap: 6px;
+}
+
+.progress {
+  width: 100%;
+  height: 6px;
+  overflow: hidden;
+  appearance: none;
+  background: var(--border);
+  border: 0;
+  border-radius: 3px;
+}
+
+.progress::-webkit-progress-bar {
+  background: var(--border);
+}
+
+.progress::-webkit-progress-value {
+  background: var(--accent);
+}
+
+.progress::-moz-progress-bar {
+  background: var(--accent);
+}
+
+.review-name {
+  font-size: 22px;
+  overflow-wrap: anywhere;
+}
+
+.reflection {
+  gap: 16px;
+}
+
+.decisions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.decisions .chip {
+  position: relative;
+  justify-content: center;
+  min-height: 48px;
+  border-radius: 14px;
+}
+
+.session-actions {
+  position: sticky;
+  bottom: calc(92px + env(safe-area-inset-bottom));
+  z-index: 10;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  gap: 8px;
+}
+
+.tile.success {
+  color: var(--success);
+}
+
+.action-row {
+  flex-wrap: wrap;
+}
+
+.action-row .row-text {
+  flex-basis: 160px;
+}
+
+.row-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (min-width: 720px) {
+  .decisions {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .session-actions {
     bottom: 24px;
   }
 }

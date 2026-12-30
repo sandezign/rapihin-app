@@ -2,6 +2,7 @@ import { useHydrated } from "@tanstack/react-router";
 import { Minus, Plus } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { useId, useState } from "react";
+import { ChoiceChips } from "@/components/ui/choice-chips";
 import { TextInput } from "@/components/ui/text-input";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
@@ -19,41 +20,6 @@ import {
   OWNER_TYPES,
   QUANTITY_MAX,
 } from "@/lib/inventory";
-
-const ChoiceChips = <T extends string>({
-  disabled,
-  label,
-  onChange,
-  options,
-  value,
-}: {
-  disabled?: (option: T) => boolean;
-  label: string;
-  onChange: (option: T) => void;
-  options: { label: string; value: T }[];
-  value: T;
-}) => {
-  const name = useId();
-  return (
-    <fieldset className="choices">
-      <legend>{label}</legend>
-      <div className="chips">
-        {options.map((option) => (
-          <label className="chip" key={option.value}>
-            <input
-              checked={option.value === value}
-              disabled={disabled?.(option.value)}
-              name={name}
-              onChange={() => onChange(option.value)}
-              type="radio"
-            />
-            {option.label}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
-};
 
 const QuantityInput = ({
   error,
@@ -100,7 +66,7 @@ const QuantityInput = ({
   );
 };
 
-const EMPTY: ItemFields = {
+export const EMPTY_ITEM: ItemFields = {
   name: "",
   category: "uncategorized",
   condition: "unknown",
@@ -115,7 +81,7 @@ export const ItemForm = ({
   children,
   error,
   footer,
-  initial = EMPTY,
+  initial = EMPTY_ITEM,
   onSubmit,
   pending,
   submitLabel,

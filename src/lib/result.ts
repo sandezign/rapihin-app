@@ -5,6 +5,8 @@ export type ErrorCode =
   | "not_found"
   | "photo_invalid"
   | "photo_limit"
+  | "review_date_invalid"
+  | "session_open"
   | "version_conflict";
 
 export type Result<T> = { ok: true; data: T } | { ok: false; code: ErrorCode };

@@ -10,7 +10,7 @@ export const PageHeader = ({
   title,
 }: {
   action?: ReactNode;
-  fallback: "/items" | "/spaces";
+  fallback: "/declutter" | "/home" | "/items" | "/spaces";
   title: string;
 }) => {
   const { t } = useI18n();

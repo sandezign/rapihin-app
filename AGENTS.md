@@ -14,6 +14,7 @@ Read [README.md](README.md), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PR
 
 - D1 has no row-level security. Every protected server function goes through `withMember`, and every query is scoped by the household ID it returns. Never accept a household ID, member ID of the caller, or role from the client.
 - Read items only through `visibleTo` in `src/server/items/visibility.ts`. Add a refused-access test for every new way to reach an item.
+- Change `items.lifecycle` only in `src/server/declutter/decisions.ts`. Nothing else may release, archive or restore an item.
 - Put rules in `src/server/<module>/service.ts`, which takes the database as an argument so it can be tested in the Workers runtime.
 - Use `runAtomically` for writes that belong together, and record important changes in `audit_logs` in the same transaction.
 - Updates check `version` and return `version_conflict` instead of overwriting. Creates take a client request ID so a retry is harmless.

@@ -1,5 +1,5 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Package, Plus, Search, SearchX } from "lucide-react";
+import { Archive, Package, Plus, Search, SearchX } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { formatPath, ItemList } from "@/components/items/item-list";
@@ -108,7 +108,13 @@ const ItemsPage = () => {
 
   return (
     <>
-      <h1>{t("nav.items")}</h1>
+      <header className="section-header">
+        <h1>{t("nav.items")}</h1>
+        <Link className="text-link press" to="/items/archive">
+          <Archive aria-hidden size={18} />
+          {t("archive.title")}
+        </Link>
+      </header>
       <SearchBox value={search.q ?? ""} />
       <div className="filters">
         <fieldset aria-label={t("items.filterOwner")} className="chips">

@@ -31,3 +31,21 @@ export const expectNoSidewaysScroll = async (page: Page) => {
   );
   expect(overflow).toBeLessThanOrEqual(0);
 };
+
+export const ITEM_URL = /\/items\/[0-9a-f-]{36}$/u;
+
+export const start = async (page: Page) => {
+  await signUp(page);
+  await createFamily(page, "Rumah Sari");
+};
+
+export const addItem = async (page: Page, name: string) => {
+  await open(page, "/items/new");
+  await page.getByLabel("Nama barang").fill(name);
+  await page.getByRole("button", { name: "Simpan barang" }).click();
+  await expect(page).toHaveURL(ITEM_URL);
+  await expect(page.getByRole("heading", { name: "Riwayat" })).toBeVisible();
+};
+
+export const saveDialog = (page: Page) =>
+  page.getByRole("dialog").getByRole("button", { name: "Simpan" }).click();

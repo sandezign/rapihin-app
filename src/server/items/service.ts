@@ -11,8 +11,10 @@ import {
 } from "@/db/schema";
 import { LOCALES } from "@/i18n/config";
 import { translate } from "@/i18n/translate";
+import { todayIn } from "@/lib/declutter";
 import type {
   Category,
+  Decision,
   ItemDetail,
   ItemEvent,
   ItemEventType,
@@ -24,10 +26,16 @@ import { CATEGORIES } from "@/lib/inventory";
 import type { Result } from "@/lib/result";
 import { fail, ok } from "@/lib/result";
 import { can } from "@/lib/roles";
-import { PREVIOUS_CHANGED } from "@/server/audit";
+import { auditIfChanged, PREVIOUS_CHANGED } from "@/server/audit";
 import type { MemberContext } from "@/server/households/service";
 import { listPlaces, withDescendants } from "@/server/spaces/service";
-import { NOT_ARCHIVED, visibleTo } from "./visibility";
+import {
+  ACTIVE,
+  ARCHIVED,
+  NOT_ARCHIVED,
+  needsReviewOn,
+  visibleTo,
+} from "./visibility";
 
 const MAX_SEARCH_TERMS = 8;
 const MIN_PARTIAL_MATCH = 4;
@@ -35,12 +43,24 @@ const MAX_DUPLICATES = 5;
 const WHITESPACE = /\s+/u;
 
 export interface ItemFilters {
+  category?: Category;
   limit: number;
   owner: "all" | "mine" | "shared";
   /** A place ID (including everything nested in it), or "none" for no location. */
   placeId?: string;
   query: string;
+  /**
+   * "owned" (the default) is everything still in the home, including items
+   * waiting to leave (BR-16). "reviewable" can be decided on now.
+   */
+  status?: "archived" | "owned" | "reviewable";
 }
+
+const STATUS_CONDITIONS = {
+  archived: ARCHIVED,
+  owned: NOT_ARCHIVED,
+  reviewable: ACTIVE,
+};
 
 const normalize = (text: string) =>
   text.normalize("NFKC").toLowerCase().trim().split(WHITESPACE).join(" ");
@@ -80,12 +100,16 @@ const placeCondition = (placeId: string | undefined, places: Place[]) => {
     : inList(PLACE_ID, withDescendants(places, placeId));
 };
 
-const summaryColumns = {
+export const summaryColumns = {
   id: items.id,
   name: items.name,
   category: items.category,
   ownerType: items.ownerType,
   quantity: items.quantity,
+  decision: items.decision,
+  lifecycle: items.lifecycle,
+  reviewOn: items.reviewOn,
+  version: items.version,
   placeId: items.placeId,
   photoId: sql<string | null>`(
     select photo.id from item_photos as photo
@@ -93,7 +117,7 @@ const summaryColumns = {
   )`,
 };
 
-const toSummary = (
+export const toSummary = (
   {
     placeId,
     ...row
@@ -118,7 +142,8 @@ export const listItems = async (
     .slice(0, MAX_SEARCH_TERMS);
   const where = and(
     visibleTo(member),
-    NOT_ARCHIVED,
+    STATUS_CONDITIONS[filters.status ?? "owned"],
+    filters.category ? eq(items.category, filters.category) : undefined,
     filters.owner === "all"
       ? undefined
       : eq(
@@ -133,7 +158,13 @@ export const listItems = async (
       .select(summaryColumns)
       .from(items)
       .where(where)
-      .orderBy(desc(items.updatedAt), asc(items.id))
+      .orderBy(
+        ...(filters.status === "reviewable"
+          ? [sql`${needsReviewOn(todayIn(member.timezone))} desc`]
+          : []),
+        desc(items.updatedAt),
+        asc(items.id)
+      )
       .limit(filters.limit),
     db.select({ total: sql<number>`count(*)` }).from(items).where(where),
   ]);
@@ -147,13 +178,14 @@ export const listItems = async (
 export const getOverview = async (db: Database, member: MemberContext) => {
   const [row] = await db
     .select({
-      items: sql<number>`count(*)`,
-      placed: sql<number>`count(items.place_id)`,
+      items: sql<number>`count(*) filter (where ${NOT_ARCHIVED})`,
+      placed: sql<number>`count(items.place_id) filter (where ${NOT_ARCHIVED})`,
+      released: sql<number>`count(*) filter (where ${ARCHIVED})`,
       rooms: sql<number>`(select count(*) from places where household_id = ${member.householdId} and type = 'room')`,
     })
     .from(items)
-    .where(and(visibleTo(member), NOT_ARCHIVED));
-  return row ?? { items: 0, placed: 0, rooms: 0 };
+    .where(visibleTo(member));
+  return row ?? { items: 0, placed: 0, released: 0, rooms: 0 };
 };
 
 /** IV-05. Suggestions only: equal names do not prove it is the same item (BR-04). */
@@ -184,7 +216,8 @@ export const findDuplicates = async (
   return rows.map((row) => toSummary(row, places));
 };
 
-interface EventMetadata {
+export interface EventMetadata {
+  decision?: Decision;
   from?: string[] | null;
   quantity?: { from: number; to: number };
   to?: string[] | null;
@@ -196,11 +229,12 @@ export const recordEvent = (
   itemId: string,
   type: ItemEventType,
   now: number,
-  metadata: EventMetadata = {}
+  metadata: EventMetadata = {},
+  eventId: string = crypto.randomUUID()
 ) => sql`
   insert into ${itemEvents}
     (id, household_id, item_id, actor_member_id, type, metadata, occurred_at)
-  select ${crypto.randomUUID()}, ${member.householdId}, ${itemId}, ${member.memberId},
+  select ${eventId}, ${member.householdId}, ${itemId}, ${member.memberId},
     ${type}, ${JSON.stringify(metadata)}, ${now}
   where ${PREVIOUS_CHANGED}`;
 
@@ -249,7 +283,11 @@ export const createItem = async (
   return replayed ? ok(replayed) : fail("not_found");
 };
 
-const findVisible = async (db: Database, member: MemberContext, id: string) => {
+export const findVisible = async (
+  db: Database,
+  member: MemberContext,
+  id: string
+) => {
   const [row] = await db
     .select()
     .from(items)
@@ -270,6 +308,7 @@ const toEvent = (row: {
     type: row.type,
     actorName: row.actorName,
     occurredAt: row.occurredAt.getTime(),
+    decision: metadata.decision ?? null,
     from: metadata.from ?? null,
     to: metadata.to ?? null,
     quantity: metadata.quantity ?? null,
@@ -318,6 +357,10 @@ export const getItem = async (
     quantity: row.quantity,
     notes: row.notes,
     version: row.version,
+    decision: row.decision,
+    lifecycle: row.lifecycle,
+    reviewOn: row.reviewOn,
+    archivedAt: row.archivedAt?.getTime() ?? null,
     placeId: row.placeId,
     placePath: places.find((place) => place.id === row.placeId)?.path ?? null,
     photoId: photos[0]?.id ?? null,
@@ -330,25 +373,58 @@ export const getItem = async (
   });
 };
 
+export interface ItemChange {
+  /** Extra statements. Each must include `applied`, which is true only if the item changed. */
+  also?: (applied: SQL) => SQL[];
+  /** Also written to the household audit log, for release and restore (BR-17). */
+  audited?: boolean;
+  event: ItemEventType;
+  /** The state the item must still be in. Any item in the home by default. */
+  from?: SQL;
+  metadata?: EventMetadata;
+  now: number;
+  set: SQL;
+}
+
 /** Applies one change and its history entry, only to the version the person saw. */
-const changeItem = async (
+export const changeItem = async (
   db: Database,
   member: MemberContext,
   target: { expectedVersion: number; id: string },
-  change: {
-    event: ItemEventType;
-    metadata?: EventMetadata;
-    now: number;
-    set: SQL;
-  }
+  change: ItemChange
 ): Promise<Result<null>> => {
+  const eventId = crypto.randomUUID();
+  const applied = sql`exists (select 1 from item_events where item_events.id = ${eventId})`;
   const [updated] = await runAtomically(db, [
     sql`
       update ${items}
       set ${change.set}, version = version + 1, updated_at = ${change.now}
       where items.id = ${target.id} and items.version = ${target.expectedVersion}
-        and ${NOT_ARCHIVED} and ${visibleTo(member)}`,
-    recordEvent(member, target.id, change.event, change.now, change.metadata),
+        and ${change.from ?? NOT_ARCHIVED} and ${visibleTo(member)}`,
+    recordEvent(
+      member,
+      target.id,
+      change.event,
+      change.now,
+      change.metadata,
+      eventId
+    ),
+    ...(change.audited
+      ? [
+          auditIfChanged(
+            {
+              householdId: member.householdId,
+              actorMemberId: member.memberId,
+              resourceType: "item",
+              resourceId: target.id,
+              eventType: `item_${change.event}`,
+            },
+            change.now,
+            applied
+          ),
+        ]
+      : []),
+    ...(change.also?.(applied) ?? []),
   ]);
   return updated === 1 ? ok(null) : fail("version_conflict");
 };
@@ -375,6 +451,9 @@ export const updateItem = async (
   }
   return changeItem(db, member, input, {
     event: "updated",
+    // Consent covers the item as it was. Changing its owner or quantity while it
+    // waits to leave would bypass that, so the release is cancelled first.
+    from: ACTIVE,
     now: Date.now(),
     metadata:
       input.quantity === current.quantity
@@ -414,7 +493,10 @@ export const moveItem = async (
     event: "moved",
     now,
     metadata: { from: pathOf(current.placeId), to: pathOf(input.placeId) },
-    set: sql`place_id = ${input.placeId}, location_updated_at = ${now}, location_confirmed_at = null`,
+    // Moving an item completes a "relocate" decision.
+    set: sql`
+      place_id = ${input.placeId}, location_updated_at = ${now}, location_confirmed_at = null,
+      decision = case decision when 'relocate' then 'keep' else decision end`,
   });
 };
 

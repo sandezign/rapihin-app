@@ -17,7 +17,11 @@ import { Route as AppAssistantRouteImport } from './routes/_app/assistant'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
 import { Route as OnboardingFamilyRouteImport } from './routes/onboarding.family'
+import { Route as AppDeclutterIndexRouteImport } from './routes/_app/declutter.index'
+import { Route as AppDeclutterSessionIdRouteImport } from './routes/_app/declutter.$sessionId'
+import { Route as AppDeclutterNewRouteImport } from './routes/_app/declutter.new'
 import { Route as AppItemsIndexRouteImport } from './routes/_app/items.index'
+import { Route as AppItemsArchiveRouteImport } from './routes/_app/items.archive'
 import { Route as AppItemsNewRouteImport } from './routes/_app/items.new'
 import { Route as AppSpacesIndexRouteImport } from './routes/_app/spaces.index'
 import { Route as AppSpacesPlaceIdRouteImport } from './routes/_app/spaces.$placeId'
@@ -65,9 +69,29 @@ const OnboardingFamilyRoute = OnboardingFamilyRouteImport.update({
   path: '/onboarding/family',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AppDeclutterIndexRoute = AppDeclutterIndexRouteImport.update({
+  id: '/declutter/',
+  path: '/declutter/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDeclutterSessionIdRoute = AppDeclutterSessionIdRouteImport.update({
+  id: '/declutter/$sessionId',
+  path: '/declutter/$sessionId',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppDeclutterNewRoute = AppDeclutterNewRouteImport.update({
+  id: '/declutter/new',
+  path: '/declutter/new',
+  getParentRoute: () => AppRoute,
+} as any)
 const AppItemsIndexRoute = AppItemsIndexRouteImport.update({
   id: '/items/',
   path: '/items/',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppItemsArchiveRoute = AppItemsArchiveRouteImport.update({
+  id: '/items/archive',
+  path: '/items/archive',
   getParentRoute: () => AppRoute,
 } as any)
 const AppItemsNewRoute = AppItemsNewRouteImport.update({
@@ -114,10 +138,14 @@ export interface FileRoutesByFullPath {
   '/home': typeof AppHomeRoute
   '/settings': typeof AppSettingsRoute
   '/onboarding/family': typeof OnboardingFamilyRoute
+  '/declutter/$sessionId': typeof AppDeclutterSessionIdRoute
+  '/declutter/new': typeof AppDeclutterNewRoute
+  '/items/archive': typeof AppItemsArchiveRoute
   '/items/new': typeof AppItemsNewRoute
   '/spaces/$placeId': typeof AppSpacesPlaceIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/photos/$photoId': typeof ApiPhotosPhotoIdRoute
+  '/declutter/': typeof AppDeclutterIndexRoute
   '/items/': typeof AppItemsIndexRoute
   '/spaces/': typeof AppSpacesIndexRoute
   '/items/$itemId/edit': typeof AppItemsItemIdEditRoute
@@ -131,10 +159,14 @@ export interface FileRoutesByTo {
   '/home': typeof AppHomeRoute
   '/settings': typeof AppSettingsRoute
   '/onboarding/family': typeof OnboardingFamilyRoute
+  '/declutter/$sessionId': typeof AppDeclutterSessionIdRoute
+  '/declutter/new': typeof AppDeclutterNewRoute
+  '/items/archive': typeof AppItemsArchiveRoute
   '/items/new': typeof AppItemsNewRoute
   '/spaces/$placeId': typeof AppSpacesPlaceIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/photos/$photoId': typeof ApiPhotosPhotoIdRoute
+  '/declutter': typeof AppDeclutterIndexRoute
   '/items': typeof AppItemsIndexRoute
   '/spaces': typeof AppSpacesIndexRoute
   '/items/$itemId/edit': typeof AppItemsItemIdEditRoute
@@ -150,10 +182,14 @@ export interface FileRoutesById {
   '/_app/home': typeof AppHomeRoute
   '/_app/settings': typeof AppSettingsRoute
   '/onboarding/family': typeof OnboardingFamilyRoute
+  '/_app/declutter/$sessionId': typeof AppDeclutterSessionIdRoute
+  '/_app/declutter/new': typeof AppDeclutterNewRoute
+  '/_app/items/archive': typeof AppItemsArchiveRoute
   '/_app/items/new': typeof AppItemsNewRoute
   '/_app/spaces/$placeId': typeof AppSpacesPlaceIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/photos/$photoId': typeof ApiPhotosPhotoIdRoute
+  '/_app/declutter/': typeof AppDeclutterIndexRoute
   '/_app/items/': typeof AppItemsIndexRoute
   '/_app/spaces/': typeof AppSpacesIndexRoute
   '/_app/items/$itemId/edit': typeof AppItemsItemIdEditRoute
@@ -169,10 +205,14 @@ export interface FileRouteTypes {
     | '/home'
     | '/settings'
     | '/onboarding/family'
+    | '/declutter/$sessionId'
+    | '/declutter/new'
+    | '/items/archive'
     | '/items/new'
     | '/spaces/$placeId'
     | '/api/auth/$'
     | '/api/photos/$photoId'
+    | '/declutter/'
     | '/items/'
     | '/spaces/'
     | '/items/$itemId/edit'
@@ -186,10 +226,14 @@ export interface FileRouteTypes {
     | '/home'
     | '/settings'
     | '/onboarding/family'
+    | '/declutter/$sessionId'
+    | '/declutter/new'
+    | '/items/archive'
     | '/items/new'
     | '/spaces/$placeId'
     | '/api/auth/$'
     | '/api/photos/$photoId'
+    | '/declutter'
     | '/items'
     | '/spaces'
     | '/items/$itemId/edit'
@@ -204,10 +248,14 @@ export interface FileRouteTypes {
     | '/_app/home'
     | '/_app/settings'
     | '/onboarding/family'
+    | '/_app/declutter/$sessionId'
+    | '/_app/declutter/new'
+    | '/_app/items/archive'
     | '/_app/items/new'
     | '/_app/spaces/$placeId'
     | '/api/auth/$'
     | '/api/photos/$photoId'
+    | '/_app/declutter/'
     | '/_app/items/'
     | '/_app/spaces/'
     | '/_app/items/$itemId/edit'
@@ -281,11 +329,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof OnboardingFamilyRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_app/declutter/': {
+      id: '/_app/declutter/'
+      path: '/declutter'
+      fullPath: '/declutter/'
+      preLoaderRoute: typeof AppDeclutterIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/declutter/$sessionId': {
+      id: '/_app/declutter/$sessionId'
+      path: '/declutter/$sessionId'
+      fullPath: '/declutter/$sessionId'
+      preLoaderRoute: typeof AppDeclutterSessionIdRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/declutter/new': {
+      id: '/_app/declutter/new'
+      path: '/declutter/new'
+      fullPath: '/declutter/new'
+      preLoaderRoute: typeof AppDeclutterNewRouteImport
+      parentRoute: typeof AppRoute
+    }
     '/_app/items/': {
       id: '/_app/items/'
       path: '/items'
       fullPath: '/items/'
       preLoaderRoute: typeof AppItemsIndexRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/items/archive': {
+      id: '/_app/items/archive'
+      path: '/items/archive'
+      fullPath: '/items/archive'
+      preLoaderRoute: typeof AppItemsArchiveRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/items/new': {
@@ -345,8 +421,12 @@ interface AppRouteChildren {
   AppAssistantRoute: typeof AppAssistantRoute
   AppHomeRoute: typeof AppHomeRoute
   AppSettingsRoute: typeof AppSettingsRoute
+  AppDeclutterSessionIdRoute: typeof AppDeclutterSessionIdRoute
+  AppDeclutterNewRoute: typeof AppDeclutterNewRoute
+  AppItemsArchiveRoute: typeof AppItemsArchiveRoute
   AppItemsNewRoute: typeof AppItemsNewRoute
   AppSpacesPlaceIdRoute: typeof AppSpacesPlaceIdRoute
+  AppDeclutterIndexRoute: typeof AppDeclutterIndexRoute
   AppItemsIndexRoute: typeof AppItemsIndexRoute
   AppSpacesIndexRoute: typeof AppSpacesIndexRoute
   AppItemsItemIdEditRoute: typeof AppItemsItemIdEditRoute
@@ -358,8 +438,12 @@ const AppRouteChildren: AppRouteChildren = {
   AppAssistantRoute: AppAssistantRoute,
   AppHomeRoute: AppHomeRoute,
   AppSettingsRoute: AppSettingsRoute,
+  AppDeclutterSessionIdRoute: AppDeclutterSessionIdRoute,
+  AppDeclutterNewRoute: AppDeclutterNewRoute,
+  AppItemsArchiveRoute: AppItemsArchiveRoute,
   AppItemsNewRoute: AppItemsNewRoute,
   AppSpacesPlaceIdRoute: AppSpacesPlaceIdRoute,
+  AppDeclutterIndexRoute: AppDeclutterIndexRoute,
   AppItemsIndexRoute: AppItemsIndexRoute,
   AppSpacesIndexRoute: AppSpacesIndexRoute,
   AppItemsItemIdEditRoute: AppItemsItemIdEditRoute,

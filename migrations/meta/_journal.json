@@ -15,6 +15,13 @@
       "when": 1798613690384,
       "tag": "0001_inventory",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1798614594379,
+      "tag": "0002_declutter",
+      "breakpoints": true
     }
   ]
 }

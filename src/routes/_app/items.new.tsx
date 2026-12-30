@@ -2,17 +2,19 @@ import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
 import { ImagePlus } from "lucide-react";
 import { useRef, useState } from "react";
 import { z } from "zod";
-import { ItemForm } from "@/components/items/item-form";
+import { EMPTY_ITEM, ItemForm } from "@/components/items/item-form";
 import { ItemList } from "@/components/items/item-list";
 import { PlaceSelect } from "@/components/items/place-select";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
 import type { ItemFields, ItemSummary } from "@/lib/inventory";
+import { CATEGORIES } from "@/lib/inventory";
 import { sendPhoto } from "@/lib/photo";
 import { can } from "@/lib/roles";
 import { unwrap } from "@/lib/unwrap";
 import { useSave } from "@/lib/use-save";
+import { includeInSession } from "@/server/declutter/functions";
 import { checkDuplicates, saveNewItem } from "@/server/items/functions";
 import { fetchPlaces } from "@/server/spaces/functions";
 
@@ -42,7 +44,7 @@ const NewItem = () => {
   const navigate = useNavigate();
   const showToast = useToast();
   const places = Route.useLoaderData();
-  const { place } = Route.useSearch();
+  const { category, place, session } = Route.useSearch();
   const { error, pending, save } = useSave();
   const [duplicates, setDuplicates] = useState<ItemSummary[]>([]);
   /** The name the person already confirmed is a different item. */
@@ -84,6 +86,18 @@ const NewItem = () => {
       photo instanceof File && photo.size > 0
         ? await sendPhoto(itemId, photo).catch(() => ({ ok: false }))
         : { ok: true };
+    if (session) {
+      const included = await includeInSession({
+        data: { itemId, sessionId: session },
+      }).catch(() => ({ ok: false }));
+      showToast(t(included.ok ? "session.added" : "session.addFailed"));
+      await navigate({
+        to: "/declutter/$sessionId",
+        params: { sessionId: session },
+        replace: true,
+      });
+      return;
+    }
     showToast(t(uploaded.ok ? "item.saved" : "item.savedNoPhoto"));
     await navigate({
       to: "/items/$itemId",
@@ -111,6 +125,7 @@ const NewItem = () => {
             </section>
           ) : null
         }
+        initial={{ ...EMPTY_ITEM, category: category ?? EMPTY_ITEM.category }}
         onSubmit={submit}
         pending={pending}
         submitLabel={t(duplicates.length ? "duplicate.save" : "item.save")}
@@ -129,7 +144,11 @@ const NewItem = () => {
 };
 
 export const Route = createFileRoute("/_app/items/new")({
-  validateSearch: z.object({ place: z.uuid().optional().catch(undefined) }),
+  validateSearch: z.object({
+    category: z.enum(CATEGORIES).optional().catch(undefined),
+    place: z.uuid().optional().catch(undefined),
+    session: z.uuid().optional().catch(undefined),
+  }),
   beforeLoad: ({ context }) => {
     if (!can(context.workspace.role, "inventory.edit")) {
       throw redirect({ to: "/items" });

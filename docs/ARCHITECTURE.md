@@ -39,7 +39,9 @@ Other safeguards: server functions reject requests from other sites, responses a
 
 `src/server/items/visibility.ts` holds the one rule for who can see an item. Every item, photo, count and search query must use it.
 
-Tables: `user`, `session`, `account`, `verification`, `rate_limit`, `households`, `household_members`, `audit_logs`, `places`, `items`, `item_photos`, `item_events`. The baseline's `profiles` table is merged into `user`. Later tables follow `docs/product-baseline/06-product-design/DB-002-data-dictionary.md` and reference members through `(household_id, id)`, so the database itself rejects links between households.
+Tables: `user`, `session`, `account`, `verification`, `rate_limit`, `households`, `household_members`, `audit_logs`, `places`, `items`, `item_photos`, `item_events`, `declutter_sessions`, `declutter_session_items`, `approval_requests`.
+
+`src/server/declutter/decisions.ts` holds every change to an item's lifecycle: active, pending approval, pending release, archived. `confirmRelease` is the only way to archive. The baseline's `profiles` table is merged into `user`. Later tables follow `docs/product-baseline/06-product-design/DB-002-data-dictionary.md` and reference members through `(household_id, id)`, so the database itself rejects links between households.
 
 ## Environments
 

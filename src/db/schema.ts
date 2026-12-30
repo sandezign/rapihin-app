@@ -5,6 +5,7 @@ import {
   foreignKey,
   index,
   integer,
+  primaryKey,
   sqliteTable,
   text,
   uniqueIndex,
@@ -254,6 +255,8 @@ export const items = sqliteTable(
     createdAt: timestamp("created_at").notNull(),
     updatedAt: timestamp("updated_at").notNull(),
     archivedAt: timestamp("archived_at"),
+    /** Calendar date in the household's time zone, for "review later" (DC-07). */
+    reviewOn: text("review_on"),
   },
   (table) => [
     uniqueIndex("items_scope_idx").on(table.householdId, table.id),
@@ -343,5 +346,119 @@ export const itemEvents = sqliteTable(
       foreignColumns: [householdMembers.householdId, householdMembers.id],
       name: "item_events_actor_fk",
     }),
+  ]
+);
+
+/* Decluttering (DC-02, DC-06). The item row holds the current decision; its history is in item_events. */
+
+/** A session belongs to one member, because it can contain their personal items. */
+export const declutterSessions = sqliteTable(
+  "declutter_sessions",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id").notNull(),
+    memberId: text("member_id").notNull(),
+    /** Null when the session started from a room. */
+    category: text("category", { enum: CATEGORIES }),
+    status: text("status", {
+      enum: ["in_progress", "paused", "completed"],
+    }).notNull(),
+    creationRequestId: text("creation_request_id").notNull(),
+    startedAt: timestamp("started_at").notNull(),
+    updatedAt: timestamp("updated_at").notNull(),
+    completedAt: timestamp("completed_at"),
+  },
+  (table) => [
+    uniqueIndex("declutter_sessions_scope_idx").on(table.householdId, table.id),
+    uniqueIndex("declutter_sessions_open_idx")
+      .on(table.memberId)
+      .where(sql`status <> 'completed'`),
+    uniqueIndex("declutter_sessions_creation_request_idx").on(
+      table.memberId,
+      table.creationRequestId
+    ),
+    foreignKey({
+      columns: [table.householdId, table.memberId],
+      foreignColumns: [householdMembers.householdId, householdMembers.id],
+      name: "declutter_sessions_member_fk",
+    }),
+    check(
+      "declutter_sessions_completed_check",
+      sql`(${table.status} = 'completed') = (${table.completedAt} is not null)`
+    ),
+  ]
+);
+
+export const declutterSessionItems = sqliteTable(
+  "declutter_session_items",
+  {
+    sessionId: text("session_id").notNull(),
+    itemId: text("item_id").notNull(),
+    householdId: text("household_id").notNull(),
+    position: integer("position").notNull(),
+    decision: text("decision", { enum: DECISIONS }),
+    decidedAt: timestamp("decided_at"),
+  },
+  (table) => [
+    primaryKey({ columns: [table.sessionId, table.itemId] }),
+    foreignKey({
+      columns: [table.householdId, table.sessionId],
+      foreignColumns: [declutterSessions.householdId, declutterSessions.id],
+      name: "declutter_session_items_session_fk",
+    }),
+    foreignKey({
+      columns: [table.householdId, table.itemId],
+      foreignColumns: [items.householdId, items.id],
+      name: "declutter_session_items_item_fk",
+    }),
+  ]
+);
+
+/**
+ * Consent to release a shared item (BR-06). When no other Admin or Co-Admin
+ * exists, the requester is recorded as the one who approved.
+ */
+export const approvalRequests = sqliteTable(
+  "approval_requests",
+  {
+    id: text("id").primaryKey(),
+    householdId: text("household_id").notNull(),
+    itemId: text("item_id").notNull(),
+    decision: text("decision", { enum: DECISIONS }).notNull(),
+    requesterMemberId: text("requester_member_id").notNull(),
+    status: text("status", {
+      enum: ["pending", "approved", "rejected", "cancelled"],
+    }).notNull(),
+    resolvedByMemberId: text("resolved_by_member_id"),
+    requestedAt: timestamp("requested_at").notNull(),
+    resolvedAt: timestamp("resolved_at"),
+  },
+  (table) => [
+    uniqueIndex("approval_requests_pending_idx")
+      .on(table.itemId)
+      .where(sql`status = 'pending'`),
+    index("approval_requests_household_idx").on(
+      table.householdId,
+      table.status
+    ),
+    foreignKey({
+      columns: [table.householdId, table.itemId],
+      foreignColumns: [items.householdId, items.id],
+      name: "approval_requests_item_fk",
+    }),
+    foreignKey({
+      columns: [table.householdId, table.requesterMemberId],
+      foreignColumns: [householdMembers.householdId, householdMembers.id],
+      name: "approval_requests_requester_fk",
+    }),
+    foreignKey({
+      columns: [table.householdId, table.resolvedByMemberId],
+      foreignColumns: [householdMembers.householdId, householdMembers.id],
+      name: "approval_requests_resolver_fk",
+    }),
+    check(
+      "approval_requests_resolved_check",
+      sql`(${table.status} = 'pending') = (${table.resolvedAt} is null)`
+    ),
   ]
 );

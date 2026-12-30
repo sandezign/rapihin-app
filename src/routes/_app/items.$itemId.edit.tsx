@@ -56,7 +56,12 @@ export const Route = createFileRoute("/_app/items/$itemId/edit")({
       throw redirect({ to: "/items" });
     }
   },
-  loader: async ({ params }) =>
-    unwrap(await fetchItem({ data: { id: params.itemId } })),
+  loader: async ({ params }) => {
+    const item = unwrap(await fetchItem({ data: { id: params.itemId } }));
+    if (item.lifecycle !== "active") {
+      throw redirect({ to: "/items/$itemId", params });
+    }
+    return item;
+  },
   component: EditItem,
 });

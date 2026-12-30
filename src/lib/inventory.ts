@@ -30,6 +30,7 @@ export const LIFECYCLES = [
   "pending_release",
   "archived",
 ] as const;
+export type Lifecycle = (typeof LIFECYCLES)[number];
 
 export const AVAILABILITIES = [
   "stored",
@@ -50,6 +51,7 @@ export const DECISIONS = [
   "discard",
   "review_later",
 ] as const;
+export type Decision = (typeof DECISIONS)[number];
 
 export const ITEM_EVENTS = [
   "created",
@@ -58,6 +60,12 @@ export const ITEM_EVENTS = [
   "location_confirmed",
   "photo_added",
   "photo_removed",
+  "split",
+  "decided",
+  "follow_up_done",
+  "release_cancelled",
+  "released",
+  "restored",
 ] as const;
 export type ItemEventType = (typeof ITEM_EVENTS)[number];
 
@@ -90,16 +98,22 @@ export interface Place {
 
 export interface ItemSummary {
   category: Category;
+  decision: Decision;
   id: string;
+  lifecycle: Lifecycle;
   name: string;
   ownerType: OwnerType;
   photoId: string | null;
   placePath: string[] | null;
   quantity: number;
+  /** Calendar date (YYYY-MM-DD), set only for "review later". */
+  reviewOn: string | null;
+  version: number;
 }
 
 export interface ItemEvent {
   actorName: string;
+  decision: Decision | null;
   from: string[] | null;
   id: string;
   occurredAt: number;
@@ -109,6 +123,7 @@ export interface ItemEvent {
 }
 
 export interface ItemDetail extends ItemSummary {
+  archivedAt: number | null;
   /** Whether the viewer may turn this shared item into their own. */
   canMakePersonal: boolean;
   condition: Condition;
@@ -119,5 +134,4 @@ export interface ItemDetail extends ItemSummary {
   notes: string;
   photoIds: string[];
   placeId: string | null;
-  version: number;
 }

@@ -1,6 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { MapPin } from "lucide-react";
 import { useState } from "react";
+import { StatusCard } from "@/components/declutter/status-card";
 import { formatPath } from "@/components/items/item-list";
 import { PhotoGallery } from "@/components/items/photo-gallery";
 import { PlaceSelect } from "@/components/items/place-select";
@@ -159,6 +160,9 @@ const HistoryRow = ({ event }: { event: ItemEvent }) => {
     <li className="row">
       <span className="row-text">
         <span className="row-title">{t(`history.${event.type}`)}</span>
+        {event.decision ? (
+          <span className="small">{t(`decision.${event.decision}`)}</span>
+        ) : null}
         {event.type === "moved" ? (
           <span className="small">
             {describe(event.from)} → {describe(event.to)}
@@ -180,7 +184,9 @@ const ItemPage = () => {
   const { t } = useI18n();
   const { workspace } = Route.useRouteContext();
   const { item, places } = Route.useLoaderData();
-  const editable = can(workspace.role, "inventory.edit");
+  const mayEdit = can(workspace.role, "inventory.edit");
+  const inHome = item.lifecycle !== "archived";
+  const editable = mayEdit && inHome;
   const facts = [
     { label: t("item.quantity"), value: item.quantity },
     { label: t("item.condition"), value: t(`condition.${item.condition}`) },
@@ -193,7 +199,7 @@ const ItemPage = () => {
     <>
       <PageHeader
         action={
-          editable ? (
+          mayEdit && item.lifecycle === "active" ? (
             <Link
               className="text-link press"
               params={{ itemId: item.id }}
@@ -216,7 +222,10 @@ const ItemPage = () => {
           </div>
         ))}
       </dl>
-      <LocationCard editable={editable} item={item} places={places} />
+      <StatusCard editable={mayEdit} item={item} />
+      {inHome ? (
+        <LocationCard editable={editable} item={item} places={places} />
+      ) : null}
       {item.notes ? (
         <section className="stack">
           <h2>{t("item.notesTitle")}</h2>

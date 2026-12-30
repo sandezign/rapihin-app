@@ -13,3 +13,11 @@ export const visibleTo = (member: MemberContext) => sql`
   and (items.owner_type = 'shared' or items.owner_member_id = ${member.memberId})`;
 
 export const NOT_ARCHIVED = sql`items.lifecycle <> 'archived'`;
+export const ACTIVE = sql`items.lifecycle = 'active'`;
+export const ARCHIVED = sql`items.lifecycle = 'archived'`;
+
+/** Not decided yet, or "review later" and the date has come. */
+export const needsReviewOn = (today: string) => sql`(
+  items.decision = 'unevaluated'
+  or (items.decision = 'review_later' and items.review_on <= ${today})
+)`;

@@ -143,6 +143,15 @@ const PlacePage = () => {
             {t("item.add")}
           </Link>
         ) : null}
+        {editable && found.items.length ? (
+          <Link
+            className="button quiet press"
+            search={{ place: place.id }}
+            to="/declutter/new"
+          >
+            {t("spaces.declutter")}
+          </Link>
+        ) : null}
       </section>
       {editable ? (
         <div className="columns">

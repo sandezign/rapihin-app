@@ -31,5 +31,6 @@ export const withMember = async <T>(
     memberId: workspace.memberId,
     householdId: workspace.id,
     role: workspace.role,
+    timezone: workspace.timezone,
   });
 };

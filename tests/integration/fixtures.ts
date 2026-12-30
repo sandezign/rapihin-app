@@ -43,6 +43,7 @@ export const addHousehold = async (name: string): Promise<MemberContext> => {
     householdId: created.id,
     memberId: created.memberId,
     role: created.role,
+    timezone: created.timezone,
     userId,
   };
 };
@@ -61,7 +62,7 @@ export const addMember = async (
     status: "active",
     joinedAt: new Date(),
   });
-  return { householdId, memberId, role, userId };
+  return { householdId, memberId, role, timezone: "Asia/Jakarta", userId };
 };
 
 export const FIELDS: ItemFields = {
