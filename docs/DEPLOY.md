@@ -25,9 +25,11 @@ The account's workers.dev subdomain is `rapihin-app`. `cf deploy` creates a miss
 
 Never paste these into an issue, a chat or the repository.
 
+5. **Owner:** run the Deploy workflow by hand once with `staging`. When it works, add the repository variable `DEPLOY_STAGING` with the value `true` (Settings → Secrets and variables → Actions → Variables) so later pushes to `main` deploy to staging on their own.
+
 ## Routine
 
-- Every push to `main` runs CI (lint, types, unit and database tests, build, browser tests) and deploys to staging.
+- Every push to `main` runs CI (lint, types, unit and database tests, build, browser tests), and deploys to staging once `DEPLOY_STAGING` is set.
 - Production deploys only when someone runs the Deploy workflow by hand and picks `production`.
 - Migrations run before the new Worker version goes live. Write them so the previous version still works during the switch: add columns and tables, don't rename or drop in the same release.
 

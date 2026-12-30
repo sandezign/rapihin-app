@@ -9,7 +9,7 @@ test("an Admin invites a member who joins with the link once", async ({
 }) => {
   await start(page);
   await open(page, "/settings");
-  await page.getByText("Anggota", { exact: true }).click();
+  // "Member" is already chosen.
   await page.getByRole("button", { name: "Buat tautan undangan" }).click();
   const link = await page.getByLabel("Tautan undangan").inputValue();
   expect(link).toMatch(JOIN_LINK);
@@ -37,6 +37,7 @@ test("an Admin invites a member who joins with the link once", async ({
   await expect(
     third.getByRole("heading", { name: "Tautan ini tidak bisa dipakai" })
   ).toBeVisible();
+  await third.context().close();
   await guest.close();
 });
 

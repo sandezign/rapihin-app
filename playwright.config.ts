@@ -24,5 +24,7 @@ export default defineConfig({
     command: "bun run dev",
     url: baseURL,
     reuseExistingServer: !process.env.CI,
+    // Without this, the local Worker can keep the run open after the last test.
+    gracefulShutdown: { signal: "SIGTERM", timeout: 5000 },
   },
 });
