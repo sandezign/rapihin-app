@@ -3,6 +3,7 @@ import { betterAuth } from "better-auth";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { createDb } from "@/db/client";
 import { account, rateLimit, session, user, verification } from "@/db/schema";
+import { IS_DEMO } from "@/lib/build";
 
 const google =
   env.GOOGLE_CLIENT_ID && env.GOOGLE_CLIENT_SECRET
@@ -24,9 +25,9 @@ export const createAuth = (request: Request) =>
       schema: { user, session, account, verification, rateLimit },
     }),
     socialProviders: google ? { google } : {},
-    // Local development and tests only. The flag is false in every build that
-    // `cf build` produces, so deployed environments accept Google alone.
-    emailAndPassword: { enabled: import.meta.env.DEV },
+    // Local development, tests and the sample-data demo only (D-48). The flag is
+    // false in staging and production builds, which accept Google alone.
+    emailAndPassword: { enabled: import.meta.env.DEV || IS_DEMO },
     user: {
       additionalFields: {
         preferredLocale: { type: "string", required: false, input: false },

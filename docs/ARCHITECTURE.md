@@ -52,4 +52,4 @@ Nothing the assistant returns is saved by the assistant. A prepared step goes th
 
 ## Environments
 
-`cloudflare.config.ts` defines development, staging and production with separate Workers, databases, buckets and secrets. Only development exists today, as a local simulation.
+`cloudflare.config.ts` defines development, demo, staging and production with separate Workers, databases, buckets and secrets. The demo has no bucket (D-48). Only development exists today, as a local simulation.

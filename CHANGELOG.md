@@ -4,6 +4,7 @@
 
 ### Added
 
+- A demo build that anyone can try without an account: a private sample home, with photos, Google sign-in and Claude left out.
 - Phase 6 release preparation: a service worker that keeps the app's own files and an offline page (never household data), an offline notice, a JSON export of what each member can see, CI with browser tests, and a staging and production deploy workflow. See `docs/DEPLOY.md`.
 - Phase 5 family: Admins and Co-Admins create single-use invitation links that expire after 7 days and send them themselves. Only a hash of each link is stored. Admins change roles from Settings.
 - Shared release approval: another Admin or Co-Admin approves or refuses on Activity. A refusal returns the item to normal and keeps its history; an approval still waits for someone to confirm the item has left.

@@ -10,6 +10,12 @@ const DevSignIn = import.meta.env.DEV
   ? lazy(() => import("@/components/dev-sign-in"))
   : null;
 
+// Written out here so that other builds drop the import too (D-48).
+const TryDemo =
+  import.meta.env.MODE === "demo"
+    ? lazy(() => import("@/components/demo/try-demo"))
+    : null;
+
 /** AU-02 Login and registration */
 const SignIn = () => {
   const { t } = useI18n();
@@ -41,7 +47,7 @@ const SignIn = () => {
       </Link>
       <div className="stack">
         <h1>{t("auth.title")}</h1>
-        <p className="lead">{t("auth.body")}</p>
+        <p className="lead">{t(TryDemo ? "demo.body" : "auth.body")}</p>
       </div>
       {failed ? (
         <p className="note error" role="alert">
@@ -49,19 +55,25 @@ const SignIn = () => {
           {t("auth.failed")}
         </p>
       ) : null}
-      <div className="stack">
-        <button
-          className="button press"
-          disabled={pending || !googleSignIn}
-          onClick={continueWithGoogle}
-          type="button"
-        >
-          {t("auth.google")}
-        </button>
-        <p className="secondary small">
-          {t(googleSignIn ? "auth.privacy" : "auth.googleMissing")}
-        </p>
-      </div>
+      {TryDemo ? (
+        <Suspense>
+          <TryDemo next={next} />
+        </Suspense>
+      ) : (
+        <div className="stack">
+          <button
+            className="button press"
+            disabled={pending || !googleSignIn}
+            onClick={continueWithGoogle}
+            type="button"
+          >
+            {t("auth.google")}
+          </button>
+          <p className="secondary small">
+            {t(googleSignIn ? "auth.privacy" : "auth.googleMissing")}
+          </p>
+        </div>
+      )}
       {DevSignIn ? (
         <Suspense>
           <DevSignIn next={next ?? "/home"} />

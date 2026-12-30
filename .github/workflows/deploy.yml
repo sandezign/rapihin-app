@@ -11,7 +11,7 @@ on:
         required: true
         default: staging
         type: choice
-        options: [ staging, production ]
+        options: [ demo, staging, production ]
 
 permissions:
   contents: read
@@ -51,6 +51,8 @@ jobs:
         run: |
           umask 077
           node -e 'const k=["BETTER_AUTH_SECRET","GOOGLE_CLIENT_ID","GOOGLE_CLIENT_SECRET","ANTHROPIC_API_KEY"];require("fs").writeFileSync(".secrets.json",JSON.stringify(Object.fromEntries(k.map(n=>[n,process.env[n]||""]))))'
-      - run: bunx cf deploy --mode "$MODE" --secrets-file .secrets.json
+      # `cf build` and `cf deploy` can't pass a mode on to Vite, so build first.
+      - run: bunx vite build --mode "$MODE"
+      - run: bunx cf deploy --prebuilt --secrets-file .secrets.json
       - if: always()
         run: rm -f .secrets.json

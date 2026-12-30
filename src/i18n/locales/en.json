@@ -455,5 +455,12 @@
   "sample.added": "Added {count} sample items.",
   "sample.already": "The sample items are already here.",
   "sample.removed": "Sample items removed.",
-  "sample.open": "Open Items"
+  "sample.open": "Open Items",
+  "demo.home": "Sample home",
+  "demo.visitor": "Visitor",
+  "demo.body": "Try Rapihin with a sample home. No account needed.",
+  "demo.start": "Try with sample items",
+  "demo.preparing": "Preparing your sample home…",
+  "demo.note": "You get your own sample home that others can’t see. Photos are off in this demo.",
+  "demo.banner": "Demo with sample items. Don’t enter real belongings; the data can be deleted at any time."
 }

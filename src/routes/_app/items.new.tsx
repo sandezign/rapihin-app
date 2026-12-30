@@ -11,6 +11,7 @@ import { useToast } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { PhotoDraft } from "@/lib/assistant";
+import { IS_DEMO } from "@/lib/build";
 import type { ItemFields, ItemSummary } from "@/lib/inventory";
 import { CATEGORIES } from "@/lib/inventory";
 import { sendPhoto, shrinkForAssistant } from "@/lib/photo";
@@ -208,16 +209,18 @@ const NewItem = () => {
           places={places}
           value={placeId}
         />
-        <PhotoField
-          error={reading.error}
-          file={photo}
-          filling={reading.pending}
-          onFile={(file) => {
-            setPhoto(file);
-            reading.setError(undefined);
-          }}
-          onFill={fill}
-        />
+        {IS_DEMO ? null : (
+          <PhotoField
+            error={reading.error}
+            file={photo}
+            filling={reading.pending}
+            onFile={(file) => {
+              setPhoto(file);
+              reading.setError(undefined);
+            }}
+            onFill={fill}
+          />
+        )}
       </ItemForm>
     </>
   );

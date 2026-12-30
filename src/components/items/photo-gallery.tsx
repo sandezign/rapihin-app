@@ -5,6 +5,7 @@ import { useToast } from "@/components/toast";
 import { Dialog } from "@/components/ui/dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useI18n } from "@/i18n/provider";
+import { IS_DEMO } from "@/lib/build";
 import type { ItemDetail } from "@/lib/inventory";
 import { PHOTOS_MAX } from "@/lib/inventory";
 import { erasePhoto, photoUrl, sendPhoto } from "@/lib/photo";
@@ -51,7 +52,7 @@ export const PhotoGallery = ({
   const { error, pending, save } = useSave();
   const [viewing, setViewing] = useState<string>();
   const [removing, setRemoving] = useState<string>();
-  const canAdd = editable && item.photoIds.length < PHOTOS_MAX;
+  const canAdd = !IS_DEMO && editable && item.photoIds.length < PHOTOS_MAX;
 
   const add = async (file: File | undefined) => {
     if (file && (await save(() => sendPhoto(item.id, file)))) {

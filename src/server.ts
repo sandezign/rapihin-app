@@ -1,4 +1,5 @@
 import handler from "@tanstack/react-start/server-entry";
+import { IS_DEMO } from "@/lib/build";
 
 const SECURITY_HEADERS = {
   "Content-Security-Policy":
@@ -14,6 +15,9 @@ export default {
     const secured = new Response(response.body, response);
     for (const [name, value] of Object.entries(SECURITY_HEADERS)) {
       secured.headers.set(name, value);
+    }
+    if (IS_DEMO) {
+      secured.headers.set("X-Robots-Tag", "noindex");
     }
     // Every Worker response can hold household data, so nothing may cache it.
     secured.headers.set("Cache-Control", "private, no-store");

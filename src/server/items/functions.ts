@@ -1,6 +1,7 @@
 import { env } from "cloudflare:workers";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { IS_DEMO } from "@/lib/build";
 import {
   CATEGORIES,
   CONDITIONS,
@@ -9,7 +10,7 @@ import {
   OWNER_TYPES,
   QUANTITY_MAX,
 } from "@/lib/inventory";
-import { ok } from "@/lib/result";
+import { fail, ok } from "@/lib/result";
 import { getDb, withMember } from "@/server/context";
 import { getProgress, listActions } from "@/server/declutter/progress";
 import { addPhoto, removePhoto } from "./photos";
@@ -124,6 +125,10 @@ export const uploadPhoto = createServerFn({ method: "POST" })
   })
   .handler(({ data }) =>
     withMember(async (member) => {
+      // The demo has no photo storage (D-48).
+      if (IS_DEMO) {
+        return fail("forbidden");
+      }
       const [full, thumb] = await Promise.all([
         data.full.arrayBuffer(),
         data.thumb.arrayBuffer(),

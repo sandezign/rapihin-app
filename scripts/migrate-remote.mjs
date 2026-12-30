@@ -1,13 +1,19 @@
-// Applies D1 migrations to staging or production. The database is found by
+// Applies D1 migrations to the demo, staging or production. The database is found by
 // name, and created if it does not exist yet, so its ID never has to be
 // written into the repository. Needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID.
 import { execFileSync } from "node:child_process";
 
-const NAMES = { staging: "rapihin-staging", production: "rapihin" };
+const NAMES = {
+  demo: "rapihin-demo",
+  staging: "rapihin-staging",
+  production: "rapihin",
+};
 const [, , mode] = process.argv;
 const name = NAMES[mode];
 if (!name) {
-  console.error("Usage: node scripts/migrate-remote.mjs staging|production");
+  console.error(
+    "Usage: node scripts/migrate-remote.mjs demo|staging|production"
+  );
   process.exit(1);
 }
 

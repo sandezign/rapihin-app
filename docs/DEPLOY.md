@@ -6,10 +6,17 @@ Nothing has been deployed yet. This is the plan for the first deploy and the rou
 
 | Mode       | Worker              | Address                                             | D1              | R2                     |
 | ---------- | ------------------- | --------------------------------------------------- | --------------- | ---------------------- |
+| demo       | rapihin-app-demo    | https://rapihin-app-demo.rapihin-app.workers.dev    | rapihin-demo    | none                   |
 | staging    | rapihin-app-staging | https://rapihin-app-staging.rapihin-app.workers.dev | rapihin-staging | rapihin-photos-staging |
 | production | rapihin-app         | https://rapihin-app.rapihin-app.workers.dev         | rapihin         | rapihin-photos         |
 
 The account's workers.dev subdomain is `rapihin-app`. `cf deploy` creates a missing D1 database or R2 bucket by name, and `scripts/migrate-remote.mjs` creates the database first if needed, so no IDs live in the repository.
+
+## Demo
+
+The demo (D-48) needs no R2, Google client or Claude key. In a GitHub environment named `demo`, add `CLOUDFLARE_API_TOKEN` (Workers Scripts and D1), `CLOUDFLARE_ACCOUNT_ID` and a random `BETTER_AUTH_SECRET`, then run the Deploy workflow with `demo`. Visitors' data has no automatic clean-up, so delete the `rapihin-demo` database when the trial ends.
+
+To run it locally: `bunx vite build --mode demo`, then `bunx vite preview --mode demo`.
 
 ## Before the first deploy
 
@@ -30,6 +37,7 @@ Never paste these into an issue, a chat or the repository.
 
 ## Routine
 
+- `cf build` and `cf deploy` cannot pass a mode to Vite, so the workflow runs `vite build --mode <mode>` and then `cf deploy --prebuilt`.
 - Every push to `main` runs CI (lint, types, unit and database tests, build, browser tests), and deploys to staging once `DEPLOY_STAGING` is set.
 - Production deploys only when someone runs the Deploy workflow by hand and picks `production`.
 - Migrations run before the new Worker version goes live. Write them so the previous version still works during the switch: add columns and tables, don't rename or drop in the same release.

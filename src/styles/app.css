@@ -1281,3 +1281,7 @@ label.row {
   color: var(--warning);
   background: var(--warning-surface);
 }
+
+.demo-note {
+  margin-bottom: 16px;
+}

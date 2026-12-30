@@ -11,9 +11,11 @@ import {
 import type { ReactNode } from "react";
 import { Logo } from "@/components/brand";
 import { ConnectionNotice } from "@/components/connection";
+import { DemoNotice } from "@/components/demo/demo-notice";
 import { ToastProvider } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
+import { IS_DEMO } from "@/lib/build";
 
 interface Destination {
   icon: LucideIcon;
@@ -83,6 +85,7 @@ export const AppShell = ({ children }: { children: ReactNode }) => (
     <Sidebar />
     <main className="view">
       <ConnectionNotice />
+      {IS_DEMO ? <DemoNotice /> : null}
       <ToastProvider>{children}</ToastProvider>
     </main>
     <TabBar />

@@ -455,5 +455,12 @@
   "sample.added": "{count} barang contoh ditambahkan.",
   "sample.already": "Barang contoh sudah ada.",
   "sample.removed": "Barang contoh dihapus.",
-  "sample.open": "Buka Barang"
+  "sample.open": "Buka Barang",
+  "demo.home": "Rumah Contoh",
+  "demo.visitor": "Pengunjung",
+  "demo.body": "Coba Rapihin dengan rumah contoh. Tidak perlu akun.",
+  "demo.start": "Coba dengan barang contoh",
+  "demo.preparing": "Menyiapkan rumah contohmu…",
+  "demo.note": "Kamu mendapat rumah contoh sendiri yang tidak terlihat orang lain. Foto dimatikan di demo ini.",
+  "demo.banner": "Demo dengan barang contoh. Jangan masukkan barang asli; datanya bisa dihapus kapan saja."
 }
