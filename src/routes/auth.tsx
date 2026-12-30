@@ -14,7 +14,7 @@ const DevSignIn = import.meta.env.DEV
 const SignIn = () => {
   const { t } = useI18n();
   const { googleSignIn } = Route.useRouteContext();
-  const { error } = Route.useSearch();
+  const { error, next } = Route.useSearch();
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(error !== undefined);
 
@@ -24,7 +24,7 @@ const SignIn = () => {
     const result = await authClient.signIn
       .social({
         provider: "google",
-        callbackURL: "/home",
+        callbackURL: next ?? "/home",
         errorCallbackURL: "/auth",
       })
       .catch(() => ({ error: true }));
@@ -64,18 +64,24 @@ const SignIn = () => {
       </div>
       {DevSignIn ? (
         <Suspense>
-          <DevSignIn />
+          <DevSignIn next={next ?? "/home"} />
         </Suspense>
       ) : null}
     </main>
   );
 };
 
+/** Only an invitation link may be the place to return to, so this cannot send people elsewhere. */
+const JOIN_PATH = /^\/join\/[\w-]{43}$/u;
+
 export const Route = createFileRoute("/auth")({
-  validateSearch: z.object({ error: z.string().optional().catch(undefined) }),
-  beforeLoad: ({ context }) => {
+  validateSearch: z.object({
+    error: z.string().optional().catch(undefined),
+    next: z.string().regex(JOIN_PATH).optional().catch(undefined),
+  }),
+  beforeLoad: ({ context, search }) => {
     if (context.user) {
-      throw redirect({ to: "/home" });
+      throw redirect({ href: search.next ?? "/home" });
     }
   },
   component: SignIn,

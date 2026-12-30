@@ -13,6 +13,7 @@ import {
   Wrench,
 } from "lucide-react";
 import { Roadmap, stepsFrom } from "@/components/declutter/roadmap";
+import { RemindersCard } from "@/components/family/reminders-card";
 import { ItemList } from "@/components/items/item-list";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
@@ -21,6 +22,7 @@ import { actionOf, stateOf } from "@/lib/declutter";
 import { can } from "@/lib/roles";
 import { unwrap } from "@/lib/unwrap";
 import { useToday } from "@/lib/use-format-date";
+import { fetchReminders } from "@/server/family/functions";
 import { fetchHome } from "@/server/items/functions";
 
 interface PendingRow {
@@ -117,7 +119,7 @@ const PendingActions = () => {
 const Home = () => {
   const { t } = useI18n();
   const { user, workspace } = Route.useRouteContext();
-  const { overview, progress, recent } = Route.useLoaderData();
+  const { overview, progress, recent, reminders } = Route.useLoaderData();
   const hasRecords = overview.items + overview.released > 0;
   const placedShare = overview.items
     ? `${Math.floor((overview.placed / overview.items) * 100)}%`
@@ -191,6 +193,7 @@ const Home = () => {
             </dl>
           </section>
           <PendingActions />
+          <RemindersCard reminders={reminders} />
           <section className="stack">
             <div className="section-header">
               <h2>
@@ -220,6 +223,12 @@ const Home = () => {
 };
 
 export const Route = createFileRoute("/_app/home")({
-  loader: async () => unwrap(await fetchHome()),
+  loader: async () => {
+    const [home, reminders] = await Promise.all([
+      fetchHome(),
+      fetchReminders(),
+    ]);
+    return { ...unwrap(home), reminders: unwrap(reminders) };
+  },
   component: Home,
 });

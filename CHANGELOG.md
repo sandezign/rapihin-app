@@ -4,6 +4,9 @@
 
 ### Added
 
+- Phase 5 family: Admins and Co-Admins create single-use invitation links that expire after 7 days and send them themselves. Only a hash of each link is stored. Admins change roles from Settings.
+- Shared release approval: another Admin or Co-Admin approves or refuses on Activity. A refusal returns the item to normal and keeps its history; an approval still waits for someone to confirm the item has left.
+- In-app reminders: items due for review, releases waiting for approval, a regular home check-up and suggestions on what to tidy next, each of which a member can turn off.
 - Phase 4 simulated assistant, labelled as simulated everywhere it appears. It finds and counts items, lists what needs a look, gives KonMari-style guidance on one item, and drafts moves, new items and some decisions that run only after the person confirms.
 - Plain-language search on Items: press Enter to turn a sentence such as "buku di kamar anak" into filters.
 - Category suggestions from an item's name, and name, category and colour suggestions from a photo, when adding an item.

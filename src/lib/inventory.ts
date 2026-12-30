@@ -66,6 +66,8 @@ export const ITEM_EVENTS = [
   "release_cancelled",
   "released",
   "restored",
+  "release_approved",
+  "release_refused",
 ] as const;
 export type ItemEventType = (typeof ITEM_EVENTS)[number];
 

@@ -2,6 +2,7 @@
 export type ErrorCode =
   | "already_in_household"
   | "forbidden"
+  | "invitation_invalid"
   | "not_found"
   | "photo_invalid"
   | "photo_limit"

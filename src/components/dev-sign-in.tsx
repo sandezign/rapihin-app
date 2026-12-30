@@ -6,7 +6,7 @@ import { TextInput } from "./ui/text-input";
  * Password sign-in for local development and automated tests. It is developer
  * tooling, so it is not translated, and it never ships in a production build.
  */
-const DevSignIn = () => {
+const DevSignIn = ({ next }: { next: string }) => {
   const [error, setError] = useState<string>();
 
   const submit = async (form: FormData) => {
@@ -21,7 +21,7 @@ const DevSignIn = () => {
       setError(result.error.message ?? "Sign-in failed");
       return;
     }
-    window.location.assign("/home");
+    window.location.assign(next);
   };
 
   return (

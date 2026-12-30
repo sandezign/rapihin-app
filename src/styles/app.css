@@ -1335,3 +1335,20 @@ label.row {
     bottom: 24px;
   }
 }
+
+/* Reminder settings (AI-09) */
+.toggle-row {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+.toggle-row input {
+  width: 44px;
+  height: 26px;
+  cursor: pointer;
+}
