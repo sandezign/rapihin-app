@@ -12,7 +12,14 @@ export interface SearchPlan {
 }
 
 export type Intent =
-  | { type: "add"; name: string; placeId?: string; quantity: number }
+  | {
+      type: "add";
+      name: string;
+      placeId?: string;
+      /** A place the person named that does not exist. */
+      placeText?: string;
+      quantity: number;
+    }
   | { type: "count"; search: SearchPlan }
   | { type: "decide"; search: SearchPlan }
   | { type: "find"; search: SearchPlan }
@@ -131,14 +138,15 @@ const parseQuantity = (text: string) => {
 const parseAdd = (body: string, places: Place[]): Intent => {
   const groups = ADD_PLACE.exec(body)?.groups;
   const found = groups?.where ? findPlace(groups.where, places) : null;
-  const what = found && groups?.what ? groups.what : body;
-  const { name, quantity } = parseQuantity(what);
-  return {
-    type: "add",
-    name,
-    quantity,
-    ...(found ? { placeId: found.place.id } : {}),
-  };
+  // The words after "ke" or "to" are where it goes, even when that place is
+  // unknown: they never become part of the item's name.
+  const { name, quantity } = parseQuantity(groups?.what ?? body);
+  if (found) {
+    return { type: "add", name, quantity, placeId: found.place.id };
+  }
+  return groups?.where
+    ? { type: "add", name, quantity, placeText: groups.where }
+    : { type: "add", name, quantity };
 };
 
 /** AI-01. Reads one message and decides what the person is asking for. */

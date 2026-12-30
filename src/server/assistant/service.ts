@@ -162,6 +162,7 @@ const answerAdd = (
     categorySuggested: suggested !== null,
     placeId: place?.id ?? null,
     placePath: place?.path ?? null,
+    placeText: place ? null : (intent.placeText ?? null),
   };
 };
 

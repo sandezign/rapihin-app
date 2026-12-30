@@ -15,6 +15,8 @@ export type AssistantReply =
       name: string;
       placeId: string | null;
       placePath: string[] | null;
+      /** A place the person named that does not exist yet. */
+      placeText: string | null;
       quantity: number;
     }
   | {

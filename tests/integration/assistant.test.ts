@@ -120,6 +120,7 @@ describe("assistant drafts (AI-05)", () => {
       categorySuggested: true,
       placeId: room,
       placePath: ["Kamar"],
+      placeText: null,
     });
   });
 

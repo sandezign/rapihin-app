@@ -104,6 +104,12 @@ describe("reading a message (AI-01)", () => {
       quantity: 3,
       placeId: "p-kamar",
     });
+    expect(readIntent("Tambah 2 kaos ke garasi", PLACES)).toEqual({
+      type: "add",
+      name: "kaos",
+      quantity: 2,
+      placeText: "garasi",
+    });
     expect(readIntent("add winter jacket", PLACES)).toEqual({
       type: "add",
       name: "winter jacket",
