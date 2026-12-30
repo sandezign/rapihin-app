@@ -8,8 +8,8 @@ Updated 2026-12-30. "Done" means built and covered by tests that passed.
 | 1     | Foundation: setup, sign-in, households, languages, layout | Built; real Google sign-in is untested     |
 | 2     | Inventory, spaces and search                              | Built                                      |
 | 3     | Declutter                                                 | Built                                      |
-| 4     | Simulated assistant                                       | Built; browser tests written, not run      |
-| 5     | Family, approvals and reminders                           | Built; browser tests written, not run      |
+| 4     | Simulated assistant                                       | Built                                      |
+| 5     | Family, approvals and reminders                           | Built                                      |
 | 6     | Release testing and deployment                            | Prepared; waiting on owner setup to deploy |
 
 ## The 40 Must-have features
