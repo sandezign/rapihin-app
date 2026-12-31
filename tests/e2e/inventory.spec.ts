@@ -17,8 +17,7 @@ test("set up places, add an item with a photo, find it and move it", async ({
   await start(page);
   await page.getByRole("link", { name: "Buat ruangan pertama" }).click();
   await page.getByRole("button", { name: "+ Kamar tidur" }).click();
-  await page.getByText("Kamar tidur", { exact: true }).click();
-  await page.getByRole("button", { name: "+ Tambah penyimpanan" }).click();
+  await page.getByRole("button", { name: "Tambah penyimpanan" }).click();
   await page.getByLabel("Nama penyimpanan").fill("Lemari");
   await saveDialog(page);
   await page.getByRole("link", { name: "Lemari" }).click();
@@ -178,7 +177,6 @@ test("deleting a room keeps its items and says so", async ({ page }) => {
   await start(page);
   await open(page, "/spaces");
   await page.getByRole("button", { name: "+ Dapur" }).click();
-  await page.getByText("Dapur", { exact: true }).click();
   await page.getByRole("link", { name: "Buka Dapur" }).click();
   await page.getByRole("link", { name: "Tambah barang" }).click();
   await page.getByLabel("Nama barang").fill("Panci");
@@ -186,13 +184,12 @@ test("deleting a room keeps its items and says so", async ({ page }) => {
   await expect(page.getByText("Dapur", { exact: true }).first()).toBeVisible();
 
   await open(page, "/spaces");
-  await page.getByText("Dapur", { exact: true }).click();
   await page.getByRole("link", { name: "Buka Dapur" }).click();
   await page.getByRole("button", { name: "Hapus tempat" }).click();
   await expect(page.getByText("Barangnya tetap tercatat")).toBeVisible();
   await page.getByRole("button", { name: "Hapus", exact: true }).click();
   await expect(page).toHaveURL("/spaces");
-  await page.getByRole("link", { name: "Belum punya tempat" }).click();
+  await page.getByRole("link", { name: "1 belum punya tempat" }).click();
   await expect(page.getByRole("link", { name: "Panci" })).toBeVisible();
 });
 

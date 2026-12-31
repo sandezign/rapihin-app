@@ -18,7 +18,8 @@ const pathOf = (row: PlaceRow, byId: Map<string, PlaceRow>): string[] => {
 };
 
 /**
- * Every place in the household, parents before children, siblings by name.
+ * Every place in the household, parents before children, siblings in the
+ * order the family arranged, or else by name.
  * Counts include only items the caller can see.
  */
 export const listPlaces = async (
@@ -39,7 +40,7 @@ export const listPlaces = async (
     })
     .from(places)
     .where(eq(places.householdId, member.householdId))
-    .orderBy(asc(places.name));
+    .orderBy(asc(places.position), asc(places.name));
 
   const byId = new Map(rows.map((row) => [row.id, row]));
   const childrenOf = (parentId: string | null): Place[] =>
@@ -74,13 +75,16 @@ export const createPlace = async (
   }
   const id = crypto.randomUUID();
   const now = Date.now();
-  const columns = sql`(id, household_id, parent_id, type, name, creation_request_id, created_at, updated_at)`;
+  const columns = sql`(id, household_id, parent_id, type, name, position, creation_request_id, created_at, updated_at)`;
   const insert = input.parentId
     ? sql`
       insert into ${places} ${columns}
       select ${id}, parent.household_id, parent.id,
         case parent.type when 'room' then 'storage' else 'section' end,
-        ${input.name}, ${input.requestId}, ${now}, ${now}
+        ${input.name},
+        (select case coalesce(max(position), 0) when 0 then 0 else max(position) + 1 end
+          from places where parent_id = parent.id),
+        ${input.requestId}, ${now}, ${now}
       from ${places} as parent
       where parent.id = ${input.parentId}
         and parent.household_id = ${member.householdId}
@@ -88,7 +92,7 @@ export const createPlace = async (
       on conflict do nothing`
     : sql`
       insert into ${places} ${columns}
-      values (${id}, ${member.householdId}, null, 'room', ${input.name}, ${input.requestId}, ${now}, ${now})
+      values (${id}, ${member.householdId}, null, 'room', ${input.name}, 0, ${input.requestId}, ${now}, ${now})
       on conflict do nothing`;
 
   const [created] = await runAtomically(db, [
@@ -147,6 +151,61 @@ export const renamePlace = async (
     ),
   ]);
   return updated === 1 ? ok(null) : fail("version_conflict");
+};
+
+/**
+ * Saves the order of everything directly inside one place, for the whole family
+ * (D-50). The list must match what is there now, so an order made from an older
+ * page never hides a place someone else just added.
+ */
+export const arrangePlaces = async (
+  db: Database,
+  member: MemberContext,
+  input: {
+    parentId: string;
+    places: { expectedVersion: number; id: string }[];
+  }
+): Promise<Result<null>> => {
+  if (!can(member.role, "inventory.edit")) {
+    return fail("forbidden");
+  }
+  const now = Date.now();
+  const order = JSON.stringify(
+    input.places.map((place, index) => ({ ...place, position: index + 1 }))
+  );
+  const siblings = sql`
+    select count(*) from places as sibling
+    where sibling.parent_id = ${input.parentId}
+      and sibling.household_id = ${member.householdId}`;
+  const [updated] = await runAtomically(db, [
+    sql`
+      update ${places}
+      set position = (
+          select value ->> 'position' from json_each(${order})
+          where value ->> 'id' = places.id
+        ),
+        version = version + 1, updated_at = ${now}
+      where parent_id = ${input.parentId}
+        and household_id = ${member.householdId}
+        and (${siblings}) = ${input.places.length}
+        and (${siblings} and exists (
+          select 1 from json_each(${order})
+          where value ->> 'id' = sibling.id
+            and value ->> 'expectedVersion' = sibling.version
+        )) = ${input.places.length}`,
+    auditIfChanged(
+      {
+        householdId: member.householdId,
+        actorMemberId: member.memberId,
+        resourceType: "place",
+        resourceId: input.parentId,
+        eventType: "places_arranged",
+      },
+      now,
+      sql`changes() > 0`
+    ),
+  ]);
+  return updated === input.places.length ? ok(null) : fail("version_conflict");
 };
 
 /**

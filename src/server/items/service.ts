@@ -118,16 +118,11 @@ export const summaryColumns = {
 };
 
 export const toSummary = (
-  {
-    placeId,
-    ...row
-  }: Omit<ItemSummary, "placePath"> & {
-    placeId: string | null;
-  },
+  row: Omit<ItemSummary, "placePath">,
   places: Place[]
 ): ItemSummary => ({
   ...row,
-  placePath: places.find((place) => place.id === placeId)?.path ?? null,
+  placePath: places.find((place) => place.id === row.placeId)?.path ?? null,
 });
 
 export const listItems = async (
@@ -218,6 +213,13 @@ export const findDuplicates = async (
 };
 
 export interface EventMetadata {
+  /** What a move replaced, so the person who made it can take it back. */
+  before?: {
+    confirmedAt: number | null;
+    decision: Decision;
+    placeId: string | null;
+    updatedAt: number | null;
+  };
   decision?: Decision;
   from?: string[] | null;
   quantity?: { from: number; to: number };
@@ -520,11 +522,69 @@ export const moveItem = async (
   return changeItem(db, member, input, {
     event: "moved",
     now,
-    metadata: { from: pathOf(current.placeId), to: pathOf(input.placeId) },
+    metadata: {
+      from: pathOf(current.placeId),
+      to: pathOf(input.placeId),
+      before: {
+        placeId: current.placeId,
+        updatedAt: current.locationUpdatedAt?.getTime() ?? null,
+        confirmedAt: current.locationConfirmedAt?.getTime() ?? null,
+        decision: current.decision,
+      },
+    },
     // Moving an item completes a "relocate" decision.
     set: sql`
       place_id = ${input.placeId}, location_updated_at = ${now}, location_confirmed_at = null,
       decision = case decision when 'relocate' then 'keep' else decision end`,
+  });
+};
+
+/**
+ * Takes back the member's own move (D-50), as long as nothing happened to the
+ * item since. The earlier place, its dates and the decision all return, and the
+ * history keeps both steps.
+ */
+export const undoMove = async (
+  db: Database,
+  member: MemberContext,
+  input: { expectedVersion: number; id: string }
+): Promise<Result<null>> => {
+  if (!can(member.role, "inventory.edit")) {
+    return fail("forbidden");
+  }
+  const current = await findVisible(db, member, input.id);
+  if (!current) {
+    return fail("not_found");
+  }
+  const [[last], places] = await Promise.all([
+    db
+      .select()
+      .from(itemEvents)
+      .where(eq(itemEvents.itemId, input.id))
+      .orderBy(desc(itemEvents.occurredAt), sql`item_events.rowid desc`)
+      .limit(1),
+    listPlaces(db, member),
+  ]);
+  const { before } = JSON.parse(last?.metadata ?? "{}") as EventMetadata;
+  if (
+    !before ||
+    last?.type !== "moved" ||
+    last.actorMemberId !== member.memberId
+  ) {
+    return fail("version_conflict");
+  }
+  const pathOf = (id: string | null) =>
+    places.find((place) => place.id === id)?.path ?? null;
+  if (before.placeId && !pathOf(before.placeId)) {
+    return fail("not_found");
+  }
+  return changeItem(db, member, input, {
+    event: "moved",
+    now: Date.now(),
+    metadata: { from: pathOf(current.placeId), to: pathOf(before.placeId) },
+    set: sql`
+      place_id = ${before.placeId}, location_updated_at = ${before.updatedAt},
+      location_confirmed_at = ${before.confirmedAt}, decision = ${before.decision}`,
   });
 };
 

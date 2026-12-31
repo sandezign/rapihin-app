@@ -8,6 +8,9 @@
 
 ### Added
 
+- Spaces shows each room as cabinets and shelves, or every room as trays of photos. Drag an item to another place or room, or tap it and then a place. A search lights up where an item is.
+- Arrange storage and sections in the order they stand at home. The order is shared by the family.
+- Undo after moving an item or arranging places.
 - When a new item may already be recorded, its quantity can be added to the existing item.
 - A badge on Activity for releases waiting for your approval.
 - A demo build that anyone can try without an account: a private sample home, with photos, Google sign-in and Claude left out.

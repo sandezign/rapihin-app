@@ -16,9 +16,11 @@ import {
   getOverview,
   listItems,
   moveItem,
+  undoMove,
   updateItem,
 } from "@/server/items/service";
 import {
+  arrangePlaces,
   createPlace,
   deletePlace,
   listPlaces,
@@ -467,6 +469,115 @@ describe("spaces", () => {
     expect(await db.select().from(places).where(eq(places.id, drawer))).toEqual(
       []
     );
+  });
+});
+
+describe("D-50 arranging places", () => {
+  const namesIn = async (parentId: string) =>
+    (await listPlaces(db, admin))
+      .filter((place) => place.parentId === parentId)
+      .map((place) => place.name);
+
+  it("keeps one order for the family, and puts a new place last", async () => {
+    const room = await addPlace(admin, "Kamar");
+    const desk = await addPlace(admin, "Meja", room);
+    const wardrobe = await addPlace(admin, "Lemari", room);
+    expect(await namesIn(room)).toEqual(["Lemari", "Meja"]);
+
+    const order = {
+      parentId: room,
+      places: [
+        { id: desk, expectedVersion: 1 },
+        { id: wardrobe, expectedVersion: 1 },
+      ],
+    };
+    expect(await arrangePlaces(db, member, order)).toMatchObject({ ok: true });
+    expect(await namesIn(room)).toEqual(["Meja", "Lemari"]);
+    await addPlace(admin, "Ambalan", room);
+    expect(await namesIn(room)).toEqual(["Meja", "Lemari", "Ambalan"]);
+    // The same request again carries old versions and misses the new place.
+    expect(await arrangePlaces(db, admin, order)).toEqual(CONFLICT);
+    expect(await namesIn(room)).toEqual(["Meja", "Lemari", "Ambalan"]);
+  });
+
+  it("refuses Limited members, outsiders and places from elsewhere", async () => {
+    const room = await addPlace(admin, "Kamar");
+    const first = await addPlace(admin, "Lemari", room);
+    const second = await addPlace(admin, "Meja", room);
+    const nested = await addPlace(admin, "Laci", first);
+    const swap = (ids: string[]) => ({
+      parentId: room,
+      places: ids.map((id) => ({ id, expectedVersion: 1 })),
+    });
+    expect(await arrangePlaces(db, limited, swap([second, first]))).toEqual(
+      FORBIDDEN
+    );
+    for (const [caller, ids] of [
+      [outsider, [second, first]],
+      [admin, [second, nested]],
+      [admin, [second, second]],
+      [admin, [second]],
+    ] as const) {
+      expect(await arrangePlaces(db, caller, swap([...ids]))).toEqual(CONFLICT);
+    }
+    expect(await namesIn(room)).toEqual(["Lemari", "Meja"]);
+  });
+});
+
+describe("D-50 taking back a move", () => {
+  it("returns the item, its found date and its decision", async () => {
+    const room = await addPlace(admin, "Kamar");
+    const kitchen = await addPlace(admin, "Dapur");
+    const id = await addItem(admin, { placeId: room });
+    await confirmLocation(db, admin, { id, expectedVersion: 1 });
+    await decideItem(db, admin, {
+      id,
+      expectedVersion: 2,
+      decision: "relocate",
+      reviewOn: null,
+    });
+    const before = await itemOf(admin, id);
+    await moveItem(db, admin, { id, placeId: kitchen, expectedVersion: 3 });
+    expect((await itemOf(admin, id)).decision).toBe("keep");
+
+    const moved = { id, expectedVersion: 4 };
+    expect(await undoMove(db, admin, moved)).toMatchObject({ ok: true });
+    const after = await itemOf(admin, id);
+    expect(after).toMatchObject({
+      decision: "relocate",
+      placePath: ["Kamar"],
+      locationConfirmedAt: before.locationConfirmedAt,
+      locationUpdatedAt: before.locationUpdatedAt,
+    });
+    expect(after.events[0]).toMatchObject({ from: ["Dapur"], to: ["Kamar"] });
+    expect(await undoMove(db, admin, { id, expectedVersion: 5 })).toEqual(
+      CONFLICT
+    );
+  });
+
+  it("is only for the member who moved it, right after", async () => {
+    const room = await addPlace(admin, "Kamar");
+    const id = await addItem(admin);
+    await moveItem(db, admin, { id, placeId: room, expectedVersion: 1 });
+    const moved = { id, expectedVersion: 2 };
+    expect(await undoMove(db, limited, moved)).toEqual(FORBIDDEN);
+    expect(await undoMove(db, outsider, moved)).toEqual(NOT_FOUND);
+    expect(await undoMove(db, member, moved)).toEqual(CONFLICT);
+    await confirmLocation(db, admin, moved);
+    expect(await undoMove(db, admin, { id, expectedVersion: 3 })).toEqual(
+      CONFLICT
+    );
+    expect((await itemOf(admin, id)).placeId).toBe(room);
+
+    const secret = await addItem(member, { ownerType: "personal" });
+    await moveItem(db, member, {
+      id: secret,
+      placeId: room,
+      expectedVersion: 1,
+    });
+    expect(
+      await undoMove(db, admin, { id: secret, expectedVersion: 2 })
+    ).toEqual(NOT_FOUND);
   });
 });
 

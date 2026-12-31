@@ -28,6 +28,7 @@ import {
   getOverview,
   listItems,
   moveItem,
+  undoMove,
   updateItem,
 } from "./service";
 
@@ -136,6 +137,12 @@ export const relocateItem = createServerFn({ method: "POST" })
   .validator(target.extend({ placeId: id.nullable() }))
   .handler(({ data }) =>
     withMember((member) => moveItem(getDb(), member, data))
+  );
+
+export const takeBackMove = createServerFn({ method: "POST" })
+  .validator(target)
+  .handler(({ data }) =>
+    withMember((member) => undoMove(getDb(), member, data))
   );
 
 export const confirmFound = createServerFn({ method: "POST" })

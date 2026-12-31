@@ -8,26 +8,56 @@ import {
 } from "react";
 
 const VISIBLE_MS = 4000;
+/** Longer when there is something to decide, such as an undo. */
+const VISIBLE_WITH_ACTION_MS = 8000;
 
-const ToastContext = createContext<(message: string) => void>(() => undefined);
+interface ToastAction {
+  label: string;
+  onAction: () => void;
+}
+
+type ShowToast = (message: string, action?: ToastAction) => void;
+
+const ToastContext = createContext<ShowToast>(() => undefined);
 
 export const useToast = () => useContext(ToastContext);
 
 export const ToastProvider = ({ children }: { children: ReactNode }) => {
-  const [message, setMessage] = useState("");
+  const [toast, setToast] = useState<{
+    action?: ToastAction;
+    message: string;
+  }>();
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const show = useCallback((next: string) => {
+  const show = useCallback<ShowToast>((message, action) => {
     clearTimeout(timer.current);
-    setMessage(next);
-    timer.current = setTimeout(() => setMessage(""), VISIBLE_MS);
+    setToast({ action, message });
+    timer.current = setTimeout(
+      () => setToast(undefined),
+      action ? VISIBLE_WITH_ACTION_MS : VISIBLE_MS
+    );
   }, []);
 
   return (
     <ToastContext value={show}>
       {children}
       <output className="toast-region">
-        {message ? <span className="toast enter">{message}</span> : null}
+        {toast ? (
+          <span className="toast enter">
+            {toast.message}
+            {toast.action ? (
+              <button
+                onClick={() => {
+                  setToast(undefined);
+                  toast.action?.onAction();
+                }}
+                type="button"
+              >
+                {toast.action.label}
+              </button>
+            ) : null}
+          </span>
+        ) : null}
       </output>
     </ToastContext>
   );

@@ -1,6 +1,6 @@
 /**
  * The app's hand-drawn pictures: a coloured fill, slightly offset, under an ink
- * outline. They name categories and moments; navigation keeps plain icons.
+ * outline. They name categories, rooms and moments; navigation keeps plain icons.
  */
 const DRAWINGS = {
   clothing: {
@@ -56,6 +56,41 @@ const DRAWINGS = {
     shape:
       "M20 5.5 C29 5 35 11.5 34.5 20.3 C34 29.5 28 34.8 19.5 34.5 C10.5 34.2 5.3 28 5.5 19.5 C5.8 11 11.5 6 20 5.5Z",
     lines: "M12.5 20.8 L18 26.2 L28 14.3",
+  },
+  bed: {
+    color: "#8FB2FF",
+    shape: "M5.9 19.6 L33.8 19.4 L34.4 25.3 L5.7 25.6Z",
+    lines:
+      "M5.5 31 L5.8 9.5 M34.5 25 L34.3 31 M6 19.3 C7.5 15.3 14.5 15 16.5 19.3",
+  },
+  pot: {
+    color: "#FF8C73",
+    shape: "M8.5 17 L31.5 16.6 L30.5 30.5 C24 32.8 16 32.7 9.8 30.8Z",
+    lines:
+      "M4.8 21 L8.8 20.7 M31.3 20.5 L35.2 20.3 M11 16.5 C14 11 26 10.8 29 16.2 M20 12 L20.1 8.8",
+  },
+  sofa: {
+    color: "#8CCBA8",
+    shape:
+      "M6 19.5 C3.8 16.5 9.5 15 10 19.5 L10.2 24 L29.9 23.8 L30 19.5 C30.6 15 36.2 16.5 34 19.5 L33.6 30.5 L6.5 30.7Z",
+    lines:
+      "M9 16.2 C8.5 10.5 11 9.6 20 9.6 C29 9.5 31.5 10.5 31 16 M10 31 L9.8 34.2 M30.2 30.8 L30.4 34",
+  },
+  shelf: {
+    color: "#FFC629",
+    shape: "M12 24.6 L12.2 17.5 L20 17.3 L20.2 24.5Z",
+    lines:
+      "M8 5.5 L8.3 34.5 M32 5.5 L31.8 34.3 M8.2 13.5 L31.9 13.2 M8.2 25 L31.9 24.7 M8.2 33 L31.9 32.7 M22 13 L22.2 7.5 L28 7.3 L28 13",
+  },
+  lamp: {
+    color: "#FFC629",
+    shape: "M17.5 8.5 C22 4 31 9.5 29.5 18.5Z",
+    lines: "M11 33.3 L27.5 33 M19 33 L11 21 L21.5 12",
+  },
+  door: {
+    color: "#FF8C73",
+    shape: "M10.5 34 L10.8 6 L28.5 5.7 L29 34Z",
+    lines: "M5.5 34.2 L34.5 33.9 M24.3 19.8 L24.5 21.6",
   },
 } as const;
 export type DrawingName = keyof typeof DRAWINGS;
