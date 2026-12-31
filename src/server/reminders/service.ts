@@ -187,6 +187,30 @@ const countSuggestions = async (
   return found.slice(0, SUGGESTIONS_MAX);
 };
 
+/** FM-06. Releases this member may approve: never their own requests. */
+export const countWaitingApprovals = async (
+  db: Database,
+  member: MemberContext
+): Promise<number> => {
+  if (!can(member.role, "release.approve")) {
+    return 0;
+  }
+  const [row] = await db
+    .select({ count: sql<number>`count(*)` })
+    .from(approvalRequests)
+    .innerJoin(items, eq(items.id, approvalRequests.itemId))
+    .where(
+      and(
+        eq(approvalRequests.householdId, member.householdId),
+        eq(approvalRequests.status, "pending"),
+        sql`approval_requests.requester_member_id <> ${member.memberId}`,
+        visibleTo(member),
+        NOT_ARCHIVED
+      )
+    );
+  return row?.count ?? 0;
+};
+
 /**
  * DC-07, RT-03, AI-07, shown in the app only (D-10). Worked out from the
  * records each time, so there is no separate queue to fall out of step.
@@ -210,22 +234,6 @@ export const getReminders = async (
           )
         )
     : [];
-  const [approvalRow] =
-    preferences.remindApprovals && can(member.role, "release.approve")
-      ? await db
-          .select({ count: sql<number>`count(*)` })
-          .from(approvalRequests)
-          .innerJoin(items, eq(items.id, approvalRequests.itemId))
-          .where(
-            and(
-              eq(approvalRequests.householdId, member.householdId),
-              eq(approvalRequests.status, "pending"),
-              sql`approval_requests.requester_member_id <> ${member.memberId}`,
-              visibleTo(member),
-              NOT_ARCHIVED
-            )
-          )
-      : [];
   let review: Reminders["review"] = null;
   if (preferences.reviewEveryDays !== null) {
     const nextAt =
@@ -236,7 +244,9 @@ export const getReminders = async (
   }
   return {
     due: dueRow?.count ?? 0,
-    approvals: approvalRow?.count ?? 0,
+    approvals: preferences.remindApprovals
+      ? await countWaitingApprovals(db, member)
+      : 0,
     review,
     suggestions: preferences.suggestions
       ? await countSuggestions(db, member, now)

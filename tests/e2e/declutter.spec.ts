@@ -74,8 +74,8 @@ test("tidy a category, release an item, archive it and bring it back", async ({
   await expect(reviewed(page)).toContainText("2 dari 3 ditinjau");
 
   await open(page, "/home");
-  await expect(page.getByText("Siap dilepas: 1")).toBeVisible();
-  await page.getByRole("link", { name: "Siap dilepas: 1" }).click();
+  await expect(page.getByText("Majalah lama siap dilepas")).toBeVisible();
+  await page.getByRole("link", { name: "Majalah lama siap dilepas" }).click();
   await page.getByRole("button", { name: "Sudah keluar" }).click();
   await page.getByRole("button", { name: "Ya, sudah keluar" }).click();
   await expect(page.getByText("Majalah lama diarsipkan.")).toBeVisible();

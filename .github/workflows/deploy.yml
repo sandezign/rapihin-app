@@ -39,7 +39,6 @@ jobs:
       - run: bun install --frozen-lockfile
       - run: bunx cf workers types
       - run: bun run lint && bun run typecheck && bun run test
-      - run: bun run font
       - name: Apply database migrations
         run: node scripts/migrate-remote.mjs "$MODE"
       - name: Write secrets file

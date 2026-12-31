@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-30. "Done" means built and covered by tests that passed.
+Updated 2026-12-31. "Done" means built and covered by tests that passed.
 
 | Phase | Scope                                                     | Status                                     |
 | ----- | --------------------------------------------------------- | ------------------------------------------ |
@@ -64,12 +64,22 @@ Updated 2026-12-30. "Done" means built and covered by tests that passed.
 - **Phase 3:** DC-01 Roadmap, DC-02 Session setup, DC-03 Item review, DC-04 Summary, DC-05 with HM-02 as the Activity screen, IV-05 Archive, HM-03 Progress on Home.
 - **Phase 4:** AI-01 Assistant chat with steps to confirm, photo fill-in on CP-01 Add item, category suggestion on Add and Edit, question search on IV-01 Items, decision advice on DC-03 Item review.
 
+## Moving to the owner's HTML prototype (D-49, D-50)
+
+| Stage | Scope                                                                       | Status  |
+| ----- | --------------------------------------------------------------------------- | ------- |
+| 1     | New look, Home, Items as a photo grid, Add item with adding to a quantity   | Built   |
+| 2     | Spaces: cabinets, photo trays, drag and drop, and arranging the order       | Not yet |
+| 3     | Decluttering screens, Activity with undo and 7-day snooze, assistant screen | Not yet |
+
+The prototype's side-by-side item list and details on wide screens is not built.
+
 ## Not verified yet
 
-- Browser tests (54, on phone and desktop sizes) pass in CI on GitHub as of 2026-12-30. They run against the local simulation, not a deployed Worker.
+- Browser tests (52, on phone and desktop sizes) pass locally as of 2026-12-31. They run against the local simulation, not a deployed Worker.
 - Calls to the real Claude API. No key was used, so prompts and answer quality have not been tried. Without a key the assistant gives sample answers (D-46); the tests use those and a fake model.
 
-- Approving and sharing between two real accounts in a browser. The rules are tested on the server, and `tests/e2e/family.spec.ts` is written but has not run.
+- Approving and sharing between two real accounts in a browser. The rules are tested on the server, and `tests/e2e/family.spec.ts` covers joining with an invitation link.
 - Photos taken with real phones, including HEIC files.
 - Google sign-in with a real OAuth client.
 - Staging and production on Cloudflare. Only the demo is deployed, and a two-visitor check passed on it on 2026-12-30; `docs/DEPLOY.md` lists what the owner sets up first.

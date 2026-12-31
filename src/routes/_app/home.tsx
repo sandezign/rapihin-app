@@ -1,20 +1,20 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { LucideIcon } from "lucide-react";
 import {
-  CalendarClock,
+  Camera,
   ChevronRight,
   Heart,
+  LayoutGrid,
   MapPin,
-  PackageOpen,
-  Plus,
   Search,
-  Settings,
-  Users,
-  Wrench,
 } from "lucide-react";
-import { Roadmap, stepsFrom } from "@/components/declutter/roadmap";
+import { SimulatedBadge } from "@/components/assistant/simulated-badge";
+import { CategoryStrip } from "@/components/declutter/category-strip";
+import { stepsFrom } from "@/components/declutter/roadmap";
+import { Drawing } from "@/components/drawing";
 import { RemindersCard } from "@/components/family/reminders-card";
-import { ItemList } from "@/components/items/item-list";
+import { Thumb, ThumbStack } from "@/components/items/thumb";
+import { Circled, Highlighted } from "@/components/marks";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { ActionKind } from "@/lib/declutter";
@@ -27,36 +27,36 @@ import { fetchHome } from "@/server/items/functions";
 
 interface PendingRow {
   body: MessageKey;
-  icon: LucideIcon;
   kind: ActionKind;
+  one: MessageKey;
   title: MessageKey;
 }
 
 /** "Review later" items that are not due yet are not pending. */
 const PENDING_ROWS: PendingRow[] = [
   {
-    kind: "release",
-    icon: PackageOpen,
-    title: "home.pendingRelease",
-    body: "home.pendingReleaseBody",
-  },
-  {
     kind: "approval",
-    icon: Users,
     title: "home.pendingApproval",
+    one: "home.pendingApprovalOne",
     body: "home.pendingApprovalBody",
   },
   {
-    kind: "due",
-    icon: CalendarClock,
-    title: "home.pendingDue",
-    body: "home.pendingDueBody",
+    kind: "followUp",
+    title: "home.pendingFollowUp",
+    one: "home.pendingFollowUpOne",
+    body: "home.pendingFollowUpBody",
   },
   {
-    kind: "followUp",
-    icon: Wrench,
-    title: "home.pendingFollowUp",
-    body: "home.pendingFollowUpBody",
+    kind: "release",
+    title: "home.pendingRelease",
+    one: "home.pendingReleaseOne",
+    body: "home.pendingReleaseBody",
+  },
+  {
+    kind: "due",
+    title: "home.pendingDue",
+    one: "home.pendingDueOne",
+    body: "home.pendingDueBody",
   },
 ];
 
@@ -64,54 +64,324 @@ const PENDING_ROWS: PendingRow[] = [
 const PendingActions = () => {
   const { t } = useI18n();
   const today = useToday();
-  const { actions, overview } = Route.useLoaderData();
-  const unplaced = overview.items - overview.placed;
+  const { actions } = Route.useLoaderData();
   const rows = PENDING_ROWS.map((row) => ({
     ...row,
-    count: actions.filter((item) => actionOf(item, today) === row.kind).length,
-  })).filter((row) => row.count);
+    items: actions.filter((item) => actionOf(item, today) === row.kind),
+  })).filter((row) => row.items.length);
   return (
     <section className="stack">
-      <h2>{t("home.pending")}</h2>
-      {rows.length || unplaced ? (
+      <div className="section-header">
+        <h2>{t("home.pending")}</h2>
+        <Link className="text-link" to="/activity">
+          {t("nav.activity")}
+        </Link>
+      </div>
+      {rows.length ? (
         <ul className="card list">
-          {rows.map(({ body, count, icon: Icon, kind, title }) => (
+          {rows.map(({ body, items, kind, one, title }) => (
             <li key={kind}>
               <Link className="row" to="/activity">
-                <span className="tile">
-                  <Icon aria-hidden size={20} />
-                </span>
                 <span className="row-text">
-                  <span className="row-title">{t(title, { count })}</span>
+                  <span className="row-title">
+                    {items.length === 1
+                      ? t(one, { name: items[0]?.name ?? "" })
+                      : t(title, { count: items.length })}
+                  </span>
                   <span className="secondary small">{t(body)}</span>
                 </span>
-                <ChevronRight aria-hidden size={20} />
+                <ThumbStack items={items} />
+                <ChevronRight aria-hidden size={16} />
               </Link>
             </li>
           ))}
-          {unplaced ? (
-            <li>
-              <Link className="row" search={{ place: "none" }} to="/items">
-                <span className="tile">
-                  <MapPin aria-hidden size={20} />
-                </span>
-                <span className="row-text">
-                  <span className="row-title">
-                    {t("home.pendingPlace", { count: unplaced })}
-                  </span>
-                  <span className="secondary small">
-                    {t("spaces.noPlaceBody")}
-                  </span>
-                </span>
-                <ChevronRight aria-hidden size={20} />
-              </Link>
-            </li>
-          ) : null}
         </ul>
       ) : (
-        <p className="secondary">{t("home.pendingNone")}</p>
+        <p className="note">{t("home.pendingNone")}</p>
       )}
     </section>
+  );
+};
+
+/** HM-03: the category to tidy next, led by its items. */
+const NextCategory = ({ editable }: { editable: boolean }) => {
+  const { t } = useI18n();
+  const { next } = Route.useLoaderData();
+  if (!next) {
+    return null;
+  }
+  const running = stateOf(next) === "started";
+  const category = t(`category.${next.category}`);
+  const hasPhotos = next.items.some((item) => item.photoId);
+  return (
+    <section className="stack enter">
+      <div className={hasPhotos ? "next-photos" : "next-names"}>
+        {next.items.map((item) => (
+          <Link
+            className="press"
+            key={item.id}
+            params={{ itemId: item.id }}
+            to="/items/$itemId"
+          >
+            {hasPhotos ? (
+              <>
+                <Thumb drawingSize={64} item={item} />
+                <span className="one-line">{item.name}</span>
+              </>
+            ) : (
+              <>
+                <Drawing name={item.category} size={34} />
+                <span>{item.name}</span>
+              </>
+            )}
+          </Link>
+        ))}
+      </div>
+      <div className="next-category">
+        <div>
+          <h2>
+            <Highlighted
+              sentence={(word) =>
+                t(running ? "home.current" : "home.next", { category: word })
+              }
+              word={category}
+            />
+          </h2>
+          <p className="secondary">
+            {running
+              ? t("declutter.reviewed", {
+                  reviewed: next.reviewed,
+                  total: next.total,
+                })
+              : t("items.count", { count: next.total })}
+          </p>
+        </div>
+        {editable ? (
+          <Link
+            aria-label={t(running ? "home.continueFor" : "declutter.startFor", {
+              category,
+            })}
+            className="button press"
+            search={{ category: next.category }}
+            to="/declutter/new"
+          >
+            {t(running ? "home.continue" : "declutter.start")}
+          </Link>
+        ) : null}
+      </div>
+    </section>
+  );
+};
+
+/** Nothing left to review: say so, then offer one calm next step. */
+const Finished = () => {
+  const { t } = useI18n();
+  const { overview, progress } = Route.useLoaderData();
+  const unplaced = overview.items - overview.placed;
+  const all = stepsFrom(progress).every((entry) => stateOf(entry) === "done");
+  return (
+    <section className="stack enter">
+      <div className="finished">
+        <span className="tile drawn">
+          <Drawing name="done" size={48} />
+        </span>
+        <div>
+          <h2>
+            <Circled
+              sentence={(word) =>
+                t(all ? "home.allDone" : "home.allReviewed", { word })
+              }
+              word={t(all ? "home.allDoneWord" : "home.allReviewedWord")}
+            />
+          </h2>
+          <p className="secondary">
+            {unplaced
+              ? t("home.finishedUnplaced", { count: unplaced })
+              : t("home.finishedPlaced")}
+          </p>
+        </div>
+      </div>
+      {unplaced ? (
+        <Link
+          className="button quiet press"
+          search={{ place: "none" }}
+          to="/items"
+        >
+          {t("home.givePlace")}
+        </Link>
+      ) : (
+        <Link className="button quiet press" to="/spaces">
+          {t("home.viewSpaces")}
+        </Link>
+      )}
+    </section>
+  );
+};
+
+interface FirstStep {
+  body: MessageKey;
+  icon: LucideIcon;
+  title: MessageKey;
+  to: "/assistant" | "/declutter" | "/items/new" | "/spaces";
+}
+
+const FIRST_STEPS: FirstStep[] = [
+  {
+    icon: Camera,
+    title: "home.first.capture",
+    body: "home.first.captureBody",
+    to: "/items/new",
+  },
+  {
+    icon: Heart,
+    title: "home.first.declutter",
+    body: "home.first.declutterBody",
+    to: "/declutter",
+  },
+  {
+    icon: Search,
+    title: "home.first.find",
+    body: "home.first.findBody",
+    to: "/assistant",
+  },
+  {
+    icon: LayoutGrid,
+    title: "home.first.organize",
+    body: "home.first.organizeBody",
+    to: "/spaces",
+  },
+];
+
+/** ON-03. Limited members cannot add items, so they see no step for it. */
+const FirstSteps = ({ editable }: { editable: boolean }) => {
+  const { t } = useI18n();
+  return (
+    <section className="stack enter">
+      <h2>{t("home.firstTitle")}</h2>
+      <p className="secondary">{t("home.firstBody")}</p>
+      <ul className="card list">
+        {FIRST_STEPS.filter((step) => editable || step.to === "/assistant").map(
+          ({ body, icon: Icon, title, to }) => (
+            <li key={to}>
+              <Link className="row" to={to}>
+                <span className="tile">
+                  <Icon aria-hidden size={22} />
+                </span>
+                <span className="row-text">
+                  <span className="row-title">{t(title)}</span>
+                  <span className="secondary small">{t(body)}</span>
+                </span>
+                <ChevronRight aria-hidden size={18} />
+              </Link>
+            </li>
+          )
+        )}
+      </ul>
+    </section>
+  );
+};
+
+const Summary = () => {
+  const { t } = useI18n();
+  const { overview } = Route.useLoaderData();
+  const placedShare = overview.items
+    ? `${Math.floor((overview.placed / overview.items) * 100)}%`
+    : "–";
+  const facts = [
+    { label: t("home.items"), value: overview.items, to: "/items" },
+    { label: t("home.placed"), value: placedShare, to: "/spaces" },
+    {
+      label: t("home.released"),
+      value: overview.released,
+      to: "/items/archive",
+    },
+  ] as const;
+  return (
+    <section className="stack">
+      <h2>{t("home.summary")}</h2>
+      <ul className="card list">
+        {facts.map((fact) => (
+          <li key={fact.to}>
+            <Link className="row" to={fact.to}>
+              <span className="row-text">{fact.label}</span>
+              <span className="summary-value">{fact.value}</span>
+              <ChevronRight aria-hidden size={16} />
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+};
+
+const Dashboard = ({ editable }: { editable: boolean }) => {
+  const { t } = useI18n();
+  const { next, overview, photos, progress, reminders, unplaced } =
+    Route.useLoaderData();
+  const done = stepsFrom(progress).filter(
+    (entry) => stateOf(entry) === "done"
+  ).length;
+  // The other suggestions already have their own place on this screen.
+  const suggestPlace = reminders.suggestions.some(
+    (suggestion) => suggestion.kind === "no_location"
+  );
+  const otherReminders = {
+    ...reminders,
+    suggestions: reminders.suggestions.filter(
+      (suggestion) => suggestion.kind === "stale_location"
+    ),
+  };
+  return (
+    <div className="home">
+      <div className="home-column">
+        {next ? <NextCategory editable={editable} /> : <Finished />}
+        <PendingActions />
+      </div>
+      <div className="home-column">
+        {editable ? (
+          <div className="columns">
+            <Link className="button quiet press" to="/items/new">
+              <Camera aria-hidden size={19} />
+              {t("item.add")}
+            </Link>
+            <Link className="button quiet press" to="/spaces">
+              <MapPin aria-hidden size={19} />
+              {t("home.organize")}
+            </Link>
+          </div>
+        ) : null}
+        <section className="stack">
+          <div className="section-header">
+            <h2>{t("home.journey")}</h2>
+            <span className="secondary small">
+              {t("home.journeyDone", { done })}
+            </span>
+          </div>
+          <CategoryStrip
+            next={next?.category}
+            photos={photos}
+            progress={progress}
+          />
+        </section>
+        {next && suggestPlace ? (
+          <Link className="taped-note" search={{ place: "none" }} to="/items">
+            <span className="row-text">
+              <SimulatedBadge />
+              <span>
+                {t("home.suggestPlace", {
+                  count: overview.items - overview.placed,
+                })}
+              </span>
+            </span>
+            <ThumbStack items={unplaced} />
+          </Link>
+        ) : null}
+        {otherReminders.review?.due || otherReminders.suggestions.length ? (
+          <RemindersCard reminders={otherReminders} />
+        ) : null}
+        <Summary />
+      </div>
+    </div>
   );
 };
 
@@ -119,105 +389,37 @@ const PendingActions = () => {
 const Home = () => {
   const { t } = useI18n();
   const { user, workspace } = Route.useRouteContext();
-  const { overview, progress, recent, reminders } = Route.useLoaderData();
-  const hasRecords = overview.items + overview.released > 0;
-  const placedShare = overview.items
-    ? `${Math.floor((overview.placed / overview.items) * 100)}%`
-    : "–";
-  const facts = [
-    { label: t("home.items"), value: overview.items },
-    { label: t("home.placed"), value: placedShare },
-    { label: t("home.released"), value: overview.released },
-  ];
-  const done = stepsFrom(progress).filter(
-    (entry) => stateOf(entry) === "done"
-  ).length;
+  const { overview } = Route.useLoaderData();
+  const editable = can(workspace.role, "inventory.edit");
+  const name = user.name.split(" ")[0] ?? "";
   return (
     <>
       <header className="section-header">
         <div>
-          <p className="secondary small">{workspace.name}</p>
-          <h1>{t("home.hello", { name: user.name.split(" ")[0] ?? "" })}</h1>
+          <p className="secondary small">
+            {workspace.name} · {t("home.members", { count: overview.members })}
+          </p>
+          <h1>{t("home.hello", { name })}</h1>
         </div>
         <Link
           aria-label={t("nav.settings")}
-          className="icon-button press"
+          className="avatar press"
           to="/settings"
         >
-          <Settings aria-hidden />
+          {name.charAt(0).toUpperCase()}
         </Link>
       </header>
-      <Link className="search press" to="/items">
-        <Search aria-hidden size={20} />
-        <span className="secondary">{t("home.search")}</span>
-      </Link>
-      {hasRecords ? null : (
-        <section className="card padded enter">
-          <h2>{t("home.firstTitle")}</h2>
-          <p className="secondary">{t("home.firstBody")}</p>
-        </section>
-      )}
-      {can(workspace.role, "inventory.edit") ? (
-        <div className="columns">
-          <Link className="card action press" to="/items/new">
-            <span className="tile">
-              <Plus aria-hidden size={20} />
-            </span>
-            {t("item.add")}
-          </Link>
-          <Link className="card action press" to="/declutter">
-            <span className="tile">
-              <Heart aria-hidden size={20} />
-            </span>
-            {t("home.declutter")}
-          </Link>
-          <Link className="card action press" to="/spaces">
-            <span className="tile">
-              <MapPin aria-hidden size={20} />
-            </span>
-            {t("home.organize")}
-          </Link>
-        </div>
-      ) : null}
-      {hasRecords ? (
+      {overview.items + overview.released ? (
         <>
-          <section className="stack">
-            <h2>{t("home.summary")}</h2>
-            <dl className="card facts large">
-              {facts.map((fact) => (
-                <div key={fact.label}>
-                  <dt>{fact.label}</dt>
-                  <dd>{fact.value}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-          <PendingActions />
-          <RemindersCard reminders={reminders} />
-          <section className="stack">
-            <div className="section-header">
-              <h2>
-                <Link to="/declutter">{t("home.journey")}</Link>
-              </h2>
-              <span className="secondary small">
-                {t("home.journeyDone", { done })}
-              </span>
-            </div>
-            <Roadmap progress={progress} />
-          </section>
+          <Link className="search press" to="/items">
+            <Search aria-hidden size={20} />
+            <span className="secondary one-line">{t("home.search")}</span>
+          </Link>
+          <Dashboard editable={editable} />
         </>
-      ) : null}
-      {recent.length ? (
-        <section className="stack">
-          <div className="section-header">
-            <h2>{t("home.recent")}</h2>
-            <Link className="text-link" to="/items">
-              {t("home.seeAll")}
-            </Link>
-          </div>
-          <ItemList items={recent} />
-        </section>
-      ) : null}
+      ) : (
+        <FirstSteps editable={editable} />
+      )}
     </>
   );
 };

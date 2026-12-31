@@ -2,7 +2,7 @@ import { deletePhoto, uploadPhoto } from "@/server/items/functions";
 import { ASSISTANT_PHOTO_EDGE } from "./assistant";
 
 const FULL_EDGE = 1600;
-const THUMB_EDGE = 240;
+const THUMB_EDGE = 480;
 const QUALITY = 0.82;
 
 const toJpeg = (image: ImageBitmap, longestEdge: number): Promise<File> => {

@@ -9,6 +9,7 @@ export type ErrorCode =
   | "not_found"
   | "photo_invalid"
   | "photo_limit"
+  | "quantity_limit"
   | "review_date_invalid"
   | "session_open"
   | "version_conflict";

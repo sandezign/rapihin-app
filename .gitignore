@@ -10,7 +10,7 @@ playwright-report/
 *.log
 .DS_Store
 
-# Satoshi may not be shared through a repository. `bun run font` downloads it.
+# Older checkouts may still hold Satoshi, whose license forbids sharing it here.
 public/fonts/
 
 # Waiting for the owner's approval before they become public.

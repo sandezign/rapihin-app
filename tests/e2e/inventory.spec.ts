@@ -15,7 +15,7 @@ test("set up places, add an item with a photo, find it and move it", async ({
   page,
 }) => {
   await start(page);
-  await page.getByRole("link", { name: "Atur tempat" }).click();
+  await page.getByRole("link", { name: "Buat ruangan pertama" }).click();
   await page.getByRole("button", { name: "+ Kamar tidur" }).click();
   await page.getByText("Kamar tidur", { exact: true }).click();
   await page.getByRole("button", { name: "+ Tambah penyimpanan" }).click();
@@ -82,10 +82,31 @@ test("warns about a possible duplicate, then lets it through", async ({
   await page.getByLabel("Nama barang").fill("charger laptop");
   await page.getByRole("button", { name: "Simpan barang" }).click();
   await expect(page.getByText("Mungkin sudah tercatat")).toBeVisible();
-  await page.getByRole("button", { name: "Ini barang lain, simpan" }).click();
+  await page.getByRole("button", { name: "Barang berbeda, simpan" }).click();
   await expect(page).toHaveURL(ITEM_URL);
   await open(page, "/items");
   await expect(page.getByText("2 barang")).toBeVisible();
+});
+
+test("adds to the quantity when a duplicate is the same item", async ({
+  page,
+}) => {
+  await start(page);
+  await addItem(page, "Baterai");
+  await open(page, "/items/new");
+  await page.getByLabel("Nama barang").fill("baterai");
+  await page.getByLabel("Jumlah", { exact: true }).fill("4");
+  await page.getByRole("button", { name: "Simpan barang" }).click();
+  await page
+    .getByRole("button", { name: "Tambah ke Baterai, jadi ×5" })
+    .click();
+  await expect(page).toHaveURL(ITEM_URL);
+  await expect(page.getByText("Jumlah 1 menjadi 5")).toBeVisible();
+  await open(page, "/items");
+  await expect(page.getByText("1 barang")).toBeVisible();
+  await page.getByRole("link", { name: "Tampilan daftar" }).click();
+  await expect(page.getByRole("link", { name: "Tampilan foto" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Baterai" })).toBeVisible();
 });
 
 test("a stale edit shows the newer values instead of overwriting", async ({

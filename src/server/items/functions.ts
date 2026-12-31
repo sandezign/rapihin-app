@@ -2,6 +2,7 @@ import { env } from "cloudflare:workers";
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { IS_DEMO } from "@/lib/build";
+import { nextCategory } from "@/lib/declutter";
 import {
   CATEGORIES,
   CONDITIONS,
@@ -12,9 +13,14 @@ import {
 } from "@/lib/inventory";
 import { fail, ok } from "@/lib/result";
 import { getDb, withMember } from "@/server/context";
-import { getProgress, listActions } from "@/server/declutter/progress";
+import {
+  getCategoryPhotos,
+  getProgress,
+  listActions,
+} from "@/server/declutter/progress";
 import { addPhoto, removePhoto } from "./photos";
 import {
+  addQuantity,
   confirmLocation,
   createItem,
   findDuplicates,
@@ -25,7 +31,7 @@ import {
   updateItem,
 } from "./service";
 
-const RECENT_ITEMS = 3;
+const PREVIEW_ITEMS = 3;
 const MAX_LISTED = 1000;
 const QUERY_MAX = 200;
 const PHOTO_BYTES_MAX = 4_000_000;
@@ -59,17 +65,38 @@ export const fetchItems = createServerFn()
 
 export const fetchHome = createServerFn().handler(() =>
   withMember(async (member) => {
-    const [overview, recent, progress, actions] = await Promise.all([
-      getOverview(getDb(), member),
-      listItems(getDb(), member, {
+    const db = getDb();
+    const [overview, progress, actions, photos, unplaced] = await Promise.all([
+      getOverview(db, member),
+      getProgress(db, member),
+      listActions(db, member),
+      getCategoryPhotos(db, member),
+      listItems(db, member, {
         query: "",
         owner: "all",
-        limit: RECENT_ITEMS,
+        placeId: "none",
+        limit: PREVIEW_ITEMS,
       }),
-      getProgress(getDb(), member),
-      listActions(getDb(), member),
     ]);
-    return ok({ actions, overview, progress, recent: recent.items });
+    const next = nextCategory(progress);
+    // Items that still need a review come first.
+    const waiting = next
+      ? await listItems(db, member, {
+          query: "",
+          owner: "all",
+          category: next.category,
+          status: "reviewable",
+          limit: Math.min(PREVIEW_ITEMS, next.total - next.reviewed),
+        })
+      : null;
+    return ok({
+      actions,
+      next: next ? { ...next, items: waiting?.items ?? [] } : null,
+      overview,
+      photos,
+      progress,
+      unplaced: unplaced.items,
+    });
   })
 );
 
@@ -97,6 +124,12 @@ export const saveItem = createServerFn({ method: "POST" })
   .validator(fields.extend(target.shape))
   .handler(({ data }) =>
     withMember((member) => updateItem(getDb(), member, data))
+  );
+
+export const addToItem = createServerFn({ method: "POST" })
+  .validator(target.extend({ quantity: fields.shape.quantity }))
+  .handler(({ data }) =>
+    withMember((member) => addQuantity(getDb(), member, data))
   );
 
 export const relocateItem = createServerFn({ method: "POST" })
