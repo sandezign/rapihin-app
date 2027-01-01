@@ -222,6 +222,8 @@ export interface EventMetadata {
   };
   decision?: Decision;
   from?: string[] | null;
+  /** The decision this one replaced, so it can be taken back. */
+  previous?: { decision: Decision; reviewOn: string | null };
   quantity?: { from: number; to: number };
   to?: string[] | null;
 }
@@ -284,6 +286,22 @@ export const createItem = async (
       )
     );
   return replayed ? ok(replayed) : fail("not_found");
+};
+
+/** The latest entry in an item's history, for taking back the change it records. */
+export const lastEvent = async (db: Database, itemId: string) => {
+  const [event] = await db
+    .select()
+    .from(itemEvents)
+    .where(eq(itemEvents.itemId, itemId))
+    .orderBy(desc(itemEvents.occurredAt), sql`item_events.rowid desc`)
+    .limit(1);
+  return event
+    ? {
+        ...event,
+        metadata: JSON.parse(event.metadata ?? "{}") as EventMetadata,
+      }
+    : undefined;
 };
 
 export const findVisible = async (
@@ -556,16 +574,11 @@ export const undoMove = async (
   if (!current) {
     return fail("not_found");
   }
-  const [[last], places] = await Promise.all([
-    db
-      .select()
-      .from(itemEvents)
-      .where(eq(itemEvents.itemId, input.id))
-      .orderBy(desc(itemEvents.occurredAt), sql`item_events.rowid desc`)
-      .limit(1),
+  const [last, places] = await Promise.all([
+    lastEvent(db, input.id),
     listPlaces(db, member),
   ]);
-  const { before } = JSON.parse(last?.metadata ?? "{}") as EventMetadata;
+  const before = last?.metadata.before;
   if (
     !before ||
     last?.type !== "moved" ||

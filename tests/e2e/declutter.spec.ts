@@ -20,11 +20,17 @@ const addPapers = async (page: Page, names: string[]) => {
   }
 };
 
-const choose = async (page: Page, decision: string) => {
-  await page
-    .getByRole("group", { name: "Keputusanmu" })
-    .getByText(decision, { exact: true })
-    .click();
+/** Opens the path a decision belongs to, unless it is "keep", and picks it. */
+const pick = async (page: Page, decision: string, path?: string) => {
+  const group = page.getByRole("group", { name: "Keputusanmu" });
+  if (path) {
+    await group.getByRole("button", { name: path }).click();
+  }
+  await group.getByText(decision, { exact: true }).click();
+};
+
+const choose = async (page: Page, decision: string, path?: string) => {
+  await pick(page, decision, path);
   await page.getByRole("button", { name: "Simpan & lanjut" }).click();
 };
 
@@ -48,11 +54,17 @@ test("tidy a category, release an item, archive it and bring it back", async ({
   // Newest first: Brosur, Ijazah, Majalah lama.
   await expect(page.getByRole("heading", { name: "Brosur" })).toBeVisible();
   await expect(
-    page.getByRole("button", { name: "Simpan & lanjut" })
+    page.getByRole("button", { name: "Pilih keputusan dulu" })
   ).toBeDisabled();
-  await page.getByText("Membuatku senang").click();
+  await page.getByRole("button", { name: "Minggu ini" }).click();
+  await page.getByRole("button", { name: "Membuatku senang" }).click();
   await expect(page.getByText("layak dapat tempat")).toBeVisible();
   await page.getByRole("button", { name: "Lewati" }).click();
+  await expect(page.getByRole("heading", { name: "Ijazah" })).toBeVisible();
+  await choose(page, "Simpan");
+  await expect(page.getByText("1 dari 3 diputuskan")).toBeVisible();
+  await page.getByRole("button", { name: "Urungkan" }).click();
+  await expect(page.getByText("0 dari 3 diputuskan")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Ijazah" })).toBeVisible();
   await choose(page, "Simpan");
   await expect(page.getByText("1 dari 3 diputuskan")).toBeVisible();
@@ -64,7 +76,7 @@ test("tidy a category, release an item, archive it and bring it back", async ({
   await expect(
     page.getByRole("heading", { name: "Majalah lama" })
   ).toBeVisible();
-  await choose(page, "Daur ulang");
+  await choose(page, "Daur ulang", "Lepaskan");
   await expect(page.getByText("1 barang dilewati")).toBeVisible();
   await page.getByRole("button", { name: "Selesaikan sesi" }).click();
   await expect(page.getByText("Sesi selesai")).toBeVisible();
@@ -100,7 +112,7 @@ test("a release can be cancelled, and blocks editing until then", async ({
   await page.getByRole("button", { name: "Putuskan" }).click();
   await saveDialog(page);
   await expect(page.getByText("Pilih satu keputusan dulu.")).toBeVisible();
-  await page.getByRole("dialog").getByText("Donasi", { exact: true }).click();
+  await pick(page, "Donasi", "Lepaskan");
   await expect(page.getByText("perlu persetujuan Admin")).toBeVisible();
   await saveDialog(page);
   await expect(page.getByText("Konfirmasi setelah barang")).toBeVisible();
@@ -120,7 +132,7 @@ test("review later needs a valid date and shows up in Activity", async ({
   await start(page);
   await addItem(page, "Raket");
   await page.getByRole("button", { name: "Putuskan" }).click();
-  await page.getByRole("dialog").getByText("Tinjau nanti").click();
+  await pick(page, "Tinjau nanti", "Tindak lanjuti");
   const date = page.getByLabel("Tinjau lagi pada");
   await date.fill("2020-01-01");
   await saveDialog(page);
@@ -139,6 +151,15 @@ test("review later needs a valid date and shows up in Activity", async ({
     page.getByRole("heading", { name: "Tinjau nanti" })
   ).toBeVisible();
   await expect(page.getByRole("link", { name: "Raket" })).toBeVisible();
+
+  const due = await page.getByRole("link", { name: "Raket" }).textContent();
+  await page.getByRole("button", { name: "Tunda 7 hari" }).click();
+  await expect(page.getByText("ditunda 7 hari")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Raket" })).not.toHaveText(
+    due ?? ""
+  );
+  await page.getByRole("button", { name: "Urungkan" }).click();
+  await expect(page.getByRole("link", { name: "Raket" })).toHaveText(due ?? "");
 });
 
 test("part of a group can be split off and decided separately", async ({
@@ -167,7 +188,7 @@ test("part of a group can be split off and decided separately", async ({
   await expect(page.getByText("×3")).toBeVisible();
   await choose(page, "Simpan");
   await expect(page.getByText("×2")).toBeVisible();
-  await choose(page, "Donasi");
+  await choose(page, "Donasi", "Lepaskan");
   await expect(
     page.getByRole("button", { name: "Selesaikan sesi" })
   ).toBeVisible();
@@ -205,7 +226,7 @@ test("declutter screens never scroll sideways", async ({ page }) => {
   await page.getByRole("button", { name: "Mulai sesi" }).click();
   await expect(page).toHaveURL(SESSION_URL);
   await expectNoSidewaysScroll(page);
-  await choose(page, "Donasi");
+  await choose(page, "Donasi", "Lepaskan");
   await page.getByRole("button", { name: "Selesaikan sesi" }).click();
   await expect(page.getByText("Sesi selesai")).toBeVisible();
   await expectNoSidewaysScroll(page);

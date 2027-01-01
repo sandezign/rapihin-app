@@ -314,7 +314,7 @@ h2 {
   padding: 14px 16px;
 }
 
-.list > li + li {
+.list > :is(li, div) + :is(li, div) {
   border-top: 1px solid var(--border);
 }
 
@@ -1089,31 +1089,6 @@ label.row {
   background: var(--accent);
 }
 
-.review-name {
-  font-size: 22px;
-  overflow-wrap: anywhere;
-}
-
-.reflection {
-  gap: 16px;
-}
-
-.decisions {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 8px;
-  padding: 0;
-  margin: 0;
-  border: 0;
-}
-
-.decisions .chip {
-  position: relative;
-  justify-content: center;
-  min-height: 48px;
-  border-radius: 14px;
-}
-
 .session-actions {
   position: sticky;
   bottom: calc(92px + env(safe-area-inset-bottom));
@@ -1121,10 +1096,10 @@ label.row {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   gap: 8px;
-}
-
-.tile.success {
-  color: var(--success);
+  padding: 7px;
+  background: var(--surface);
+  border-radius: 999px;
+  box-shadow: 0 10px 24px -10px rgb(23 21 15 / 32%);
 }
 
 .action-row {
@@ -1139,12 +1114,6 @@ label.row {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-}
-
-@media (min-width: 720px) {
-  .decisions {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
 }
 
 @media (min-width: 900px) {
@@ -1214,7 +1183,7 @@ label.row {
   display: flex;
   gap: 8px;
   align-items: center;
-  padding: 6px 6px 6px 14px;
+  padding: 6px;
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 999px;
@@ -2429,8 +2398,8 @@ body.dragging * {
 }
 
 /* Above the bottom tray, so an undo is never covered by it. */
-.view:has(.bottom-tray) .toast-region {
-  bottom: calc(162px + env(safe-area-inset-bottom));
+.view:has(.bottom-tray, .session-actions) .toast-region {
+  bottom: calc(168px + env(safe-area-inset-bottom));
 }
 
 @media (min-width: 720px) {
@@ -2451,7 +2420,303 @@ body.dragging * {
     left: 256px;
   }
 
-  .view:has(.bottom-tray) .toast-region {
+  .view:has(.bottom-tray, .session-actions) .toast-region {
     bottom: 108px;
+  }
+}
+
+/* Decluttering and Activity in the prototype's look */
+.roadmap .row {
+  padding-block: 14px;
+}
+
+.roadmap-photo {
+  position: relative;
+  flex: none;
+}
+
+.roadmap-photo .thumb {
+  width: 72px;
+  height: 72px;
+}
+
+.roadmap-photo .corner-drawing {
+  position: absolute;
+  top: -7px;
+  left: -9px;
+}
+
+.roadmap-name {
+  font: 600 20px / 1.3 var(--font-display);
+}
+
+.steps {
+  display: flex;
+  gap: 4px;
+  height: 6px;
+}
+
+.steps span {
+  flex: 1;
+  background: var(--border);
+  border-radius: 6px;
+}
+
+.steps .done {
+  background: var(--accent);
+}
+
+.session-item {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.session-item .gallery button:first-child {
+  grid-column: 1 / -1;
+  height: clamp(160px, 34dvh, 320px);
+  aspect-ratio: auto;
+  border: 7px solid var(--surface);
+  border-radius: 26px;
+  box-shadow: var(--shadow-sticker);
+}
+
+.session-item .gallery .add-photo {
+  flex-direction: row;
+  grid-column: 1 / -1;
+  min-height: 48px;
+  aspect-ratio: auto;
+}
+
+.review-name {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.review-name h2 {
+  font-size: 30px;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  overflow-wrap: anywhere;
+}
+
+.reflection {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.answers button {
+  flex: 1 1 auto;
+  min-height: 44px;
+  padding: 0 12px;
+  font-size: 15px;
+  font-weight: 500;
+  background: var(--surface-muted);
+  border: 0;
+  border-radius: 999px;
+}
+
+.decide-header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.decide-header .ai-result,
+.decide-header .field-error {
+  flex-basis: 100%;
+}
+
+.paths {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+}
+
+.path {
+  position: relative;
+  background: var(--surface);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+
+.path.on {
+  background: #edf4f0;
+  box-shadow: inset 0 0 0 2px var(--accent);
+}
+
+.path > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.path:has(> input:focus-visible) {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.path-header {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  width: 100%;
+  min-height: 58px;
+  padding: 8px 18px;
+  text-align: left;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  border-radius: 20px;
+}
+
+.path-header > svg {
+  flex: none;
+  color: var(--text-secondary);
+}
+
+.path.on .path-header > svg {
+  color: var(--accent);
+}
+
+.path.on .path-arrow {
+  transform: rotate(90deg);
+}
+
+.path-choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 0 8px 8px;
+}
+
+.path-choices .chip {
+  position: relative;
+  flex: 1 1 auto;
+  justify-content: center;
+  padding: 0 10px;
+  font-weight: 600;
+}
+
+.path-choices .chip:has(input:checked) {
+  color: var(--surface);
+  background: var(--accent);
+}
+
+.path-note {
+  padding: 2px 18px 14px;
+}
+
+.button.plain {
+  color: var(--ink);
+  background: none;
+  box-shadow: none;
+}
+
+.totals dd {
+  margin: 0;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.action-row.asked .thumb {
+  width: 88px;
+  height: 88px;
+}
+
+.action-row.asked .row-title {
+  font: 600 20px / 1.2 var(--font-display);
+}
+
+.action-row .row-actions {
+  flex-basis: 100%;
+}
+
+@media (min-width: 720px) {
+  .action-row .row-actions {
+    flex-basis: auto;
+  }
+}
+
+/* Assistant */
+.hello {
+  max-width: 20ch;
+  font: 500 27px / 1.2 var(--font-display);
+  letter-spacing: -0.018em;
+}
+
+.list button.row {
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: 0;
+}
+
+.bubble {
+  align-self: flex-start;
+  max-width: 88%;
+  padding: 10px 14px;
+  background: var(--surface-muted);
+  border-radius: 18px 18px 18px 6px;
+}
+
+.draft-item {
+  display: flex;
+  gap: 14px;
+  align-items: center;
+}
+
+.draft-item .thumb {
+  width: 72px;
+  height: 72px;
+}
+
+.chat-input .icon-button.camera {
+  color: var(--accent);
+  background: var(--surface-muted);
+}
+
+.thinking {
+  display: flex;
+  gap: 4px;
+  align-self: flex-start;
+  padding: 16px 14px;
+  background: var(--surface-muted);
+  border-radius: 18px 18px 18px 6px;
+}
+
+.thinking > span:not(.visually-hidden) {
+  width: 7px;
+  height: 7px;
+  background: var(--text-secondary);
+  border-radius: 50%;
+  animation: thinking 1.2s ease-in-out infinite;
+}
+
+.thinking > span:nth-child(2) {
+  animation-delay: 200ms;
+}
+
+.thinking > span:nth-child(3) {
+  animation-delay: 400ms;
+}
+
+@keyframes thinking {
+  50% {
+    opacity: 0.25;
   }
 }

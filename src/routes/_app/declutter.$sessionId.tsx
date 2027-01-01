@@ -4,26 +4,34 @@ import {
   useHydrated,
   useNavigate,
 } from "@tanstack/react-router";
-import { Check, Plus } from "lucide-react";
-import { useState } from "react";
+import type { LucideIcon } from "lucide-react";
+import { Archive, Clock, Heart, Plus, SkipForward, Wrench } from "lucide-react";
+import { useEffect, useState } from "react";
 import { z } from "zod";
 import { DecisionAdvice } from "@/components/assistant/decision-advice";
 import { DecisionFields } from "@/components/declutter/decision-fields";
 import { SplitDialog } from "@/components/declutter/item-dialogs";
 import { Reflection } from "@/components/declutter/reflection";
 import { useDecision } from "@/components/declutter/use-decision";
+import { Drawing } from "@/components/drawing";
 import { formatPath } from "@/components/items/item-list";
 import { PhotoGallery } from "@/components/items/photo-gallery";
+import { Thumb } from "@/components/items/thumb";
+import { Circled } from "@/components/marks";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
+import type { MessageKey } from "@/i18n/translate";
 import type { DeclutterSession } from "@/lib/declutter";
 import { isRelease } from "@/lib/declutter";
-import type { ItemDetail } from "@/lib/inventory";
+import type { Decision, ItemDetail } from "@/lib/inventory";
 import { unwrap } from "@/lib/unwrap";
 import { useSave } from "@/lib/use-save";
 import { fetchSession, saveSessionStatus } from "@/server/declutter/functions";
 import { fetchItem } from "@/server/items/functions";
+
+/** More steps than this would be too thin to see, so a plain bar takes over. */
+const STEPS_MAX = 12;
 
 const useSessionTitle = (session: DeclutterSession) => {
   const { t } = useI18n();
@@ -36,31 +44,63 @@ const useSessionTitle = (session: DeclutterSession) => {
 const Summary = ({ session }: { session: DeclutterSession }) => {
   const { t } = useI18n();
   const decisions = session.items.flatMap((item) => item.sessionDecision ?? []);
-  const kept = decisions.filter((decision) => decision === "keep").length;
-  const releasing = decisions.filter(isRelease).length;
-  const facts = [
-    { label: t("session.kept"), value: kept },
-    { label: t("session.releasing"), value: releasing },
+  const count = (matches: (decision: Decision) => boolean) =>
+    decisions.filter(matches).length;
+  const skipped = session.items.length - decisions.length;
+  const facts: { Icon: LucideIcon; label: string; value: number }[] = [
     {
-      label: t("session.followUps"),
-      value: decisions.length - kept - releasing,
+      Icon: Heart,
+      label: t("session.kept"),
+      value: count((decision) => decision === "keep"),
     },
-  ];
+    {
+      Icon: Wrench,
+      label: t("session.followUps"),
+      value: count(
+        (decision) => decision === "relocate" || decision === "repair"
+      ),
+    },
+    {
+      Icon: Clock,
+      label: t("session.later"),
+      value: count((decision) => decision === "review_later"),
+    },
+    { Icon: Archive, label: t("session.releasing"), value: count(isRelease) },
+    { Icon: SkipForward, label: t("session.skipped"), value: skipped },
+  ].filter((fact) => fact.value);
   return (
     <>
       <PageHeader fallback="/declutter" title={useSessionTitle(session)} />
       <div className="empty enter">
-        <span className="tile success">
-          <Check aria-hidden size={30} />
+        <span className="tile drawn">
+          <Drawing name="done" size={58} />
         </span>
-        <h2>{t("session.summaryTitle")}</h2>
-        <p className="secondary">{t("session.summaryBody")}</p>
+        <h2>
+          {skipped ? (
+            t("session.summaryTitle")
+          ) : (
+            <Circled
+              sentence={(word) => t("session.summarySentence", { word })}
+              word={t("session.summaryWord")}
+            />
+          )}
+        </h2>
+        <p className="secondary">
+          {skipped
+            ? t("session.summarySkipped", { count: skipped })
+            : t("session.summaryBody")}
+        </p>
       </div>
-      <dl className="card facts large">
-        {facts.map((fact) => (
-          <div key={fact.label}>
-            <dt>{fact.label}</dt>
-            <dd>{fact.value}</dd>
+      <dl className="card list totals">
+        {facts.map(({ Icon, label, value }) => (
+          <div className="row" key={label}>
+            <dt className="row-text">
+              <span className="suggestion">
+                <Icon aria-hidden size={20} />
+                {label}
+              </span>
+            </dt>
+            <dd>{value}</dd>
           </div>
         ))}
       </dl>
@@ -74,6 +114,7 @@ const Summary = ({ session }: { session: DeclutterSession }) => {
                 params={{ itemId: item.id }}
                 to="/items/$itemId"
               >
+                <Thumb item={item} />
                 <span className="row-text">
                   <span className="row-title">
                     {item.name}{" "}
@@ -106,30 +147,47 @@ const Review = ({ item, onSkip }: { item: ItemDetail; onSkip: () => void }) => {
   const hydrated = useHydrated();
   const { error, fields, pending, submit } = useDecision(item);
   const [splitting, setSplitting] = useState(false);
+  // The next item starts at its photo, not where the last one was decided.
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, []);
+  let saveLabel: MessageKey = fields.decision
+    ? "session.next"
+    : "session.pickFirst";
+  if (pending) {
+    saveLabel = "common.saving";
+  }
   return (
     <>
-      <section className="stack enter">
-        <h2 className="review-name">{item.name}</h2>
-        <p className="secondary small">
-          ×{item.quantity} · {t(`condition.${item.condition}`)} ·{" "}
-          {t(`owner.${item.ownerType}`)}
-          <br />
-          {item.placePath ? formatPath(item.placePath) : t("location.none")}
-        </p>
+      <section className="session-item enter">
         <PhotoGallery editable item={item} />
+        <div className="stack tight">
+          <div className="review-name">
+            <Drawing name={item.category} size={38} />
+            <h2>{item.name}</h2>
+          </div>
+          <p className="secondary small">
+            ×{item.quantity} · {t(`condition.${item.condition}`)} ·{" "}
+            {t(`owner.${item.ownerType}`)}
+            <br />
+            {item.placePath ? formatPath(item.placePath) : t("location.none")}
+          </p>
+        </div>
       </section>
       <Reflection />
       <section className="stack">
-        <h2>{t("decision.title")}</h2>
-        <DecisionAdvice
-          itemId={item.id}
-          onUse={(decision, reviewOn) => {
-            fields.onDecision(decision);
-            if (reviewOn) {
-              fields.onReviewOn(reviewOn);
-            }
-          }}
-        />
+        <div className="decide-header">
+          <h2>{t("decision.question")}</h2>
+          <DecisionAdvice
+            itemId={item.id}
+            onUse={(decision, reviewOn) => {
+              fields.onDecision(decision);
+              if (reviewOn) {
+                fields.onReviewOn(reviewOn);
+              }
+            }}
+          />
+        </div>
         <DecisionFields {...fields} />
         {item.quantity > 1 ? (
           <button
@@ -148,7 +206,7 @@ const Review = ({ item, onSkip }: { item: ItemDetail; onSkip: () => void }) => {
       </section>
       <div className="session-actions">
         <button
-          className="button quiet press"
+          className="button plain press"
           disabled={pending || !hydrated}
           onClick={onSkip}
           type="button"
@@ -161,7 +219,7 @@ const Review = ({ item, onSkip }: { item: ItemDetail; onSkip: () => void }) => {
           onClick={submit}
           type="button"
         >
-          {pending ? t("common.saving") : t("session.next")}
+          {t(saveLabel)}
         </button>
       </div>
       {splitting ? (
@@ -189,8 +247,8 @@ const Finish = ({
     );
   return (
     <div className="card empty enter">
-      <span className="tile success">
-        <Check aria-hidden size={28} />
+      <span className="tile drawn">
+        <Drawing name="done" size={58} />
       </span>
       {skipped ? (
         <>
@@ -274,12 +332,23 @@ const SessionPage = () => {
         <p className="secondary small">
           {t("session.progress", { decided, total })}
         </p>
-        <progress
-          aria-label={title}
-          className="progress"
-          max={total || 1}
-          value={decided}
-        />
+        {total > STEPS_MAX ? (
+          <progress
+            aria-label={title}
+            className="progress"
+            max={total}
+            value={decided}
+          />
+        ) : (
+          <div aria-hidden className="steps">
+            {session.items.map((item, index) => (
+              <span
+                className={index < decided ? "done" : undefined}
+                key={item.id}
+              />
+            ))}
+          </div>
+        )}
       </div>
       {current ? (
         <Review

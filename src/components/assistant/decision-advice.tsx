@@ -27,9 +27,9 @@ export const DecisionAdvice = ({
 
   if (!advice) {
     return (
-      <div className="stack tight">
+      <div>
         <button
-          className="button quiet press"
+          className="text-link plain press"
           disabled={pending}
           onClick={async () =>
             setAdvice(
@@ -38,7 +38,7 @@ export const DecisionAdvice = ({
           }
           type="button"
         >
-          <Sparkles aria-hidden size={18} />
+          <Sparkles aria-hidden size={16} />
           {pending ? t("advice.asking") : t("advice.ask")}
         </button>
         {error ? (

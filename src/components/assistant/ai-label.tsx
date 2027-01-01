@@ -14,7 +14,7 @@ export const AiLabel = ({ children }: { children?: ReactNode }) => {
   const sample = assistant === "sample";
   return (
     <div className="ai-label">
-      <span className={`badge ai${sample ? "sample" : ""}`}>
+      <span className={`badge ai ${sample ? "sample" : ""}`}>
         <Sparkles aria-hidden size={14} />
         {t(sample ? "assistant.simulated" : "assistant.badge")}
       </span>

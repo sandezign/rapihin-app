@@ -11,8 +11,9 @@ import {
   finishFollowUp,
   restoreItem,
   splitItem,
+  undoDecision,
 } from "./decisions";
-import { getProgress, listActions } from "./progress";
+import { getCategoryPhotos, getProgress, listActions } from "./progress";
 import {
   addToSession,
   findOpenSession,
@@ -26,11 +27,12 @@ const target = z.object({ id, expectedVersion: z.int().positive() });
 
 export const fetchRoadmap = createServerFn().handler(() =>
   withMember(async (member) => {
-    const [progress, session] = await Promise.all([
+    const [progress, session, photos] = await Promise.all([
       getProgress(getDb(), member),
       findOpenSession(getDb(), member),
+      getCategoryPhotos(getDb(), member),
     ]);
-    return ok({ progress, session });
+    return ok({ photos, progress, session });
   })
 );
 
@@ -79,6 +81,12 @@ export const saveDecision = createServerFn({ method: "POST" })
   )
   .handler(({ data }) =>
     withMember((member) => decideItem(getDb(), member, data))
+  );
+
+export const takeBackDecision = createServerFn({ method: "POST" })
+  .validator(target)
+  .handler(({ data }) =>
+    withMember((member) => undoDecision(getDb(), member, data))
   );
 
 export const separateItem = createServerFn({ method: "POST" })

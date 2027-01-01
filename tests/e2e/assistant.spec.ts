@@ -22,6 +22,8 @@ test("without a Claude key the assistant gives labelled sample answers", async (
   await page.getByRole("button", { name: "Kirim" }).click();
   await page.getByRole("button", { name: "Konfirmasi" }).click();
   await expect(page.getByText("Tersimpan.").first()).toBeVisible();
+  await page.getByRole("button", { name: "Urungkan" }).click();
+  await expect(page.getByText("Diurungkan.")).toBeVisible();
 
   await open(page, "/items?q=di%20mana%20selimut");
   await page.getByRole("button", { name: "Tanya asisten" }).click();
