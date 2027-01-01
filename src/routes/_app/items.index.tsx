@@ -249,7 +249,9 @@ const ItemsPage = () => {
         <h1>{t("nav.items")}</h1>
         <HeaderActions />
       </header>
-      <SearchBox value={question} />
+      <div className="desk-only">
+        <SearchBox value={question} />
+      </div>
       {question && !shown ? (
         <AskButton onAsk={askClaude} pending={asking.pending} />
       ) : null}
@@ -268,7 +270,7 @@ const ItemsPage = () => {
       <Filters places={places} />
       {can(workspace.role, "inventory.edit") ? (
         <Link
-          className={buttonClass({ variant: "floating" })}
+          className={`${buttonClass({ variant: "floating" })} desk-only`}
           search={
             search.place && search.place !== "none"
               ? { place: search.place }

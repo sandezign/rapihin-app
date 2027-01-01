@@ -5,6 +5,8 @@ import { Logo } from "@/components/brand";
 import { ConnectionNotice } from "@/components/connection";
 import { DemoNotice } from "@/components/demo/demo-notice";
 import { NavIcon } from "@/components/layout/nav-icon";
+import { SearchPill } from "@/components/layout/search-pill";
+import { TabBar } from "@/components/layout/tab-bar";
 import { ToastProvider } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
 import { IS_DEMO } from "@/lib/build";
@@ -40,15 +42,6 @@ const Destinations = ({ waiting }: { waiting: number }) => {
   ));
 };
 
-const TabBar = ({ waiting }: { waiting: number }) => {
-  const { t } = useI18n();
-  return (
-    <nav aria-label={t("nav.label")} className="tab-bar">
-      <Destinations waiting={waiting} />
-    </nav>
-  );
-};
-
 const Sidebar = ({ waiting }: { waiting: number }) => {
   const { t } = useI18n();
   return (
@@ -67,9 +60,11 @@ const Sidebar = ({ waiting }: { waiting: number }) => {
 };
 
 export const AppShell = ({
+  canAdd,
   children,
   waiting,
 }: {
+  canAdd: boolean;
   children: ReactNode;
   waiting: number;
 }) => (
@@ -80,6 +75,7 @@ export const AppShell = ({
       {IS_DEMO ? <DemoNotice /> : null}
       <ToastProvider>{children}</ToastProvider>
     </main>
+    <SearchPill canAdd={canAdd} />
     <TabBar waiting={waiting} />
   </div>
 );

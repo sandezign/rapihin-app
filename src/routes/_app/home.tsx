@@ -280,7 +280,7 @@ const Dashboard = ({ editable }: { editable: boolean }) => {
       </div>
       <div className="home-column">
         {editable ? (
-          <div className="columns">
+          <div className="columns desk-only">
             <Link className={buttonClass({ variant: "quiet" })} to="/items/new">
               <Camera aria-hidden size={19} />
               {t("item.add")}
@@ -304,6 +304,15 @@ const Dashboard = ({ editable }: { editable: boolean }) => {
             progress={progress}
           />
         </section>
+        {editable ? (
+          <Link
+            className={`${buttonClass({ variant: "quiet" })} phone-only`}
+            to="/spaces"
+          >
+            <MapPin aria-hidden size={19} />
+            {t("home.organize")}
+          </Link>
+        ) : null}
         {next && suggestPlace ? (
           <Link className="taped-note" search={{ place: "none" }} to="/items">
             <span className="row-text">
@@ -360,7 +369,7 @@ const Home = () => {
       />
       {hasItems ? (
         <>
-          <Link className="search press" to="/items">
+          <Link className="search press desk-only" to="/items">
             <Search aria-hidden size={20} />
             <span className="secondary one-line">{t("home.search")}</span>
           </Link>

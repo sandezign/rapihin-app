@@ -13,6 +13,7 @@ import { Route as IndexRouteImport } from './routes/index'
 import { Route as AppRouteImport } from './routes/_app'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AppActivityRouteImport } from './routes/_app/activity'
+import { Route as AppAllRouteImport } from './routes/_app/all'
 import { Route as AppAssistantRouteImport } from './routes/_app/assistant'
 import { Route as AppHomeRouteImport } from './routes/_app/home'
 import { Route as AppSettingsRouteImport } from './routes/_app/settings'
@@ -49,6 +50,11 @@ const AuthRoute = AuthRouteImport.update({
 const AppActivityRoute = AppActivityRouteImport.update({
   id: '/activity',
   path: '/activity',
+  getParentRoute: () => AppRoute,
+} as any)
+const AppAllRoute = AppAllRouteImport.update({
+  id: '/all',
+  path: '/all',
   getParentRoute: () => AppRoute,
 } as any)
 const AppAssistantRoute = AppAssistantRouteImport.update({
@@ -146,6 +152,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/activity': typeof AppActivityRoute
+  '/all': typeof AppAllRoute
   '/assistant': typeof AppAssistantRoute
   '/home': typeof AppHomeRoute
   '/settings': typeof AppSettingsRoute
@@ -169,6 +176,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
   '/activity': typeof AppActivityRoute
+  '/all': typeof AppAllRoute
   '/assistant': typeof AppAssistantRoute
   '/home': typeof AppHomeRoute
   '/settings': typeof AppSettingsRoute
@@ -194,6 +202,7 @@ export interface FileRoutesById {
   '/_app': typeof AppRouteWithChildren
   '/auth': typeof AuthRoute
   '/_app/activity': typeof AppActivityRoute
+  '/_app/all': typeof AppAllRoute
   '/_app/assistant': typeof AppAssistantRoute
   '/_app/home': typeof AppHomeRoute
   '/_app/settings': typeof AppSettingsRoute
@@ -219,6 +228,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/activity'
+    | '/all'
     | '/assistant'
     | '/home'
     | '/settings'
@@ -242,6 +252,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/activity'
+    | '/all'
     | '/assistant'
     | '/home'
     | '/settings'
@@ -266,6 +277,7 @@ export interface FileRouteTypes {
     | '/_app'
     | '/auth'
     | '/_app/activity'
+    | '/_app/all'
     | '/_app/assistant'
     | '/_app/home'
     | '/_app/settings'
@@ -325,6 +337,13 @@ declare module '@tanstack/react-router' {
       path: '/activity'
       fullPath: '/activity'
       preLoaderRoute: typeof AppActivityRouteImport
+      parentRoute: typeof AppRoute
+    }
+    '/_app/all': {
+      id: '/_app/all'
+      path: '/all'
+      fullPath: '/all'
+      preLoaderRoute: typeof AppAllRouteImport
       parentRoute: typeof AppRoute
     }
     '/_app/assistant': {
@@ -458,6 +477,7 @@ declare module '@tanstack/react-router' {
 
 interface AppRouteChildren {
   AppActivityRoute: typeof AppActivityRoute
+  AppAllRoute: typeof AppAllRoute
   AppAssistantRoute: typeof AppAssistantRoute
   AppHomeRoute: typeof AppHomeRoute
   AppSettingsRoute: typeof AppSettingsRoute
@@ -475,6 +495,7 @@ interface AppRouteChildren {
 
 const AppRouteChildren: AppRouteChildren = {
   AppActivityRoute: AppActivityRoute,
+  AppAllRoute: AppAllRoute,
   AppAssistantRoute: AppAssistantRoute,
   AppHomeRoute: AppHomeRoute,
   AppSettingsRoute: AppSettingsRoute,

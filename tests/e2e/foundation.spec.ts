@@ -132,6 +132,7 @@ test("every screen fits the viewport and has one main heading", async ({
     "/spaces",
     "/activity",
     "/settings",
+    "/all",
   ];
   for (const path of paths) {
     await open(page, path);
