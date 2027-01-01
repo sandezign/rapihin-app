@@ -89,7 +89,12 @@ test("tidy a category, release an item, archive it and bring it back", async ({
   await expect(page.getByText("Majalah lama siap dilepas")).toBeVisible();
   await page.getByRole("link", { name: "Majalah lama siap dilepas" }).click();
   await page.getByRole("button", { name: "Sudah keluar" }).click();
-  await page.getByRole("button", { name: "Ya, sudah keluar" }).click();
+  // A tap is not enough to release; holding is.
+  const hold = page.getByRole("button", { name: "Tahan: sudah keluar" });
+  await hold.click();
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await expect(page.getByText("Majalah lama diarsipkan.")).toHaveCount(0);
+  await hold.press("Enter", { delay: 1500 });
   await expect(page.getByText("Majalah lama diarsipkan.")).toBeVisible();
   await expect(page.getByText("Semua beres")).toBeVisible();
 
@@ -124,6 +129,30 @@ test("a release can be cancelled, and blocks editing until then", async ({
   await expect(page.getByText("Sepatu kembali aktif.")).toBeVisible();
   await expect(page.getByRole("link", { name: "Ubah" })).toBeVisible();
   await expect(page.getByText("Batal dilepas")).toBeVisible();
+});
+
+test("a screen reader can confirm a release without holding", async ({
+  page,
+}) => {
+  await start(page);
+  await addItem(page, "Payung");
+  await page.getByRole("button", { name: "Putuskan" }).click();
+  await pick(page, "Donasi", "Lepaskan");
+  await saveDialog(page);
+  await page.getByRole("button", { name: "Sudah keluar" }).click();
+  // The button keeps its size while held, so a finger cannot slide off it.
+  const hold = page.getByRole("button", { name: "Tahan: sudah keluar" });
+  await hold.hover();
+  const idle = await hold.boundingBox();
+  await page.mouse.down();
+  const holding = page.getByRole("button", { name: "Terus tahan" });
+  await expect(holding).toBeVisible();
+  expect((await holding.boundingBox())?.width).toBe(idle?.width);
+  await page.mouse.up();
+
+  // Assistive technology sends a click with no pointer or key press.
+  await hold.dispatchEvent("click");
+  await expect(page.getByText("Payung diarsipkan.")).toBeVisible();
 });
 
 test("review later needs a valid date and shows up in Activity", async ({

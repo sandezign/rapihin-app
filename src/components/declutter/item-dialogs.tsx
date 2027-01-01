@@ -48,6 +48,7 @@ export const ReleaseDialog = ({ item, onClose }: ItemDialogProps) => {
         quantity: item.quantity,
       })}
       error={error}
+      holdToSubmit
       onClose={onClose}
       onSubmit={async () => {
         const target = { id: item.id, expectedVersion: item.version };
@@ -57,7 +58,7 @@ export const ReleaseDialog = ({ item, onClose }: ItemDialogProps) => {
         }
       }}
       pending={pending}
-      submitLabel={t("release.confirmYes")}
+      submitLabel={t("release.hold")}
       title={t("release.confirmTitle", { name: item.name })}
     />
   );
