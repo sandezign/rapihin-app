@@ -1,6 +1,7 @@
 import { useRouter } from "@tanstack/react-router";
 import { useId, useState } from "react";
 import { useToast } from "@/components/toast";
+import { SelectField } from "@/components/ui/select-field";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import { savePreferenceSettings } from "@/server/family/functions";
@@ -69,28 +70,26 @@ export const ReminderSettings = ({
             />
           </label>
         ))}
-        <div className="field">
-          <label htmlFor={intervalId}>{t("notifications.checkup")}</label>
-          <select
-            disabled={pending}
-            id={intervalId}
-            onChange={(event) =>
-              save({
-                ...draft,
-                reviewEveryDays: event.target.value
-                  ? (Number(event.target.value) as ReviewInterval)
-                  : null,
-              })
-            }
-            value={draft.reviewEveryDays ?? ""}
-          >
-            {INTERVALS.map((option) => (
-              <option key={option.label} value={option.value ?? ""}>
-                {t(option.label)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          disabled={pending}
+          id={intervalId}
+          label={t("notifications.checkup")}
+          onChange={(event) =>
+            save({
+              ...draft,
+              reviewEveryDays: event.target.value
+                ? (Number(event.target.value) as ReviewInterval)
+                : null,
+            })
+          }
+          value={draft.reviewEveryDays ?? ""}
+        >
+          {INTERVALS.map((option) => (
+            <option key={option.label} value={option.value ?? ""}>
+              {t(option.label)}
+            </option>
+          ))}
+        </SelectField>
       </div>
     </section>
   );

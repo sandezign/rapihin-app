@@ -2,6 +2,7 @@ import { useHydrated } from "@tanstack/react-router";
 import { ImagePlus } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useI18n } from "@/i18n/provider";
@@ -108,16 +109,18 @@ export const PhotoGallery = ({
           closeLabel={t("common.close")}
           footer={
             editable ? (
-              <button
-                className="button quiet danger compact press"
+              <Button
+                compact
+                danger
                 onClick={() => {
                   setRemoving(viewing);
                   setViewing(undefined);
                 }}
                 type="button"
+                variant="quiet"
               >
                 {t("photo.remove")}
-              </button>
+              </Button>
             ) : undefined
           }
           onOpenChange={() => setViewing(undefined)}

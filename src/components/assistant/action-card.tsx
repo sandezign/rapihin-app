@@ -3,6 +3,7 @@ import { Check } from "lucide-react";
 import { useState } from "react";
 import { formatPath } from "@/components/items/item-list";
 import { Thumb } from "@/components/items/thumb";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { AssistantAction } from "@/lib/assistant";
@@ -130,22 +131,18 @@ export const ActionCard = ({ action }: { action: AssistantAction }) => {
         </p>
       ) : null}
       <div className="row-actions">
-        <button
-          className="button quiet compact press"
+        <Button
+          compact
           disabled={pending}
           onClick={() => setState("dismissed")}
           type="button"
+          variant="quiet"
         >
           {t("assistant.dismiss")}
-        </button>
-        <button
-          className="button compact press"
-          disabled={pending}
-          onClick={confirm}
-          type="button"
-        >
+        </Button>
+        <Button compact disabled={pending} onClick={confirm} type="button">
           {pending ? t("common.saving") : t("assistant.confirm")}
-        </button>
+        </Button>
       </div>
       {error ? (
         <p className="field-error" role="alert">

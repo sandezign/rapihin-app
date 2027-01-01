@@ -3,6 +3,7 @@ import { ChevronRight, Search, X } from "lucide-react";
 import { useId, useState } from "react";
 import { formatPath } from "@/components/items/item-list";
 import { Thumb } from "@/components/items/thumb";
+import { IconButton } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { ItemSummary } from "@/lib/inventory";
 import { matchItems, searchWords } from "@/lib/spaces";
@@ -93,14 +94,13 @@ export const FindItem = ({
           value={query}
         />
         {query ? (
-          <button
+          <IconButton
             aria-label={t("spaces.findClear")}
-            className="icon-button"
             onClick={clear}
             type="button"
           >
             <X aria-hidden size={20} />
-          </button>
+          </IconButton>
         ) : null}
       </div>
       {found || !searchWords(query).length ? null : (

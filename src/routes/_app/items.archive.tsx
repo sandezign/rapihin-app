@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { Archive } from "lucide-react";
 import { useItemAction } from "@/components/declutter/use-item-action";
 import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { ItemSummary } from "@/lib/inventory";
 import { can } from "@/lib/roles";
@@ -39,14 +40,15 @@ const ArchivedItem = ({
         ) : null}
       </Link>
       {editable ? (
-        <button
-          className="button quiet compact press"
+        <Button
+          compact
           disabled={pending}
           onClick={restore}
           type="button"
+          variant="quiet"
         >
           {t("archive.restore")}
-        </button>
+        </Button>
       ) : null}
     </li>
   );

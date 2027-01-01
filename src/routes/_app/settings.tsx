@@ -6,6 +6,7 @@ import { InviteCard } from "@/components/family/invite-card";
 import { ReminderSettings } from "@/components/family/reminder-settings";
 import { RoleSelect } from "@/components/family/role-select";
 import { LanguageSwitch } from "@/components/language-switch";
+import { Button } from "@/components/ui/button";
 import { NameDialog } from "@/components/ui/name-dialog";
 import { useI18n } from "@/i18n/provider";
 import { authClient } from "@/lib/auth-client";
@@ -49,13 +50,14 @@ const SettingsPage = () => {
             </span>
           </span>
           {can(workspace.role, "household.update") ? (
-            <button
-              className="button quiet compact press"
+            <Button
+              compact
               onClick={() => setRenaming(true)}
               type="button"
+              variant="quiet"
             >
               {t("family.rename")}
-            </button>
+            </Button>
           ) : null}
         </div>
       </section>
@@ -127,14 +129,10 @@ const SettingsPage = () => {
             <span className="secondary small">{user.email}</span>
           </span>
         </div>
-        <button
-          className="button quiet danger press"
-          onClick={signOut}
-          type="button"
-        >
+        <Button danger onClick={signOut} type="button" variant="quiet">
           <LogOut aria-hidden size={18} />
           {t("settings.signOut")}
-        </button>
+        </Button>
         {signOutFailed ? (
           <p className="field-error" role="alert">
             {t("error.unexpected")}

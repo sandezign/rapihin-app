@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react";
 import { Camera, LayoutGrid, MapPin, UserPlus } from "lucide-react";
 import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
+import { buttonClass } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 
 /** ADR-001-40: until these are met, Home shows one next step at a time. */
@@ -67,7 +68,7 @@ export const GettingStarted = ({
     return (
       <StepCard
         action={
-          <Link className="button quiet press" to="/spaces">
+          <Link className={buttonClass({ variant: "quiet" })} to="/spaces">
             {t("home.first.organize")}
           </Link>
         }
@@ -81,7 +82,7 @@ export const GettingStarted = ({
     return (
       <StepCard
         action={
-          <Link className="button quiet press" to="/items/new">
+          <Link className={buttonClass({ variant: "quiet" })} to="/items/new">
             {t("home.first.capture")}
           </Link>
         }
@@ -97,7 +98,7 @@ export const GettingStarted = ({
       <StepCard
         action={
           <Link
-            className="button quiet press"
+            className={buttonClass({ variant: "quiet" })}
             search={{ place: "none" }}
             to="/items"
           >
@@ -124,7 +125,7 @@ export const GettingStarted = ({
     return (
       <StepCard
         action={
-          <Link className="button quiet press" to="/settings">
+          <Link className={buttonClass({ variant: "quiet" })} to="/settings">
             {t("start.invite")}
           </Link>
         }

@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { useSave } from "@/lib/use-save";
 import { clearSampleData, loadSampleData } from "@/server/samples/functions";
@@ -39,22 +40,18 @@ export const SampleDataCard = () => {
       <h2>{t("sample.title")}</h2>
       <p className="secondary small">{t("sample.body")}</p>
       <div className="row-actions">
-        <button
-          className="button quiet compact press"
+        <Button
+          compact
           disabled={pending}
           onClick={clear}
           type="button"
+          variant="quiet"
         >
           {t("sample.remove")}
-        </button>
-        <button
-          className="button compact press"
-          disabled={pending}
-          onClick={load}
-          type="button"
-        >
+        </Button>
+        <Button compact disabled={pending} onClick={load} type="button">
           {t("sample.add")}
-        </button>
+        </Button>
       </div>
       {loaded ? (
         <Link className="text-link press" to="/items">

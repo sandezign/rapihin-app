@@ -12,6 +12,7 @@ import { formatPath } from "@/components/items/item-list";
 import { PlaceSelect } from "@/components/items/place-select";
 import { Thumb } from "@/components/items/thumb";
 import { PageHeader } from "@/components/page-header";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { needsReview, SESSION_ITEMS_MAX } from "@/lib/declutter";
 import { CATEGORIES } from "@/lib/inventory";
@@ -119,14 +120,13 @@ const Selection = () => {
           {t(error)}
         </p>
       ) : null}
-      <button
-        className="button press"
+      <Button
         disabled={!(hydrated && selected.length) || pending}
         onClick={start}
         type="button"
       >
         {t("setup.start")}
-      </button>
+      </Button>
     </>
   );
 };
@@ -172,11 +172,7 @@ const SetupPage = () => {
           </span>
           <h2>{t("setup.emptyTitle")}</h2>
           <p className="secondary">{t("setup.emptyBody")}</p>
-          <Link
-            className="button press"
-            search={{ category, place }}
-            to="/items/new"
-          >
+          <Link search={{ category, place }} to="/items/new">
             {t("item.add")}
           </Link>
         </div>

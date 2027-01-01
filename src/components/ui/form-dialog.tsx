@@ -1,5 +1,6 @@
 import type { FormEvent, ReactNode } from "react";
 import { useId } from "react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import { Dialog } from "./dialog";
@@ -41,13 +42,9 @@ export const FormDialog = ({
       description={description}
       footer={
         <>
-          <button
-            className="button quiet compact press"
-            onClick={onClose}
-            type="button"
-          >
+          <Button compact onClick={onClose} type="button" variant="quiet">
             {t("common.cancel")}
-          </button>
+          </Button>
           <button
             className={`button compact press ${danger ? "destructive" : ""}`}
             disabled={pending || !canSubmit}

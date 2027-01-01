@@ -12,6 +12,7 @@ const PHOTO = "public/icons/icon-512.png";
 const KERTAS_QUERY = /q=kertas/u;
 
 test("set up places, add an item with a photo, find it and move it", async ({
+  isMobile,
   page,
 }) => {
   await start(page);
@@ -56,18 +57,18 @@ test("set up places, add an item with a photo, find it and move it", async ({
   ).toBeVisible();
 
   await open(page, "/items");
-  await page.getByLabel("Cari barang").fill("kertas laci");
+  // Phones search with the floating pill, wider screens with the page's box.
+  const box = page.getByRole(isMobile ? "textbox" : "searchbox", {
+    name: "Cari barang",
+  });
+  await box.fill("kertas laci");
   await expect(page).toHaveURL(KERTAS_QUERY);
   await expect(page.getByRole("link", { name: "Paspor" })).toBeVisible();
-  await page
-    .getByLabel("Cari barang")
-    .pressSequentially(" sepeda", { delay: 120 });
-  await expect(page.getByLabel("Cari barang")).toHaveValue(
-    "kertas laci sepeda"
-  );
+  await box.pressSequentially(" sepeda", { delay: 120 });
+  await expect(box).toHaveValue("kertas laci sepeda");
   await expect(page.getByText("Barang tidak ditemukan")).toBeVisible();
   await page.getByRole("link", { name: "Hapus saringan" }).click();
-  await expect(page.getByLabel("Cari barang")).toHaveValue("");
+  await expect(box).toHaveValue("");
   await expect(page.getByRole("link", { name: "Paspor" })).toBeVisible();
 });
 

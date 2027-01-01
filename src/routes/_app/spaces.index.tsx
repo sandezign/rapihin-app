@@ -19,6 +19,7 @@ import { RoomChips } from "@/components/spaces/room-chips";
 import { SpacesContext } from "@/components/spaces/spaces-context";
 import { useItemDrag } from "@/components/spaces/use-item-drag";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { ItemSummary, Place } from "@/lib/inventory";
 import { can } from "@/lib/roles";
@@ -407,15 +408,16 @@ const Header = ({ editable, rooms }: { editable: boolean; rooms: number }) => {
           </Link>
         ) : null}
         {editable ? (
-          <button
+          <Button
             aria-label={t("spaces.addRoom")}
-            className="button quiet compact press"
+            compact
             onClick={() => setAdding(true)}
             type="button"
+            variant="quiet"
           >
             <Plus aria-hidden size={18} />
             {t("spaces.addRoomShort")}
-          </button>
+          </Button>
         ) : null}
       </div>
       {adding ? (

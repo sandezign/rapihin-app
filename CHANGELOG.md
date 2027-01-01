@@ -9,6 +9,7 @@
 
 ### Added
 
+- On phones, a menu of Home, Assistant, up to two places you choose, and All; a floating search that finds items and hands questions to Rapi; and Rapi, the assistant, drawn as a storage box.
 - Spaces shows each room as cabinets and shelves, or every room as trays of photos. Drag an item to another place or room, or tap it and then a place. A search lights up where an item is.
 - Arrange storage and sections in the order they stand at home. The order is shared by the family.
 - Undo after moving an item, arranging places, deciding about an item or finishing a follow-up.

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { authClient } from "@/lib/auth-client";
 import { TextInput } from "./ui/text-input";
 
@@ -36,9 +37,9 @@ const DevSignIn = ({ next }: { next: string }) => {
         required
         type="password"
       />
-      <button className="button quiet press" type="submit">
+      <Button type="submit" variant="quiet">
         Sign in or create test account
-      </button>
+      </Button>
     </form>
   );
 };

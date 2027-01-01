@@ -13,9 +13,7 @@ const Welcome = () => {
         <h1>{t("welcome.title")}</h1>
         <p className="lead">{t("welcome.body")}</p>
       </div>
-      <Link className="button press" to="/auth">
-        {t("welcome.start")}
-      </Link>
+      <Link to="/auth">{t("welcome.start")}</Link>
       <LanguageSwitch />
     </main>
   );

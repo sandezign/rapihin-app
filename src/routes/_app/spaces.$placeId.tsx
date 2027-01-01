@@ -10,6 +10,7 @@ import { formatPath, ItemList } from "@/components/items/item-list";
 import { PageHeader } from "@/components/page-header";
 import { AddPlaceDialog } from "@/components/spaces/add-place";
 import { useToast } from "@/components/toast";
+import { Button, buttonClass } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { NameDialog } from "@/components/ui/name-dialog";
 import { useI18n } from "@/i18n/provider";
@@ -102,10 +103,10 @@ const PlacePage = () => {
             </ul>
           ) : null}
           {editable ? (
-            <button
-              className="button quiet press"
+            <Button
               onClick={() => setOpen("add")}
               type="button"
+              variant="quiet"
             >
               <Plus aria-hidden size={18} />
               {t(
@@ -113,7 +114,7 @@ const PlacePage = () => {
                   ? "spaces.addStorage"
                   : "spaces.addSection"
               )}
-            </button>
+            </Button>
           ) : null}
         </section>
       )}
@@ -126,7 +127,7 @@ const PlacePage = () => {
         )}
         {found.total > found.items.length ? (
           <Link
-            className="button quiet press"
+            className={buttonClass({ variant: "quiet" })}
             search={{ place: place.id }}
             to="/items"
           >
@@ -134,18 +135,14 @@ const PlacePage = () => {
           </Link>
         ) : null}
         {editable ? (
-          <Link
-            className="button press"
-            search={{ place: place.id }}
-            to="/items/new"
-          >
+          <Link search={{ place: place.id }} to="/items/new">
             <Plus aria-hidden size={18} />
             {t("item.add")}
           </Link>
         ) : null}
         {editable && found.items.length ? (
           <Link
-            className="button quiet press"
+            className={buttonClass({ variant: "quiet" })}
             search={{ place: place.id }}
             to="/declutter/new"
           >
@@ -155,20 +152,21 @@ const PlacePage = () => {
       </section>
       {editable ? (
         <div className="columns">
-          <button
-            className="button quiet press"
+          <Button
             onClick={() => setOpen("rename")}
             type="button"
+            variant="quiet"
           >
             {t("spaces.rename")}
-          </button>
-          <button
-            className="button quiet danger press"
+          </Button>
+          <Button
+            danger
             onClick={() => setOpen("delete")}
             type="button"
+            variant="quiet"
           >
             {t("spaces.delete")}
-          </button>
+          </Button>
         </div>
       ) : null}
       {open === "add" ? (

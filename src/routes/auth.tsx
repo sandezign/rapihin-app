@@ -2,6 +2,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { ArrowLeft, CircleAlert } from "lucide-react";
 import { lazy, Suspense, useState } from "react";
 import { z } from "zod";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { authClient } from "@/lib/auth-client";
 
@@ -61,14 +62,13 @@ const SignIn = () => {
         </Suspense>
       ) : (
         <div className="stack">
-          <button
-            className="button press"
+          <Button
             disabled={pending || !googleSignIn}
             onClick={continueWithGoogle}
             type="button"
           >
             {t("auth.google")}
-          </button>
+          </Button>
           <p className="secondary small">
             {t(googleSignIn ? "auth.privacy" : "auth.googleMissing")}
           </p>

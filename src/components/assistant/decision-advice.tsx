@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { DecisionAdvice as Advice } from "@/lib/assistant";
 import type { DecisionChoice } from "@/lib/declutter";
@@ -71,8 +72,8 @@ export const DecisionAdvice = ({
           </ul>
         </>
       ) : null}
-      <button
-        className="button compact press"
+      <Button
+        compact
         onClick={() =>
           onUse(
             advice.decision,
@@ -82,7 +83,7 @@ export const DecisionAdvice = ({
         type="button"
       >
         {t("advice.use")}
-      </button>
+      </Button>
     </section>
   );
 };

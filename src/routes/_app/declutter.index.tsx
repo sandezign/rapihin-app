@@ -2,6 +2,7 @@ import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { ChevronRight, Clock } from "lucide-react";
 import { Roadmap } from "@/components/declutter/roadmap";
 import { PageHeader } from "@/components/page-header";
+import { buttonClass } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { CategoryProgress, OpenSession } from "@/lib/declutter";
 import { stateOf } from "@/lib/declutter";
@@ -76,7 +77,7 @@ const DeclutterPage = () => {
       return (
         <Link
           aria-label={t("declutter.addFor", { category })}
-          className="button compact quiet press"
+          className={buttonClass({ compact: true, variant: "quiet" })}
           search={{ category: entry.category }}
           to="/items/new"
         >

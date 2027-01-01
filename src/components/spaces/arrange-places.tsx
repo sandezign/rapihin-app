@@ -3,6 +3,7 @@ import type { PointerEvent, ReactNode } from "react";
 import { useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { useToast } from "@/components/toast";
+import { Button, IconButton } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { Place } from "@/lib/inventory";
@@ -382,14 +383,9 @@ export const ArrangePlaces = ({
           <h1>{t("spaces.arrange")}</h1>
           <p className="secondary small">{t("spaces.arrangeBody")}</p>
         </div>
-        <button
-          className="button compact press"
-          disabled={leaving}
-          onClick={finish}
-          type="button"
-        >
+        <Button compact disabled={leaving} onClick={finish} type="button">
           {t("common.done")}
-        </button>
+        </Button>
       </header>
       {error ? (
         <p className="note error" role="alert">
@@ -421,24 +417,24 @@ export const ArrangePlaces = ({
                 })}
               </span>
             </span>
-            <button
+            <IconButton
               aria-label={t("spaces.earlier", { name: selected.name })}
-              className="icon-button raised press"
               disabled={at <= 0}
               onClick={() => step(-1)}
+              raised
               type="button"
             >
               <ArrowUp aria-hidden size={20} />
-            </button>
-            <button
+            </IconButton>
+            <IconButton
               aria-label={t("spaces.later", { name: selected.name })}
-              className="icon-button raised press"
               disabled={at >= siblings.length - 1}
               onClick={() => step(1)}
+              raised
               type="button"
             >
               <ArrowDown aria-hidden size={20} />
-            </button>
+            </IconButton>
           </>
         ) : (
           <span className="arrange-tip">{t("spaces.arrangeTip")}</span>

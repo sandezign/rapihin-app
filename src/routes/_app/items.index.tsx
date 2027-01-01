@@ -9,6 +9,7 @@ import {
 import { Drawing } from "@/components/drawing";
 import { formatPath, ItemList } from "@/components/items/item-list";
 import { ItemTiles } from "@/components/items/item-tiles";
+import { Button, buttonClass } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { SearchAnswer } from "@/lib/assistant";
 import type { ItemSummary, Place } from "@/lib/inventory";
@@ -98,7 +99,11 @@ const NoItems = ({ filtered }: { filtered: boolean }) => {
         {t(filtered ? "items.noMatchBody" : "items.emptyBody")}
       </p>
       {filtered ? (
-        <Link className="button quiet press" search={{}} to="/items">
+        <Link
+          className={buttonClass({ variant: "quiet" })}
+          search={{}}
+          to="/items"
+        >
           {t("items.clear")}
         </Link>
       ) : null}
@@ -244,7 +249,9 @@ const ItemsPage = () => {
         <h1>{t("nav.items")}</h1>
         <HeaderActions />
       </header>
-      <SearchBox value={question} />
+      <div className="desk-only">
+        <SearchBox value={question} />
+      </div>
       {question && !shown ? (
         <AskButton onAsk={askClaude} pending={asking.pending} />
       ) : null}
@@ -263,7 +270,7 @@ const ItemsPage = () => {
       <Filters places={places} />
       {can(workspace.role, "inventory.edit") ? (
         <Link
-          className="button floating press"
+          className={`${buttonClass({ variant: "floating" })} desk-only`}
           search={
             search.place && search.place !== "none"
               ? { place: search.place }
@@ -284,8 +291,7 @@ const ItemsPage = () => {
           </p>
           <Results items={found.items} />
           {found.total > found.items.length ? (
-            <button
-              className="button quiet press"
+            <Button
               onClick={() =>
                 navigate({
                   replace: true,
@@ -300,9 +306,10 @@ const ItemsPage = () => {
                 })
               }
               type="button"
+              variant="quiet"
             >
               {t("items.more")}
-            </button>
+            </Button>
           ) : null}
         </section>
       ) : null}

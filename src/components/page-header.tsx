@@ -1,6 +1,7 @@
 import { useCanGoBack, useRouter } from "@tanstack/react-router";
 import { ChevronLeft } from "lucide-react";
 import type { ReactNode } from "react";
+import { IconButton } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 
 /** Title row for a detail screen. Back returns to wherever the person came from. */
@@ -18,16 +19,15 @@ export const PageHeader = ({
   const canGoBack = useCanGoBack();
   return (
     <header className="page-header">
-      <button
+      <IconButton
         aria-label={t("common.back")}
-        className="icon-button press"
         onClick={() =>
           canGoBack ? router.history.back() : router.navigate({ to: fallback })
         }
         type="button"
       >
         <ChevronLeft aria-hidden />
-      </button>
+      </IconButton>
       <h1>{title}</h1>
       {action}
     </header>

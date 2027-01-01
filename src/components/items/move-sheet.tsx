@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { useI18n } from "@/i18n/provider";
 import type { ItemDetail, Place } from "@/lib/inventory";
@@ -36,16 +37,17 @@ const Choice = ({
   onPick: () => void;
   selected: boolean;
 }) => (
-  <button
+  <Button
     aria-pressed={selected}
-    className="button quiet compact press"
+    compact
     disabled={disabled}
     onClick={onPick}
     type="button"
+    variant="quiet"
   >
     {label}
     {disabled ? <span className="secondary small"> · {current}</span> : null}
-  </button>
+  </Button>
 );
 
 /**
