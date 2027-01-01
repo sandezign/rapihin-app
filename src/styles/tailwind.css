@@ -1,0 +1,42 @@
+/*
+ * Tailwind for Kokonut UI (D-60). No preflight, so the app's own styles in
+ * app.css are not reset. Only the folders that hold installed components are
+ * scanned, so app class names such as `compact` never become utilities.
+ */
+@layer theme, base, components, utilities;
+
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities) source(none);
+@import "tw-animate-css";
+
+@source "../components/kokonutui";
+@source "../components/shadcn";
+
+/* The app is light only, so `dark:` must not follow the device setting. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * shadcn color names mapped to the app's tokens. In shadcn, `primary` is the
+ * brand color and `accent` is a soft hover surface.
+ */
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--ink);
+  --color-card: var(--surface);
+  --color-card-foreground: var(--ink);
+  --color-popover: var(--surface);
+  --color-popover-foreground: var(--ink);
+  --color-primary: var(--accent);
+  --color-primary-foreground: var(--surface);
+  --color-secondary: var(--surface-muted);
+  --color-secondary-foreground: var(--ink);
+  --color-muted: var(--surface-muted);
+  --color-muted-foreground: var(--text-secondary);
+  --color-accent: var(--accent-surface);
+  --color-accent-foreground: var(--ink);
+  --color-destructive: var(--error);
+  --color-border: var(--border);
+  --color-input: var(--border);
+  --color-ring: var(--accent);
+  --font-sans: var(--font);
+}

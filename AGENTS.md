@@ -27,3 +27,23 @@ Read [README.md](README.md), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PR
 Run `bun run lint`, `bun run typecheck`, `bun run test` and `bun run test:e2e`. Add a test for every permission you introduce, including one that is refused. Report only results you have seen.
 
 Use the `cf` CLI for Cloudflare. Configuration is in `cloudflare.config.ts`; there is no Wrangler file.
+
+## Kokonut UI
+
+This project installs components from Kokonut UI, a shadcn/ui registry.
+The registry is set in components.json as "@kokonutui". See D-60.
+
+- Before building an animated or interactive component from scratch, check
+  Kokonut UI: https://kokonutui.com/llms.txt lists every component with a
+  one-line description.
+- Install with the shadcn CLI, never by pasting code:
+  `bunx shadcn@latest add @kokonutui/<name>`
+  It writes `src/components/kokonutui/<name>.tsx` and installs its dependencies.
+- Installed components are project code. Edit them in place rather than
+  wrapping them.
+- Any docs page is available as Markdown, with the full source, by adding
+  .md to its URL, e.g. https://kokonutui.com/docs/buttons/particle-button.md
+- Tailwind runs without its reset and only scans `src/components/kokonutui`
+  and `src/components/shadcn`. Do not add preflight. After an install, check
+  that the CLI did not write color variables into `src/styles/tailwind.css`.
+- Text in installed components must still go in both locale files.

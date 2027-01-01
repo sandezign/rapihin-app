@@ -63,6 +63,7 @@ Continues `product-baseline/00-foundation/ADR-001-decision-log.md`. Entries here
 | D-57 | The item page leads with the place and has one main button for its state: choose a place, found it here, or move. Decision buttons are quiet. A move picks a room, then an optional spot. The current place is marked and cannot be chosen. | Prototype ADR-001-41 | Working decision |
 | D-58 | Undo messages stay for 6 seconds instead of 8. | Prototype ADR-001-41 | Working decision |
 | D-59 | Not yet adopted: the phone menu with All, the search pill, "Ask Rapi", and Organize placement on phones (prototype ADR-001-42 and 43). They wait for the owner's decision. | Prototype ADR-001-42, 43 | Open |
+| D-60 | Kokonut UI components may be used, installed with the shadcn CLI and styled with Tailwind 4 without its reset. Colors map to the app's tokens, the prototype still sets the look, and affectUI components in use stay | D-05, in part            | Approved |
 
 ## Differences between the prototype and the documents
 
