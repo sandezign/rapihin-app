@@ -61,7 +61,11 @@ const Join = () => {
   };
 
   let action = (
-    <Link search={{ next: `/join/${token}` }} to="/auth">
+    <Link
+      className={buttonClass()}
+      search={{ next: `/join/${token}` }}
+      to="/auth"
+    >
       {t("join.signIn")}
     </Link>
   );

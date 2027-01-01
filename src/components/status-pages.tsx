@@ -1,7 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { CircleAlert, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 
 const StatusPage = ({
@@ -46,7 +46,11 @@ export const NotFoundPage = () => {
   const { t } = useI18n();
   return (
     <StatusPage
-      action={<Link to="/home">{t("nav.home")}</Link>}
+      action={
+        <Link className={buttonClass()} to="/home">
+          {t("nav.home")}
+        </Link>
+      }
       body={t("error.notFoundBody")}
       icon={<SearchX aria-hidden />}
       title={t("error.notFoundTitle")}
