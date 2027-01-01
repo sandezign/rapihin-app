@@ -486,6 +486,29 @@ describe("sample answers without a Claude key (D-46)", () => {
     expect(reply.ok && reply.data.action).toBeNull();
   });
 
+  it("finds Indonesian item names from the English example question", async () => {
+    const passport = await addItem(admin, { name: "Paspor" });
+    const reply = await chat(db, sample, member, {
+      locale: "en",
+      turns: [{ role: "user", text: "Where is the passport?" }],
+    });
+    expect(reply.ok && reply.data.items.map((item) => item.id)).toEqual([
+      passport,
+    ]);
+
+    const found = await searchByQuestion(db, sample, member, {
+      locale: "en",
+      question: "Where's the passport?",
+    });
+    expect(found.ok && found.data.interpretation.terms).toEqual([
+      "passport",
+      "paspor",
+    ]);
+    expect(found.ok && found.data.items.map((item) => item.id)).toEqual([
+      passport,
+    ]);
+  });
+
   it("prepares a decision and a move, still only for the member to confirm", async () => {
     const room = await addPlace(admin, "Gudang");
     const id = await addItem(admin, { name: "Kaus lama" });

@@ -154,6 +154,50 @@ const DECISION_WORDS: [DecisionChoice, string[]][] = [
 
 const MOVE_WORDS = ["pindah", "pindahkan", "taruh", "move", "put"];
 
+/**
+ * English words for the Indonesian names of the sample items (D-47, D-48), so
+ * the English example question, "Where is the passport?", finds "Paspor".
+ * Only the sample answers use this; Claude translates on its own.
+ */
+const INDONESIAN: Record<string, string> = {
+  blanket: "selimut",
+  book: "buku",
+  books: "buku",
+  cable: "kabel",
+  electricity: "listrik",
+  fan: "kipas",
+  fridge: "kulkas",
+  grandma: "nenek",
+  grandmother: "nenek",
+  jacket: "jaket",
+  letter: "surat",
+  magazine: "majalah",
+  magazines: "majalah",
+  passport: "paspor",
+  photo: "foto",
+  photos: "foto",
+  raincoat: "jaket",
+  receipt: "kwitansi",
+  recipe: "resep",
+  recipes: "resep",
+  shirt: "kaus",
+  shoes: "sepatu",
+  toy: "mainan",
+  toys: "mainan",
+  warranty: "garansi",
+  wedding: "pernikahan",
+};
+
+/** The words, each followed by its Indonesian word when that differs. */
+const withIndonesian = (words: string[]) => [
+  ...new Set(
+    words.flatMap((word) => {
+      const indonesian = INDONESIAN[word];
+      return indonesian ? [word, indonesian] : [word];
+    })
+  ),
+];
+
 const wordsOf = (text = "") =>
   (text.toLowerCase().match(WORD) ?? []).filter(
     (word) => word.length >= MIN_WORD && !STOP_WORDS.has(word)
@@ -208,7 +252,9 @@ const search = (request: ModelRequest) => {
   const place = placeIn(words, request.context.places);
   const placeWords = new Set(place ? wordsOf(place.name) : []);
   return {
-    terms: words.filter((word) => !placeWords.has(word)).slice(0, MAX_TERMS),
+    terms: withIndonesian(
+      words.filter((word) => !placeWords.has(word)).slice(0, MAX_TERMS)
+    ),
     category: ANY,
     owner: words.some((word) => ["punyaku", "mine"].includes(word))
       ? "mine"
@@ -256,7 +302,7 @@ const chat = (request: ModelRequest) => {
   const { locale } = request;
   const items = request.context.items ?? [];
   const words = wordsOf(request.context.text);
-  const found = matching(items, words).slice(0, MAX_ITEMS);
+  const found = matching(items, withIndonesian(words)).slice(0, MAX_ITEMS);
   const action =
     found.length === 1
       ? actionFor(words, found[0], request.context.places)
