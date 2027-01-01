@@ -1,5 +1,4 @@
 import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
-import { CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import {
@@ -7,7 +6,9 @@ import {
   ReleaseDialog,
 } from "@/components/declutter/item-dialogs";
 import { useItemAction } from "@/components/declutter/use-item-action";
+import { Drawing } from "@/components/drawing";
 import { RemindersCard } from "@/components/family/reminders-card";
+import { Thumb } from "@/components/items/thumb";
 import { useToast } from "@/components/toast";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
@@ -98,7 +99,9 @@ const ActionRow = ({
   const { t } = useI18n();
   const formatDay = useFormatDay();
   const [open, setOpen] = useState(false);
-  const { cancelRelease, error, finishFollowUp, pending } = useItemAction(item);
+  const { cancelRelease, error, finishFollowUp, pending, snooze } =
+    useItemAction(item);
+  const today = useToday();
   const close = () => setOpen(false);
 
   const openButton = (label: MessageKey) => (
@@ -120,6 +123,16 @@ const ActionRow = ({
       {t("release.cancel")}
     </button>
   );
+  const snoozeButton = (
+    <button
+      className="button quiet compact press"
+      disabled={pending}
+      onClick={() => snooze(today)}
+      type="button"
+    >
+      {t("activity.snooze")}
+    </button>
+  );
   const actions: Record<ActionKind, ReactNode> = {
     release: (
       <>
@@ -133,7 +146,12 @@ const ActionRow = ({
         {cancelButton}
       </>
     ),
-    due: openButton("decision.decide"),
+    due: (
+      <>
+        {snoozeButton}
+        {openButton("decision.decide")}
+      </>
+    ),
     followUp: (
       <button
         className="button compact press"
@@ -145,18 +163,22 @@ const ActionRow = ({
       </button>
     ),
     later: (
-      <button
-        className="button quiet compact press"
-        onClick={() => setOpen(true)}
-        type="button"
-      >
-        {t("common.change")}
-      </button>
+      <>
+        {snoozeButton}
+        <button
+          className="button quiet compact press"
+          onClick={() => setOpen(true)}
+          type="button"
+        >
+          {t("common.change")}
+        </button>
+      </>
     ),
   };
 
   return (
-    <li className="row action-row">
+    <li className={`row action-row ${approval?.canResolve ? "asked" : ""}`}>
+      <Thumb drawingSize={approval?.canResolve ? 52 : 32} item={item} />
       <Link
         className="row-text"
         params={{ itemId: item.id }}
@@ -215,7 +237,6 @@ const ActivityPage = () => {
         <h1>{t("nav.activity")}</h1>
         <p className="secondary">{t("activity.body")}</p>
       </header>
-      <RemindersCard reminders={reminders} />
       {sections.map((section) => (
         <section className="stack" key={section.kind}>
           <h2>
@@ -239,13 +260,14 @@ const ActivityPage = () => {
       ))}
       {sections.length ? null : (
         <div className="card empty enter">
-          <span className="tile">
-            <CircleCheck aria-hidden size={28} />
+          <span className="tile drawn">
+            <Drawing name="done" size={58} />
           </span>
           <h2>{t("activity.emptyTitle")}</h2>
           <p className="secondary">{t("activity.emptyBody")}</p>
         </div>
       )}
+      <RemindersCard reminders={reminders} />
     </>
   );
 };

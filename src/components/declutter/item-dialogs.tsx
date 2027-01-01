@@ -16,7 +16,6 @@ interface ItemDialogProps {
 
 export const DecideDialog = ({ item, onClose }: ItemDialogProps) => {
   const { t } = useI18n();
-  const showToast = useToast();
   const { error, fields, pending, submit } = useDecision(item);
   return (
     <FormDialog
@@ -25,7 +24,6 @@ export const DecideDialog = ({ item, onClose }: ItemDialogProps) => {
       onClose={onClose}
       onSubmit={async () => {
         if (await submit()) {
-          showToast(t("decision.saved"));
           onClose();
         }
       }}

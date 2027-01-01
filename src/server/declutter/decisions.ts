@@ -14,7 +14,12 @@ import { fail, ok } from "@/lib/result";
 import { can } from "@/lib/roles";
 import type { MemberContext } from "@/server/households/service";
 import type { ItemChange } from "@/server/items/service";
-import { changeItem, findVisible, recordEvent } from "@/server/items/service";
+import {
+  changeItem,
+  findVisible,
+  lastEvent,
+  recordEvent,
+} from "@/server/items/service";
 import { ACTIVE, ARCHIVED, visibleTo } from "@/server/items/visibility";
 
 const REVIEW_DAYS_MAX = 730;
@@ -33,10 +38,15 @@ const changeVisible = async (
   if (!can(member.role, "inventory.edit")) {
     return fail("forbidden");
   }
-  if (!(await findVisible(db, member, target.id))) {
+  const current = await findVisible(db, member, target.id);
+  if (!current) {
     return fail("not_found");
   }
-  return changeItem(db, member, target, change);
+  const { decision, reviewOn } = current;
+  return changeItem(db, member, target, {
+    ...change,
+    metadata: { ...change.metadata, previous: { decision, reviewOn } },
+  });
 };
 
 const reviewDateIsValid = (date: string | null, today: string) =>
@@ -102,6 +112,60 @@ export const decideItem = (
           where member_id = ${member.memberId} and status <> 'completed'
         )`,
       ...(isRelease(decision) ? [requestConsent(applied)] : []),
+    ],
+  });
+};
+
+/**
+ * Takes back the member's own decision or finished follow-up (D-50), as long as
+ * nothing happened to the item since. A release it started ends with it, and the
+ * item is open again in the session where it was decided.
+ */
+export const undoDecision = async (
+  db: Database,
+  member: MemberContext,
+  target: Target
+): Promise<Result<null>> => {
+  if (!can(member.role, "inventory.edit")) {
+    return fail("forbidden");
+  }
+  const current = await findVisible(db, member, target.id);
+  if (!current) {
+    return fail("not_found");
+  }
+  const last = await lastEvent(db, target.id);
+  const previous = last?.metadata.previous;
+  if (
+    !previous ||
+    last.actorMemberId !== member.memberId ||
+    !(last.type === "decided" || last.type === "follow_up_done")
+  ) {
+    return fail("version_conflict");
+  }
+  const now = Date.now();
+  const decidedAt = last.occurredAt.getTime();
+  return changeItem(db, member, target, {
+    audited: current.lifecycle !== "active",
+    event: "decision_undone",
+    metadata: { decision: previous.decision },
+    now,
+    set: sql`
+      decision = ${previous.decision}, review_on = ${previous.reviewOn},
+      lifecycle = 'active'`,
+    also: (applied) => [
+      sql`
+        update ${approvalRequests}
+        set status = 'cancelled', resolved_by_member_id = ${member.memberId}, resolved_at = ${now}
+        where item_id = ${target.id} and requester_member_id = ${member.memberId}
+          and requested_at = ${decidedAt} and status in ('pending', 'approved')
+          and ${applied}`,
+      sql`
+        update ${declutterSessionItems}
+        set decision = null, decided_at = null
+        where item_id = ${target.id} and decided_at = ${decidedAt} and ${applied}
+          and session_id in (
+            select id from declutter_sessions where member_id = ${member.memberId}
+          )`,
     ],
   });
 };

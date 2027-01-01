@@ -1,6 +1,6 @@
 # Progress
 
-Updated 2026-12-31. "Done" means built and covered by tests that passed.
+Updated 2027-01-01. "Done" means built and covered by tests that passed.
 
 | Phase | Scope                                                     | Status                                     |
 | ----- | --------------------------------------------------------- | ------------------------------------------ |
@@ -66,17 +66,17 @@ Updated 2026-12-31. "Done" means built and covered by tests that passed.
 
 ## Moving to the owner's HTML prototype (D-49, D-50)
 
-| Stage | Scope                                                                       | Status  |
-| ----- | --------------------------------------------------------------------------- | ------- |
-| 1     | New look, Home, Items as a photo grid, Add item with adding to a quantity   | Built   |
-| 2     | Spaces: cabinets, photo trays, drag and drop, and arranging the order       | Built   |
-| 3     | Decluttering screens, Activity with undo and 7-day snooze, assistant screen | Not yet |
+| Stage | Scope                                                                       | Status |
+| ----- | --------------------------------------------------------------------------- | ------ |
+| 1     | New look, Home, Items as a photo grid, Add item with adding to a quantity   | Built  |
+| 2     | Spaces: cabinets, photo trays, drag and drop, and arranging the order       | Built  |
+| 3     | Decluttering screens, Activity with undo and 7-day snooze, assistant screen | Done   |
 
 The prototype's side-by-side item list and details on wide screens is not built.
 
 ## Not verified yet
 
-- Browser tests (59, on phone and desktop sizes) pass locally as of 2026-12-31. They run against the local simulation, not a deployed Worker.
+- Browser tests (59, on phone and desktop sizes) pass locally as of 2027-01-01. They run against the local simulation, not a deployed Worker.
 - Calls to the real Claude API. No key was used, so prompts and answer quality have not been tried. Without a key the assistant gives sample answers (D-46); the tests use those and a fake model.
 
 - Approving and sharing between two real accounts in a browser. The rules are tested on the server, and `tests/e2e/family.spec.ts` covers joining with an invitation link.

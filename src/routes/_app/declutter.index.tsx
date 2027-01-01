@@ -32,7 +32,7 @@ const ResumeCard = ({ session }: { session: OpenSession }) => {
         type="button"
       >
         <span className="tile">
-          <Clock aria-hidden size={20} />
+          <Clock aria-hidden size={22} />
         </span>
         <span className="row-text">
           <span className="row-title">{t("declutter.resume")}</span>
@@ -64,23 +64,32 @@ const ResumeCard = ({ session }: { session: OpenSession }) => {
 const DeclutterPage = () => {
   const { t } = useI18n();
   const { workspace } = Route.useRouteContext();
-  const { progress, session } = Route.useLoaderData();
+  const { photos, progress, session } = Route.useLoaderData();
   const editable = can(workspace.role, "inventory.edit");
   const uncategorized =
     progress.find((entry) => entry.category === "uncategorized")?.total ?? 0;
 
-  const startLink = (entry: CategoryProgress) => {
-    if (!entry.total) {
-      return null;
-    }
+  const startLink = (entry: CategoryProgress, isNext: boolean) => {
     const done = stateOf(entry) === "done";
     const category = t(`category.${entry.category}`);
+    if (!entry.total) {
+      return (
+        <Link
+          aria-label={t("declutter.addFor", { category })}
+          className="button compact quiet press"
+          search={{ category: entry.category }}
+          to="/items/new"
+        >
+          {t("declutter.add")}
+        </Link>
+      );
+    }
     return (
       <Link
         aria-label={t(done ? "declutter.revisitFor" : "declutter.startFor", {
           category,
         })}
-        className={`button compact press ${done ? "quiet" : ""}`}
+        className={`button compact press ${isNext ? "" : "quiet"}`}
         search={{ category: entry.category }}
         to="/declutter/new"
       >
@@ -96,6 +105,7 @@ const DeclutterPage = () => {
       {session ? <ResumeCard session={session} /> : null}
       <Roadmap
         action={editable && !session ? startLink : undefined}
+        photos={photos}
         progress={progress}
       />
       {uncategorized ? (

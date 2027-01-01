@@ -1,5 +1,13 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { SendHorizontal } from "lucide-react";
+import { createFileRoute, Link } from "@tanstack/react-router";
+import type { LucideIcon } from "lucide-react";
+import {
+  Camera,
+  ChevronRight,
+  Heart,
+  Package,
+  Search,
+  SendHorizontal,
+} from "lucide-react";
 import type { FormEvent } from "react";
 import { useId, useRef, useState } from "react";
 import { ActionCard } from "@/components/assistant/action-card";
@@ -16,10 +24,10 @@ type Message =
   | { id: string; role: "user"; text: string }
   | { id: string; reply: ChatReply; role: "assistant" };
 
-const EXAMPLES: MessageKey[] = [
-  "assistant.example.find",
-  "assistant.example.next",
-  "assistant.example.count",
+const EXAMPLES: { Icon: LucideIcon; example: MessageKey }[] = [
+  { Icon: Search, example: "assistant.example.find" },
+  { Icon: Heart, example: "assistant.example.next" },
+  { Icon: Package, example: "assistant.example.count" },
 ];
 
 /** The most recent turns, starting with one of the person's. */
@@ -40,7 +48,7 @@ const AssistantMessage = ({ reply }: { reply: ChatReply }) => {
   return (
     <div className="chat-message assistant stack tight">
       <AiLabel />
-      <p className="chat-text">{reply.text}</p>
+      <p className="chat-text bubble">{reply.text}</p>
       {reply.partial ? (
         <p className="secondary small">{t("assistant.partial")}</p>
       ) : null}
@@ -103,20 +111,27 @@ const Chat = () => {
         ) : null}
       </header>
       {messages.length ? null : (
-        <section className="card padded stack enter">
-          <p>{t("assistant.intro")}</p>
-          <div className="chips">
-            {EXAMPLES.map((example) => (
-              <button
-                className="chip press"
-                key={example}
-                onClick={() => send(t(example))}
-                type="button"
-              >
-                {t(example)}
-              </button>
+        <section className="stack enter">
+          <p className="hello">{t("assistant.hello")}</p>
+          <p className="secondary">{t("assistant.intro")}</p>
+          <h2 className="secondary small">{t("assistant.try")}</h2>
+          <ul className="card list">
+            {EXAMPLES.map(({ example, Icon }) => (
+              <li key={example}>
+                <button
+                  className="row press"
+                  onClick={() => send(t(example))}
+                  type="button"
+                >
+                  <span className="tile">
+                    <Icon aria-hidden size={20} />
+                  </span>
+                  <span className="row-text row-title">{t(example)}</span>
+                  <ChevronRight aria-hidden size={18} />
+                </button>
+              </li>
             ))}
-          </div>
+          </ul>
         </section>
       )}
       <div aria-live="polite" className="chat stack">
@@ -131,8 +146,11 @@ const Chat = () => {
           )
         )}
         {pending ? (
-          <p className="secondary small" role="status">
-            {t("assistant.thinking")}
+          <p className="thinking" role="status">
+            <span aria-hidden />
+            <span aria-hidden />
+            <span aria-hidden />
+            <span className="visually-hidden">{t("assistant.thinking")}</span>
           </p>
         ) : null}
         {error ? (
@@ -143,6 +161,13 @@ const Chat = () => {
         <div ref={end} />
       </div>
       <form className="chat-input" onSubmit={submit}>
+        <Link
+          aria-label={t("item.add")}
+          className="icon-button camera press"
+          to="/items/new"
+        >
+          <Camera aria-hidden size={20} />
+        </Link>
         <label className="visually-hidden" htmlFor={inputId}>
           {t("assistant.inputLabel")}
         </label>

@@ -11,6 +11,7 @@ import {
   finishFollowUp,
   restoreItem,
   splitItem,
+  undoDecision,
 } from "@/server/declutter/decisions";
 import { getProgress, listActions } from "@/server/declutter/progress";
 import {
@@ -260,6 +261,74 @@ describe("DC-06 release needs consent and a physical exit", () => {
     ]);
     expect(await consentFor(id)).toMatchObject([{ status: "cancelled" }]);
     expect(await cancelRelease(db, member, await target(id))).toEqual(CONFLICT);
+  });
+});
+
+describe("D-50 taking back a decision", () => {
+  const undo = async (who: MemberContext, id: string) =>
+    undoDecision(db, who, await target(id));
+
+  it("returns the earlier decision and its review date, once", async () => {
+    const id = await addItem(admin);
+    const date = addDays(TODAY, 30);
+    await decide(admin, id, "review_later", date);
+    await decide(admin, id, "review_later", addDays(date, 7));
+    expect(await undo(admin, id)).toEqual(OK);
+    const item = await itemOf(admin, id);
+    expect(item).toMatchObject({ decision: "review_later", reviewOn: date });
+    expect(item.events[0]?.type).toBe("decision_undone");
+    expect(await undo(admin, id)).toEqual(CONFLICT);
+
+    await decide(admin, id, "repair");
+    await finishFollowUp(db, admin, await target(id));
+    expect(await undo(admin, id)).toEqual(OK);
+    expect((await itemOf(admin, id)).decision).toBe("repair");
+  });
+
+  it("ends the release it started, with its request for approval", async () => {
+    const waiting = await addItem(member);
+    await decide(member, waiting, "donate");
+    expect(await undo(member, waiting)).toEqual(OK);
+    expect(await itemOf(member, waiting)).toMatchObject({
+      decision: "unevaluated",
+      lifecycle: "active",
+    });
+    expect((await consentFor(waiting)).map(({ status }) => status)).toEqual([
+      "cancelled",
+    ]);
+
+    const own = await addItem(admin);
+    await decide(admin, own, "sell");
+    expect(await undo(admin, own)).toEqual(OK);
+    expect((await consentFor(own)).map(({ status }) => status)).toEqual([
+      "cancelled",
+    ]);
+  });
+
+  it("is refused for everyone else, and after anything else happened", async () => {
+    const id = await addItem(admin);
+    await decide(admin, id, "sell");
+    expect(await undo(limited, id)).toEqual(FORBIDDEN);
+    expect(await undo(outsider, id)).toEqual(NOT_FOUND);
+    expect(await undo(member, id)).toEqual(CONFLICT);
+    await confirmRelease(db, admin, await target(id));
+    expect(await undo(admin, id)).toEqual(CONFLICT);
+    expect((await itemOf(admin, id)).lifecycle).toBe("archived");
+
+    const secret = await addItem(member, { ownerType: "personal" });
+    await decide(member, secret, "keep");
+    expect(await undo(admin, secret)).toEqual(NOT_FOUND);
+  });
+
+  it("opens the item again in the session where it was decided", async () => {
+    const id = await addItem(admin);
+    const session = unwrap(await begin(admin, [id]));
+    const decisionIn = async () =>
+      unwrap(await getSession(db, admin, session.id)).items[0]?.sessionDecision;
+    await decide(admin, id, "keep");
+    expect(await decisionIn()).toBe("keep");
+    await undo(admin, id);
+    expect(await decisionIn()).toBeNull();
   });
 });
 

@@ -10,6 +10,7 @@ import { useRef, useState } from "react";
 import { z } from "zod";
 import { formatPath } from "@/components/items/item-list";
 import { PlaceSelect } from "@/components/items/place-select";
+import { Thumb } from "@/components/items/thumb";
 import { PageHeader } from "@/components/page-header";
 import { useI18n } from "@/i18n/provider";
 import { needsReview, SESSION_ITEMS_MAX } from "@/lib/declutter";
@@ -86,6 +87,7 @@ const Selection = () => {
                   }
                   type="checkbox"
                 />
+                <Thumb item={item} />
                 <span className="row-text">
                   <span className="row-title">
                     {item.name}{" "}

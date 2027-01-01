@@ -62,6 +62,7 @@ export const ITEM_EVENTS = [
   "photo_removed",
   "split",
   "decided",
+  "decision_undone",
   "follow_up_done",
   "release_cancelled",
   "released",
