@@ -106,6 +106,7 @@ export interface ItemSummary {
   name: string;
   ownerType: OwnerType;
   photoId: string | null;
+  placeId: string | null;
   placePath: string[] | null;
   quantity: number;
   /** Calendar date (YYYY-MM-DD), set only for "review later". */
@@ -135,5 +136,4 @@ export interface ItemDetail extends ItemSummary {
   locationUpdatedAt: number | null;
   notes: string;
   photoIds: string[];
-  placeId: string | null;
 }

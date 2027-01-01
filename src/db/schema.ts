@@ -192,6 +192,8 @@ export const places = sqliteTable(
     parentId: text("parent_id"),
     type: text("type", { enum: PLACE_TYPES }).notNull(),
     name: text("name").notNull(),
+    /** The family's own order among siblings. Zero until arranged, then from 1. */
+    position: integer("position").notNull().default(0),
     creationRequestId: text("creation_request_id").notNull(),
     version: integer("version").notNull().default(1),
     createdAt: timestamp("created_at").notNull(),
