@@ -66,12 +66,13 @@ Updated 2027-01-01. "Done" means built and covered by tests that passed.
 
 ## Moving to the owner's HTML prototype (D-49, D-50)
 
-| Stage | Scope                                                                       | Status |
-| ----- | --------------------------------------------------------------------------- | ------ |
-| 1     | New look, Home, Items as a photo grid, Add item with adding to a quantity   | Built  |
-| 2     | Spaces: cabinets, photo trays, drag and drop, and arranging the order       | Built  |
-| 3     | Decluttering screens, Activity with undo and 7-day snooze, assistant screen | Done   |
+| Stage | Scope                                                                                                                                                    | Status |
+| ----- | -------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
+| 1     | New look, Home, Items as a photo grid, Add item with adding to a quantity                                                                                | Built  |
+| 2     | Spaces: cabinets, photo trays, drag and drop, and arranging the order                                                                                    | Built  |
+| 3     | Decluttering screens, Activity with undo and 7-day snooze, assistant screen                                                                              | Done   |
 | 4     | Home: one next step for new homes, named next items, finished state order. Item page: place first, one main button, room-then-spot move, "Checked today" | Built  |
+| 5     | Phone menu with All, floating search pill, and Rapi on the assistant (D-61)                                                                              | Built  |
 
 The prototype's side-by-side item list and details on wide screens is not built.
 
@@ -79,7 +80,7 @@ Stage 4 is not finished yet: the move sheet does not create new rooms or spots; 
 
 ## Not verified yet
 
-- Browser tests (59, on phone and desktop sizes) pass locally as of 2027-01-01. They run against the local simulation, not a deployed Worker.
+- Browser tests (63 passed and 3 skipped, on phone and desktop sizes) pass locally as of 2027-01-01. They run against the local simulation, not a deployed Worker.
 - Calls to the real Claude API. No key was used, so prompts and answer quality have not been tried. Without a key the assistant gives sample answers (D-46); the tests use those and a fake model.
 
 - Approving and sharing between two real accounts in a browser. The rules are tested on the server, and `tests/e2e/family.spec.ts` covers joining with an invitation link.

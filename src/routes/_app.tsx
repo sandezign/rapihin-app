@@ -1,11 +1,13 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
 import { AppShell } from "@/components/layout/app-shell";
+import { can } from "@/lib/roles";
 import { fetchWaitingApprovals } from "@/server/family/functions";
 
 const AppLayout = () => {
   const { waiting } = Route.useLoaderData();
+  const { workspace } = Route.useRouteContext();
   return (
-    <AppShell waiting={waiting}>
+    <AppShell canAdd={can(workspace.role, "inventory.edit")} waiting={waiting}>
       <Outlet />
     </AppShell>
   );

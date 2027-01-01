@@ -12,6 +12,8 @@ test("without a Claude key the assistant gives labelled sample answers", async (
   await addItem(page, "Selimut tebal");
 
   await open(page, "/assistant");
+  // The first visit introduces Rapi.
+  await page.getByRole("button", { name: "Halo, Rapi" }).click();
   const message = page.getByLabel("Pesan untuk asisten");
   await message.fill("Di mana selimut?");
   await page.getByRole("button", { name: "Kirim" }).click();
