@@ -71,8 +71,11 @@ Updated 2027-01-01. "Done" means built and covered by tests that passed.
 | 1     | New look, Home, Items as a photo grid, Add item with adding to a quantity   | Built  |
 | 2     | Spaces: cabinets, photo trays, drag and drop, and arranging the order       | Built  |
 | 3     | Decluttering screens, Activity with undo and 7-day snooze, assistant screen | Done   |
+| 4     | Home: one next step for new homes, named next items, finished state order. Item page: place first, one main button, room-then-spot move, "Checked today" | Built  |
 
 The prototype's side-by-side item list and details on wide screens is not built.
+
+Stage 4 is not finished yet: the move sheet does not create new rooms or spots; sheets cannot be pulled down to close; the undo message does not wait while touched; removing a photo is still in the gallery, not in Edit; pending rows still open Activity rather than their own section; and a photo that fails to load does not shrink the next-items row. The phone menu, search pill and "Ask Rapi" (ADR-001-42, 43) are waiting for an owner decision (D-59).
 
 ## Not verified yet
 

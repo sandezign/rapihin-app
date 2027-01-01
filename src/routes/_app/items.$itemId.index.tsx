@@ -3,70 +3,25 @@ import { MapPin } from "lucide-react";
 import { useState } from "react";
 import { StatusCard } from "@/components/declutter/status-card";
 import { formatPath } from "@/components/items/item-list";
+import { MoveSheet } from "@/components/items/move-sheet";
 import { PhotoGallery } from "@/components/items/photo-gallery";
-import { PlaceSelect } from "@/components/items/place-select";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast";
-import { FormDialog } from "@/components/ui/form-dialog";
 import { useI18n } from "@/i18n/provider";
+import { todayIn } from "@/lib/declutter";
 import type { ItemDetail, ItemEvent, Place } from "@/lib/inventory";
 import { can } from "@/lib/roles";
 import { unwrap } from "@/lib/unwrap";
-import { useFormatDate } from "@/lib/use-format-date";
+import { useFormatDate, useToday } from "@/lib/use-format-date";
 import { useSave } from "@/lib/use-save";
-import {
-  confirmFound,
-  fetchItem,
-  relocateItem,
-} from "@/server/items/functions";
+import { confirmFound, fetchItem } from "@/server/items/functions";
 import { fetchPlaces } from "@/server/spaces/functions";
 
-const MoveDialog = ({
-  item,
-  onClose,
-  places,
-}: {
-  item: ItemDetail;
-  onClose: () => void;
-  places: Place[];
-}) => {
-  const { t } = useI18n();
-  const showToast = useToast();
-  const { error, pending, save } = useSave();
-  const submit = async (form: FormData) => {
-    const placeId = String(form.get("place")) || null;
-    const moved = await save(() =>
-      relocateItem({
-        data: { id: item.id, expectedVersion: item.version, placeId },
-      })
-    );
-    if (moved) {
-      showToast(t("location.moved"));
-      onClose();
-    }
-  };
-  return (
-    <FormDialog
-      description={t("location.moveBody")}
-      error={error}
-      onClose={onClose}
-      onSubmit={submit}
-      pending={pending}
-      submitLabel={t("common.save")}
-      title={t("location.moveTitle")}
-    >
-      <PlaceSelect
-        defaultValue={item.placeId ?? ""}
-        emptyLabel={t("location.none")}
-        label={t("item.location")}
-        name="place"
-        places={places}
-      />
-    </FormDialog>
-  );
-};
-
-/** FD-04. States what was recorded, never that the item is certainly there. */
+/**
+ * FD-04. States what was recorded, never that the item is certainly there.
+ * One main button fits the state (ADR-001-41); "Move" stays a quiet link
+ * until the item has been checked today.
+ */
 const LocationCard = ({
   editable,
   item,
@@ -77,10 +32,16 @@ const LocationCard = ({
   places: Place[];
 }) => {
   const { t } = useI18n();
+  const { workspace } = Route.useRouteContext();
   const formatDate = useFormatDate();
+  const today = useToday();
   const showToast = useToast();
   const { error, pending, save } = useSave();
   const [moving, setMoving] = useState(false);
+
+  const checkedToday =
+    item.locationConfirmedAt !== null &&
+    todayIn(workspace.timezone, item.locationConfirmedAt) === today;
 
   const confirm = async () => {
     const target = { id: item.id, expectedVersion: item.version };
@@ -90,6 +51,9 @@ const LocationCard = ({
   };
 
   const status = () => {
+    if (checkedToday) {
+      return t("location.checkedToday");
+    }
     if (item.locationConfirmedAt) {
       return t("location.confirmed", {
         date: formatDate(item.locationConfirmedAt),
@@ -99,6 +63,16 @@ const LocationCard = ({
       date: formatDate(item.locationUpdatedAt ?? item.createdAt),
     });
   };
+
+  const main = (() => {
+    if (!item.placePath) {
+      return { label: "location.choose", run: () => setMoving(true) } as const;
+    }
+    if (!checkedToday) {
+      return { label: "location.foundHere", run: confirm } as const;
+    }
+    return { label: "location.move", run: () => setMoving(true) } as const;
+  })();
 
   return (
     <section className="card padded">
@@ -115,24 +89,24 @@ const LocationCard = ({
         </span>
       </p>
       {editable ? (
-        <div className="columns">
-          {item.placePath ? (
-            <button
-              className="button quiet press"
-              disabled={pending}
-              onClick={confirm}
-              type="button"
-            >
-              {t("location.foundHere")}
-            </button>
-          ) : null}
+        <div className="stack">
           <button
             className="button dark press"
-            onClick={() => setMoving(true)}
+            disabled={pending}
+            onClick={main.run}
             type="button"
           >
-            {t(item.placePath ? "location.move" : "location.set")}
+            {t(main.label)}
           </button>
+          {item.placePath && !checkedToday ? (
+            <button
+              className="text-link plain"
+              onClick={() => setMoving(true)}
+              type="button"
+            >
+              {t("location.move")}
+            </button>
+          ) : null}
         </div>
       ) : null}
       {error ? (
@@ -141,7 +115,7 @@ const LocationCard = ({
         </p>
       ) : null}
       {moving ? (
-        <MoveDialog
+        <MoveSheet
           item={item}
           onClose={() => setMoving(false)}
           places={places}
@@ -179,7 +153,7 @@ const HistoryRow = ({ event }: { event: ItemEvent }) => {
   );
 };
 
-/** IV-02 and IV-04 */
+/** IV-02 and IV-04. The place leads the page (ADR-001-41). */
 const ItemPage = () => {
   const { t } = useI18n();
   const { workspace } = Route.useRouteContext();
@@ -212,6 +186,9 @@ const ItemPage = () => {
         fallback="/items"
         title={item.name}
       />
+      {inHome ? (
+        <LocationCard editable={editable} item={item} places={places} />
+      ) : null}
       <PhotoGallery editable={editable} item={item} />
       <p className="secondary">{t(`category.${item.category}`)}</p>
       <dl className="card facts">
@@ -223,9 +200,6 @@ const ItemPage = () => {
         ))}
       </dl>
       <StatusCard editable={mayEdit} item={item} />
-      {inHome ? (
-        <LocationCard editable={editable} item={item} places={places} />
-      ) : null}
       {item.notes ? (
         <section className="stack">
           <h2>{t("item.notesTitle")}</h2>

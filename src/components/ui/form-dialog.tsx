@@ -6,6 +6,7 @@ import { Dialog } from "./dialog";
 
 /** A dialog with one form, a Cancel button and a submit button. */
 export const FormDialog = ({
+  canSubmit = true,
   children,
   danger = false,
   description,
@@ -16,6 +17,7 @@ export const FormDialog = ({
   submitLabel,
   title,
 }: {
+  canSubmit?: boolean;
   children?: ReactNode;
   danger?: boolean;
   description?: string;
@@ -48,7 +50,7 @@ export const FormDialog = ({
           </button>
           <button
             className={`button compact press ${danger ? "destructive" : ""}`}
-            disabled={pending}
+            disabled={pending || !canSubmit}
             form={formId}
             type="submit"
           >

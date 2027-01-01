@@ -8,8 +8,8 @@ import {
 } from "react";
 
 const VISIBLE_MS = 4000;
-/** Longer when there is something to decide, such as an undo. */
-const VISIBLE_WITH_ACTION_MS = 8000;
+/** Longer when there is something to decide, such as an undo (ADR-001-41). */
+const VISIBLE_WITH_ACTION_MS = 6000;
 
 interface ToastAction {
   label: string;

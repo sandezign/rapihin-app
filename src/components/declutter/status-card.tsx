@@ -36,7 +36,7 @@ const NextSteps = ({
     active: () => (
       <>
         {item.decision === "relocate" || item.decision === "repair"
-          ? button("common.done", finishFollowUp, "primary")
+          ? button("common.done", finishFollowUp)
           : null}
         {button(
           item.decision === "unevaluated" ? "decision.decide" : "common.change",

@@ -1,18 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import type { LucideIcon } from "lucide-react";
-import {
-  Camera,
-  ChevronRight,
-  Heart,
-  LayoutGrid,
-  MapPin,
-  Search,
-} from "lucide-react";
+import { Camera, ChevronRight, MapPin, Search } from "lucide-react";
 import { SimulatedBadge } from "@/components/assistant/simulated-badge";
 import { CategoryStrip } from "@/components/declutter/category-strip";
 import { stepsFrom } from "@/components/declutter/roadmap";
 import { Drawing } from "@/components/drawing";
 import { RemindersCard } from "@/components/family/reminders-card";
+import { GettingStarted } from "@/components/home/getting-started";
 import { Thumb, ThumbStack } from "@/components/items/thumb";
 import { Circled, Highlighted } from "@/components/marks";
 import { useI18n } from "@/i18n/provider";
@@ -24,6 +17,7 @@ import { unwrap } from "@/lib/unwrap";
 import { useToday } from "@/lib/use-format-date";
 import { fetchReminders } from "@/server/family/functions";
 import { fetchHome } from "@/server/items/functions";
+import { fetchPlaces } from "@/server/spaces/functions";
 
 interface PendingRow {
   body: MessageKey;
@@ -173,12 +167,25 @@ const NextCategory = ({ editable }: { editable: boolean }) => {
   );
 };
 
-/** Nothing left to review: say so, then offer one calm next step. */
+/**
+ * Nothing left to review: say so, then offer one calm next step, in the order
+ * of D-55: items without a place, locations not checked lately, then Spaces.
+ */
 const Finished = () => {
   const { t } = useI18n();
-  const { overview, progress } = Route.useLoaderData();
+  const { overview, progress, reminders } = Route.useLoaderData();
   const unplaced = overview.items - overview.placed;
+  const stale =
+    reminders.suggestions.find(
+      (suggestion) => suggestion.kind === "stale_location"
+    )?.count ?? 0;
   const all = stepsFrom(progress).every((entry) => stateOf(entry) === "done");
+  let detail: string = t("home.finishedPlaced");
+  if (unplaced) {
+    detail = t("home.finishedUnplaced", { count: unplaced });
+  } else if (stale) {
+    detail = t("home.finishedStale", { count: stale });
+  }
   return (
     <section className="stack enter">
       <div className="finished">
@@ -194,11 +201,7 @@ const Finished = () => {
               word={t(all ? "home.allDoneWord" : "home.allReviewedWord")}
             />
           </h2>
-          <p className="secondary">
-            {unplaced
-              ? t("home.finishedUnplaced", { count: unplaced })
-              : t("home.finishedPlaced")}
-          </p>
+          <p className="secondary">{detail}</p>
         </div>
       </div>
       {unplaced ? (
@@ -211,72 +214,9 @@ const Finished = () => {
         </Link>
       ) : (
         <Link className="button quiet press" to="/spaces">
-          {t("home.viewSpaces")}
+          {t(stale ? "home.checkStale" : "home.viewSpaces")}
         </Link>
       )}
-    </section>
-  );
-};
-
-interface FirstStep {
-  body: MessageKey;
-  icon: LucideIcon;
-  title: MessageKey;
-  to: "/assistant" | "/declutter" | "/items/new" | "/spaces";
-}
-
-const FIRST_STEPS: FirstStep[] = [
-  {
-    icon: Camera,
-    title: "home.first.capture",
-    body: "home.first.captureBody",
-    to: "/items/new",
-  },
-  {
-    icon: Heart,
-    title: "home.first.declutter",
-    body: "home.first.declutterBody",
-    to: "/declutter",
-  },
-  {
-    icon: Search,
-    title: "home.first.find",
-    body: "home.first.findBody",
-    to: "/assistant",
-  },
-  {
-    icon: LayoutGrid,
-    title: "home.first.organize",
-    body: "home.first.organizeBody",
-    to: "/spaces",
-  },
-];
-
-/** ON-03. Limited members cannot add items, so they see no step for it. */
-const FirstSteps = ({ editable }: { editable: boolean }) => {
-  const { t } = useI18n();
-  return (
-    <section className="stack enter">
-      <h2>{t("home.firstTitle")}</h2>
-      <p className="secondary">{t("home.firstBody")}</p>
-      <ul className="card list">
-        {FIRST_STEPS.filter((step) => editable || step.to === "/assistant").map(
-          ({ body, icon: Icon, title, to }) => (
-            <li key={to}>
-              <Link className="row" to={to}>
-                <span className="tile">
-                  <Icon aria-hidden size={22} />
-                </span>
-                <span className="row-text">
-                  <span className="row-title">{t(title)}</span>
-                  <span className="secondary small">{t(body)}</span>
-                </span>
-                <ChevronRight aria-hidden size={18} />
-              </Link>
-            </li>
-          )
-        )}
-      </ul>
     </section>
   );
 };
@@ -389,9 +329,10 @@ const Dashboard = ({ editable }: { editable: boolean }) => {
 const Home = () => {
   const { t } = useI18n();
   const { user, workspace } = Route.useRouteContext();
-  const { overview } = Route.useLoaderData();
+  const { overview, places } = Route.useLoaderData();
   const editable = can(workspace.role, "inventory.edit");
   const name = user.name.split(" ")[0] ?? "";
+  const hasItems = overview.items + overview.released > 0;
   return (
     <>
       <header className="section-header">
@@ -409,7 +350,14 @@ const Home = () => {
           {name.charAt(0).toUpperCase()}
         </Link>
       </header>
-      {overview.items + overview.released ? (
+      <GettingStarted
+        editable={editable}
+        itemCount={overview.items + overview.released}
+        memberCount={overview.members}
+        placedCount={overview.placed}
+        roomCount={places.filter((place) => place.type === "room").length}
+      />
+      {hasItems ? (
         <>
           <Link className="search press" to="/items">
             <Search aria-hidden size={20} />
@@ -417,20 +365,23 @@ const Home = () => {
           </Link>
           <Dashboard editable={editable} />
         </>
-      ) : (
-        <FirstSteps editable={editable} />
-      )}
+      ) : null}
     </>
   );
 };
 
 export const Route = createFileRoute("/_app/home")({
   loader: async () => {
-    const [home, reminders] = await Promise.all([
+    const [home, reminders, places] = await Promise.all([
       fetchHome(),
       fetchReminders(),
+      fetchPlaces(),
     ]);
-    return { ...unwrap(home), reminders: unwrap(reminders) };
+    return {
+      ...unwrap(home),
+      places: unwrap(places),
+      reminders: unwrap(reminders),
+    };
   },
   component: Home,
 });

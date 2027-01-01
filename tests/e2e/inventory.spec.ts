@@ -45,11 +45,10 @@ test("set up places, add an item with a photo, find it and move it", async ({
     .toBe(512);
 
   await page.getByRole("button", { name: "Ketemu di sini" }).click();
-  await expect(page.getByText("Terakhir ketemu di sini")).toBeVisible();
+  await expect(page.getByText("Dicek hari ini")).toBeVisible();
   await page.getByRole("button", { name: "Pindahkan" }).click();
-  await page
-    .getByLabel("Lokasi", { exact: true })
-    .selectOption({ label: "Kamar tidur › Lemari › Laci atas" });
+  await page.getByRole("button", { name: "Kamar tidur", exact: true }).click();
+  await page.getByRole("button", { name: "Lemari › Laci atas" }).click();
   await saveDialog(page);
   await expect(page.getByText("belum dicek langsung")).toBeVisible();
   await expect(
