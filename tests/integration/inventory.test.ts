@@ -2,10 +2,13 @@ import { env } from "cloudflare:workers";
 import { eq } from "drizzle-orm";
 import { beforeEach, describe, expect, it } from "vitest";
 import { itemEvents, items, places } from "@/db/schema";
+import { decideItem } from "@/server/declutter/decisions";
+import { getCategoryPhotos } from "@/server/declutter/progress";
 import type { MemberContext } from "@/server/households/service";
 import { addPhoto, readPhoto, removePhoto } from "@/server/items/photos";
 import type { ItemFilters } from "@/server/items/service";
 import {
+  addQuantity,
   confirmLocation,
   createItem,
   findDuplicates,
@@ -105,6 +108,7 @@ describe("FM-04 private items stay private", () => {
     expect(await namesFound(admin, { query: "kamar" })).toEqual([]);
     expect(await getOverview(db, admin)).toEqual({
       items: 0,
+      members: 3,
       placed: 0,
       released: 0,
       rooms: 1,
@@ -125,10 +129,22 @@ describe("FM-04 private items stay private", () => {
       NOT_FOUND
     );
     expect(await confirmLocation(db, admin, target)).toEqual(NOT_FOUND);
+    expect(await addQuantity(db, admin, { ...target, quantity: 1 })).toEqual(
+      NOT_FOUND
+    );
     expect(await addPhoto(db, env.PHOTOS, admin, photoFor(secret))).toEqual(
       NOT_FOUND
     );
     expect((await itemOf(member, secret)).version).toBe(1);
+  });
+
+  it("never uses their photos for a category on another member's Home", async () => {
+    await addPhoto(db, env.PHOTOS, member, photoFor(secret));
+    expect(await getCategoryPhotos(db, admin)).toEqual({});
+    expect(await getCategoryPhotos(db, outsider)).toEqual({});
+    expect(Object.keys(await getCategoryPhotos(db, member))).toEqual([
+      "papers",
+    ]);
   });
 
   it("hides their photos", async () => {
@@ -296,6 +312,54 @@ describe("items", () => {
     expect(await names("Kursi")).toEqual([]);
     await addItem(admin, { name: "Charger laptop" });
     expect(await namesFound(admin)).toHaveLength(2);
+  });
+});
+
+describe("IV-05 adding to an item that is already recorded", () => {
+  it("adds once to the version the person saw, and records it", async () => {
+    const id = await addItem(admin, { quantity: 2 });
+    const change = { id, expectedVersion: 1, quantity: 3 };
+    expect(await addQuantity(db, member, change)).toEqual({
+      ok: true,
+      data: null,
+    });
+    expect(await addQuantity(db, member, change)).toEqual(CONFLICT);
+    const item = await itemOf(admin, id);
+    expect(item.quantity).toBe(5);
+    expect(item.events[0]).toMatchObject({
+      type: "updated",
+      quantity: { from: 2, to: 5 },
+    });
+  });
+
+  it("refuses limited members, other households and impossible totals", async () => {
+    const id = await addItem(admin, { quantity: 99_999 });
+    const change = { id, expectedVersion: 1, quantity: 2 };
+    expect(await addQuantity(db, limited, change)).toEqual(FORBIDDEN);
+    expect(await addQuantity(db, outsider, change)).toEqual(NOT_FOUND);
+    expect(await addQuantity(db, admin, change)).toEqual({
+      ok: false,
+      code: "quantity_limit",
+    });
+    expect((await itemOf(admin, id)).quantity).toBe(99_999);
+  });
+
+  it("refuses an item that is waiting to leave (D-24)", async () => {
+    const id = await addItem(admin);
+    await decideItem(db, admin, {
+      id,
+      expectedVersion: 1,
+      decision: "donate",
+      reviewOn: null,
+    });
+    const { version } = await itemOf(admin, id);
+    expect(
+      await addQuantity(db, admin, {
+        id,
+        expectedVersion: version,
+        quantity: 1,
+      })
+    ).toEqual(CONFLICT);
   });
 });
 

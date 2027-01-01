@@ -1,14 +1,17 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Archive, Package, Plus, Search, SearchX } from "lucide-react";
+import { Archive, LayoutGrid, Plus, Rows3, Search } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import {
   AskButton,
   QuestionAnswer,
 } from "@/components/assistant/question-search";
+import { Drawing } from "@/components/drawing";
 import { formatPath, ItemList } from "@/components/items/item-list";
+import { ItemTiles } from "@/components/items/item-tiles";
 import { useI18n } from "@/i18n/provider";
 import type { SearchAnswer } from "@/lib/assistant";
+import type { ItemSummary, Place } from "@/lib/inventory";
 import { can } from "@/lib/roles";
 import { unwrap } from "@/lib/unwrap";
 import { useAsk } from "@/lib/use-ask";
@@ -33,6 +36,7 @@ const searchSchema = z.object({
     .union([z.uuid(), z.literal("none")])
     .optional()
     .catch(undefined),
+  view: z.literal("list").optional().catch(undefined),
   limit: z.int().positive().max(MAX_LISTED).optional().catch(undefined),
 });
 
@@ -84,11 +88,10 @@ const SearchBox = ({ value }: { value: string }) => {
 
 const NoItems = ({ filtered }: { filtered: boolean }) => {
   const { t } = useI18n();
-  const Icon = filtered ? SearchX : Package;
   return (
     <div className="card empty enter">
-      <span className="tile">
-        <Icon aria-hidden size={28} />
+      <span className="tile drawn">
+        <Drawing name={filtered ? "lens" : "komono"} size={54} />
       </span>
       <h2>{t(filtered ? "items.noMatchTitle" : "items.emptyTitle")}</h2>
       <p className="secondary">
@@ -99,6 +102,113 @@ const NoItems = ({ filtered }: { filtered: boolean }) => {
           {t("items.clear")}
         </Link>
       ) : null}
+    </div>
+  );
+};
+
+const HeaderActions = () => {
+  const { t } = useI18n();
+  const asList = Route.useSearch().view === "list";
+  return (
+    <div className="header-actions">
+      <Link
+        aria-label={t(asList ? "items.viewPhotos" : "items.viewList")}
+        className="icon-button press"
+        replace
+        resetScroll={false}
+        search={(current) => ({
+          ...current,
+          view: asList ? undefined : ("list" as const),
+        })}
+        to="/items"
+      >
+        {asList ? <LayoutGrid aria-hidden /> : <Rows3 aria-hidden />}
+      </Link>
+      <Link
+        aria-label={t("archive.title")}
+        className="icon-button press"
+        to="/items/archive"
+      >
+        <Archive aria-hidden />
+      </Link>
+    </div>
+  );
+};
+
+const Results = ({ items }: { items: ItemSummary[] }) =>
+  Route.useSearch().view === "list" ? (
+    <ItemList items={items} />
+  ) : (
+    <ItemTiles items={items} />
+  );
+
+/** FD-03 */
+const Filters = ({ places }: { places: Place[] }) => {
+  const { t } = useI18n();
+  const search = Route.useSearch();
+  const navigate = useNavigate({ from: Route.fullPath });
+  const owner = search.owner ?? "all";
+  return (
+    <div className="filters">
+      <fieldset aria-label={t("items.filterOwner")} className="chips">
+        {OWNERS.map((option) => (
+          <button
+            aria-pressed={option === owner}
+            className="chip press"
+            key={option}
+            onClick={() =>
+              navigate({
+                replace: true,
+                search: (current) => ({
+                  ...current,
+                  owner: option === "all" ? undefined : option,
+                  limit: undefined,
+                }),
+              })
+            }
+            type="button"
+          >
+            {t(OWNER_LABELS[option])}
+          </button>
+        ))}
+        <button
+          aria-pressed={search.place === "none"}
+          className="chip press"
+          onClick={() =>
+            navigate({
+              replace: true,
+              search: (current) => ({
+                ...current,
+                place: current.place === "none" ? undefined : "none",
+                limit: undefined,
+              }),
+            })
+          }
+          type="button"
+        >
+          {t("items.noPlace")}
+        </button>
+      </fieldset>
+      <select
+        aria-label={t("items.filterPlace")}
+        className="chip"
+        onChange={(event) => {
+          const place = event.target.value || undefined;
+          navigate({
+            replace: true,
+            search: (current) => ({ ...current, place, limit: undefined }),
+          });
+        }}
+        value={search.place ?? ""}
+      >
+        <option value="">{t("items.anyPlace")}</option>
+        <option value="none">{t("spaces.noPlace")}</option>
+        {places.map((place) => (
+          <option key={place.id} value={place.id}>
+            {formatPath(place.path)}
+          </option>
+        ))}
+      </select>
     </div>
   );
 };
@@ -115,7 +225,6 @@ const ItemsPage = () => {
   const { found, places } = Route.useLoaderData();
   const search = Route.useSearch();
   const navigate = useNavigate({ from: Route.fullPath });
-  const owner = search.owner ?? "all";
   const filtered = Boolean(search.q || search.owner || search.place);
   const question = search.q ?? "";
   // An answer belongs to the question it was asked for.
@@ -133,10 +242,7 @@ const ItemsPage = () => {
     <>
       <header className="section-header">
         <h1>{t("nav.items")}</h1>
-        <Link className="text-link press" to="/items/archive">
-          <Archive aria-hidden size={18} />
-          {t("archive.title")}
-        </Link>
+        <HeaderActions />
       </header>
       <SearchBox value={question} />
       {question && !shown ? (
@@ -154,50 +260,7 @@ const ItemsPage = () => {
           places={places}
         />
       ) : null}
-      <div className="filters">
-        <fieldset aria-label={t("items.filterOwner")} className="chips">
-          {OWNERS.map((option) => (
-            <button
-              aria-pressed={option === owner}
-              className="chip press"
-              key={option}
-              onClick={() =>
-                navigate({
-                  replace: true,
-                  search: (current) => ({
-                    ...current,
-                    owner: option === "all" ? undefined : option,
-                    limit: undefined,
-                  }),
-                })
-              }
-              type="button"
-            >
-              {t(OWNER_LABELS[option])}
-            </button>
-          ))}
-        </fieldset>
-        <select
-          aria-label={t("items.filterPlace")}
-          className="chip"
-          onChange={(event) => {
-            const place = event.target.value || undefined;
-            navigate({
-              replace: true,
-              search: (current) => ({ ...current, place, limit: undefined }),
-            });
-          }}
-          value={search.place ?? ""}
-        >
-          <option value="">{t("items.anyPlace")}</option>
-          <option value="none">{t("spaces.noPlace")}</option>
-          {places.map((place) => (
-            <option key={place.id} value={place.id}>
-              {formatPath(place.path)}
-            </option>
-          ))}
-        </select>
-      </div>
+      <Filters places={places} />
       {can(workspace.role, "inventory.edit") ? (
         <Link
           className="button floating press"
@@ -219,7 +282,7 @@ const ItemsPage = () => {
           <p className="secondary small" role="status">
             {t("items.count", { count: found.total })}
           </p>
-          <ItemList items={found.items} />
+          <Results items={found.items} />
           {found.total > found.items.length ? (
             <button
               className="button quiet press"

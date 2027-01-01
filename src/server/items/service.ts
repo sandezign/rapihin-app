@@ -22,7 +22,7 @@ import type {
   ItemSummary,
   Place,
 } from "@/lib/inventory";
-import { CATEGORIES } from "@/lib/inventory";
+import { CATEGORIES, QUANTITY_MAX } from "@/lib/inventory";
 import type { Result } from "@/lib/result";
 import { fail, ok } from "@/lib/result";
 import { can } from "@/lib/roles";
@@ -181,11 +181,12 @@ export const getOverview = async (db: Database, member: MemberContext) => {
       items: sql<number>`count(*) filter (where ${NOT_ARCHIVED})`,
       placed: sql<number>`count(items.place_id) filter (where ${NOT_ARCHIVED})`,
       released: sql<number>`count(*) filter (where ${ARCHIVED})`,
+      members: sql<number>`(select count(*) from household_members where household_id = ${member.householdId} and status = 'active')`,
       rooms: sql<number>`(select count(*) from places where household_id = ${member.householdId} and type = 'room')`,
     })
     .from(items)
     .where(visibleTo(member));
-  return row ?? { items: 0, placed: 0, released: 0, rooms: 0 };
+  return row ?? { items: 0, members: 0, placed: 0, released: 0, rooms: 0 };
 };
 
 /** IV-05. Suggestions only: equal names do not prove it is the same item (BR-04). */
@@ -464,6 +465,33 @@ export const updateItem = async (
       category = ${input.category}, condition = ${input.condition},
       quantity = ${input.quantity}, notes = ${input.notes}, owner_type = ${input.ownerType},
       owner_member_id = ${input.ownerType === "personal" ? member.memberId : null}`,
+  });
+};
+
+/** IV-05. The person says a new item is one already recorded, so its quantity grows. */
+export const addQuantity = async (
+  db: Database,
+  member: MemberContext,
+  input: { expectedVersion: number; id: string; quantity: number }
+): Promise<Result<null>> => {
+  if (!can(member.role, "inventory.edit")) {
+    return fail("forbidden");
+  }
+  const current = await findVisible(db, member, input.id);
+  if (!current) {
+    return fail("not_found");
+  }
+  const total = current.quantity + input.quantity;
+  if (total > QUANTITY_MAX) {
+    return fail("quantity_limit");
+  }
+  return changeItem(db, member, input, {
+    event: "updated",
+    // Consent to release covers the quantity as it was (D-24).
+    from: ACTIVE,
+    now: Date.now(),
+    metadata: { quantity: { from: current.quantity, to: total } },
+    set: sql`quantity = ${total}`,
   });
 };
 

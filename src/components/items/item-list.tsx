@@ -1,16 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useI18n } from "@/i18n/provider";
 import type { ItemSummary } from "@/lib/inventory";
-import { photoUrl } from "@/lib/photo";
-
-const WORDS = /\s+/u;
-
-export const initials = (name: string) =>
-  name
-    .split(WORDS)
-    .slice(0, 2)
-    .map((word) => word.charAt(0).toUpperCase())
-    .join("");
+import { Thumb } from "./thumb";
 
 export const formatPath = (path: string[]) => path.join(" › ");
 
@@ -37,20 +28,7 @@ export const ItemList = ({ items }: { items: ItemSummary[] }) => {
             params={{ itemId: item.id }}
             to="/items/$itemId"
           >
-            {item.photoId ? (
-              <img
-                alt=""
-                className="tile"
-                height={48}
-                loading="lazy"
-                src={photoUrl(item.photoId, "thumb")}
-                width={48}
-              />
-            ) : (
-              <span aria-hidden className="tile">
-                {initials(item.name)}
-              </span>
-            )}
+            <Thumb item={item} />
             <span className="row-text">
               <span className="row-title">
                 {item.name} <span className="secondary">×{item.quantity}</span>

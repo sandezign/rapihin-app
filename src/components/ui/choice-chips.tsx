@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { useId } from "react";
 
 /** A radio group shown as chips. */
@@ -11,7 +12,7 @@ export const ChoiceChips = <T extends string>({
   disabled?: (option: T) => boolean;
   label: string;
   onChange: (option: T) => void;
-  options: { label: string; value: T }[];
+  options: { icon?: ReactNode; label: string; value: T }[];
   value: T | null;
 }) => {
   const name = useId();
@@ -28,6 +29,7 @@ export const ChoiceChips = <T extends string>({
               onChange={() => onChange(option.value)}
               type="radio"
             />
+            {option.icon}
             {option.label}
           </label>
         ))}

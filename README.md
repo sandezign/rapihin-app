@@ -10,7 +10,7 @@ You need [Bun](https://bun.sh) and Node.js 22.12 or newer (the Cloudflare CLI ru
 
 ```sh
 bun install
-bun run setup   # creates .env with a random secret, downloads the font and prepares the local database
+bun run setup   # creates .env with a random secret and prepares the local database
 bun run dev     # http://localhost:5173
 ```
 
@@ -43,6 +43,6 @@ To have something to try it with, open Settings and choose **Add sample items**.
 
 The original product documentation (`docs/product-baseline/`) and the UI prototype (`docs/prototype/`) are not in this repository yet. References to them in these documents point to the owner's copies.
 
-## Font license
+## Fonts
 
-Satoshi comes from [Fontshare](https://www.fontshare.com/fonts/satoshi). Its license allows self-hosting on a website but not sharing the files in a repository, so `bun run setup` and `bun run build` download it. Do not commit `public/fonts/`.
+Gabarito (headings) and Geist (text) are installed as packages and served by the app itself. Both use the SIL Open Font License 1.1.

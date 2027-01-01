@@ -4,7 +4,7 @@ Read [README.md](README.md), [docs/DECISIONS.md](docs/DECISIONS.md) and [docs/PR
 
 ## Product rules
 
-- Build only the 40 Must-have features. Anything else needs the owner's approval and a decision-log entry.
+- Build only the 40 Must-have features and those approved in D-50. Anything else needs the owner's approval and a decision-log entry.
 - One authoritative record per item. Ownership, location, condition, availability, lifecycle and decision are separate fields.
 - Choosing donate, sell, recycle or discard never archives an item. Only a confirmed physical release does.
 - Personal items are visible to their owner only. An Admin role does not change that.

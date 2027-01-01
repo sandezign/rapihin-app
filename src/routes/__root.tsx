@@ -1,3 +1,4 @@
+import bodyFont from "@fontsource-variable/geist/files/geist-latin-wght-normal.woff2?url";
 import {
   createRootRoute,
   HeadContent,
@@ -38,7 +39,7 @@ export const Route = createRootRoute({
         name: "viewport",
         content: "width=device-width, initial-scale=1, viewport-fit=cover",
       },
-      { name: "theme-color", content: "#F5F6F5" },
+      { name: "theme-color", content: "#FBFAF7" },
       { title: "Rapihin" },
     ],
     links: [
@@ -48,7 +49,7 @@ export const Route = createRootRoute({
       { rel: "apple-touch-icon", href: "/icons/apple-touch-icon.png" },
       {
         rel: "preload",
-        href: "/fonts/Satoshi-Variable.woff2",
+        href: bodyFont,
         as: "font",
         type: "font/woff2",
         crossOrigin: "anonymous",

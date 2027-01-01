@@ -1,7 +1,7 @@
 // Rapihin service worker (D-12). It keeps the app's own files and an offline
 // page, and never stores pages, server responses or photos: those can hold
 // household data, and edits need a connection.
-const VERSION = "rapihin-v1";
+const VERSION = "rapihin-v2";
 const OFFLINE_PAGE = "/offline.html";
 const PRECACHE = [
   OFFLINE_PAGE,
@@ -11,7 +11,7 @@ const PRECACHE = [
   "/icons/icon-512.png",
 ];
 // Built files have a content hash in their name, so a cached copy never goes stale.
-const STATIC_PREFIXES = ["/assets/", "/fonts/", "/icons/"];
+const STATIC_PREFIXES = ["/assets/", "/icons/"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(

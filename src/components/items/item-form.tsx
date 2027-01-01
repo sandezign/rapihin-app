@@ -3,6 +3,7 @@ import { Minus, Plus } from "lucide-react";
 import type { FormEvent, ReactNode } from "react";
 import { useId, useRef, useState } from "react";
 import { CategorySuggestion } from "@/components/assistant/category-suggestion";
+import { Drawing } from "@/components/drawing";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { TextInput } from "@/components/ui/text-input";
 import { useI18n } from "@/i18n/provider";
@@ -83,6 +84,7 @@ export const ItemForm = ({
   error,
   footer,
   initial = EMPTY_ITEM,
+  lead,
   onSubmit,
   pending,
   submitLabel,
@@ -94,6 +96,8 @@ export const ItemForm = ({
   /** Shown just above the submit button. */
   footer?: ReactNode;
   initial?: ItemFields;
+  /** Shown above the name. */
+  lead?: ReactNode;
   onSubmit: (fields: ItemFields, form: FormData) => void;
   pending: boolean;
   submitLabel: string;
@@ -143,6 +147,7 @@ export const ItemForm = ({
       onSubmit={submit}
       ref={formRef}
     >
+      {lead}
       <TextInput
         autoComplete="off"
         defaultValue={initial.name}
@@ -158,6 +163,7 @@ export const ItemForm = ({
         onChange={setCategory}
         options={CATEGORIES.map((value) => ({
           value,
+          icon: <Drawing name={value} size={26} />,
           label: t(`category.${value}`),
         }))}
         value={category}

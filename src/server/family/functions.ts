@@ -6,6 +6,7 @@ import { getDb, getSessionUser, withMember } from "@/server/context";
 import { approveRelease, refuseRelease } from "@/server/declutter/decisions";
 import { changeMemberRole } from "@/server/households/service";
 import {
+  countWaitingApprovals,
   finishReview,
   getPreferences,
   getReminders,
@@ -85,6 +86,16 @@ export const refuseItemRelease = createServerFn({ method: "POST" })
 
 export const fetchReminders = createServerFn().handler(() =>
   withMember(async (member) => ok(await getReminders(getDb(), member)))
+);
+
+/** The badge on Activity. Follows the member's reminder settings. */
+export const fetchWaitingApprovals = createServerFn().handler(() =>
+  withMember(async (member) => {
+    const { remindApprovals } = await getPreferences(getDb(), member);
+    return ok(
+      remindApprovals ? await countWaitingApprovals(getDb(), member) : 0
+    );
+  })
 );
 
 export const fetchPreferences = createServerFn().handler(() =>

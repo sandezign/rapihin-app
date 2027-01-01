@@ -18,6 +18,7 @@ import {
 import type { MemberContext } from "@/server/households/service";
 import { findWorkspace, listMembers } from "@/server/households/service";
 import {
+  countWaitingApprovals,
   finishReview,
   getPreferences,
   getReminders,
@@ -283,6 +284,19 @@ describe("reminders (DC-07, RT-03, AI-07, AI-09)", () => {
     });
     // The requester is not asked to approve their own request.
     expect((await getReminders(db, admin)).approvals).toBe(0);
+  });
+
+  it("counts approvals only for someone who may give them", async () => {
+    const admin = await addHousehold("Keluarga Tari");
+    const coAdmin = await addMember(admin.householdId, "co_admin");
+    const member = await addMember(admin.householdId, "member");
+    const outsider = await addHousehold("Keluarga Lain");
+    await requestDonation(admin, await addItem(admin));
+    expect(await countWaitingApprovals(db, coAdmin)).toBe(1);
+    // Never one's own request.
+    expect(await countWaitingApprovals(db, admin)).toBe(0);
+    expect(await countWaitingApprovals(db, member)).toBe(0);
+    expect(await countWaitingApprovals(db, outsider)).toBe(0);
   });
 
   it("never counts another member's personal items", async () => {

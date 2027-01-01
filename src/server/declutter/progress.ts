@@ -3,7 +3,7 @@ import type { Database } from "@/db/client";
 import { items } from "@/db/schema";
 import type { CategoryProgress } from "@/lib/declutter";
 import { todayIn } from "@/lib/declutter";
-import type { ItemSummary } from "@/lib/inventory";
+import type { Category, ItemSummary } from "@/lib/inventory";
 import { CATEGORIES } from "@/lib/inventory";
 import type { MemberContext } from "@/server/households/service";
 import { summaryColumns, toSummary } from "@/server/items/service";
@@ -43,6 +43,25 @@ export const getProgress = async (
         released: 0,
       }
   );
+};
+
+/** One photo per category for Home, taken only from items this member can see. */
+export const getCategoryPhotos = async (
+  db: Database,
+  member: MemberContext
+): Promise<Partial<Record<Category, string>>> => {
+  const rows = await db
+    .select({
+      category: items.category,
+      photoId: sql<string>`photo.id`,
+      // SQLite takes the other columns from the row that holds the maximum.
+      newest: sql<number>`max(photo.created_at)`,
+    })
+    .from(items)
+    .innerJoin(sql`item_photos as photo`, sql`photo.item_id = items.id`)
+    .where(and(visibleTo(member), NOT_ARCHIVED))
+    .groupBy(items.category);
+  return Object.fromEntries(rows.map((row) => [row.category, row.photoId]));
 };
 
 /**

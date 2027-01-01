@@ -2,15 +2,15 @@
 
 One TanStack Start application on one Cloudflare Worker.
 
-| Part      | Choice                                                                      |
-| --------- | --------------------------------------------------------------------------- |
-| Interface | React, TanStack Router, plain CSS with design tokens, Satoshi, Lucide icons |
-| Server    | TanStack Start server functions on Workers                                  |
-| Data      | D1 (SQLite) through Drizzle, with SQL migrations in `migrations/`           |
-| Photos    | Private R2 bucket, served only through `/api/photos/:id`                    |
-| Sign-in   | Better Auth with Google, sessions stored in D1                              |
-| Assistant | Claude API (`@anthropic-ai/sdk`), called only from the server               |
-| Checks    | Ultracite with Biome, Vitest in the Workers runtime, Playwright             |
+| Part      | Choice                                                                                 |
+| --------- | -------------------------------------------------------------------------------------- |
+| Interface | React, TanStack Router, plain CSS with design tokens, Gabarito and Geist, Lucide icons |
+| Server    | TanStack Start server functions on Workers                                             |
+| Data      | D1 (SQLite) through Drizzle, with SQL migrations in `migrations/`                      |
+| Photos    | Private R2 bucket, served only through `/api/photos/:id`                               |
+| Sign-in   | Better Auth with Google, sessions stored in D1                                         |
+| Assistant | Claude API (`@anthropic-ai/sdk`), called only from the server                          |
+| Checks    | Ultracite with Biome, Vitest in the Workers runtime, Playwright                        |
 
 ## Folders
 

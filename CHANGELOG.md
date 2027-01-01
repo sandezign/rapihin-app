@@ -2,8 +2,14 @@
 
 ## Unreleased
 
+### Changed
+
+- New look from the owner's HTML prototype: paper colours, Gabarito and Geist, drawings for each category, new navigation and logo. Home leads with the next category to tidy, and Items opens as a photo grid with a list view.
+
 ### Added
 
+- When a new item may already be recorded, its quantity can be added to the existing item.
+- A badge on Activity for releases waiting for your approval.
 - A demo build that anyone can try without an account: a private sample home, with photos, Google sign-in and Claude left out.
 - Phase 6 release preparation: a service worker that keeps the app's own files and an offline page (never household data), an offline notice, a JSON export of what each member can see, CI with browser tests, and a staging and production deploy workflow. See `docs/DEPLOY.md`.
 - Phase 5 family: Admins and Co-Admins create single-use invitation links that expire after 7 days and send them themselves. Only a hash of each link is stored. Admins change roles from Settings.

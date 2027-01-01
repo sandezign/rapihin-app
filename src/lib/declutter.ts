@@ -54,6 +54,12 @@ export const stateOf = (progress: CategoryProgress): CategoryState => {
   return progress.reviewed || progress.released ? "started" : "waiting";
 };
 
+/** The first KonMari category that still has something to review (HM-03). */
+export const nextCategory = (progress: CategoryProgress[]) =>
+  KONMARI_CATEGORIES.flatMap((category) =>
+    progress.filter((entry) => entry.category === category)
+  ).find((entry) => entry.reviewed < entry.total);
+
 export interface OpenSession {
   category: Category | null;
   decided: number;

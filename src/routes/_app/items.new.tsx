@@ -1,8 +1,9 @@
 import { createFileRoute, redirect, useNavigate } from "@tanstack/react-router";
-import { ImagePlus, Sparkles } from "lucide-react";
-import { useRef, useState } from "react";
+import { Sparkles } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { PhotoDraftNote } from "@/components/assistant/photo-draft-note";
+import { Drawing } from "@/components/drawing";
 import { EMPTY_ITEM, ItemForm } from "@/components/items/item-form";
 import { ItemList } from "@/components/items/item-list";
 import { PlaceSelect } from "@/components/items/place-select";
@@ -21,7 +22,11 @@ import { useAsk } from "@/lib/use-ask";
 import { useSave } from "@/lib/use-save";
 import { askAboutPhoto } from "@/server/assistant/functions";
 import { includeInSession } from "@/server/declutter/functions";
-import { checkDuplicates, saveNewItem } from "@/server/items/functions";
+import {
+  addToItem,
+  checkDuplicates,
+  saveNewItem,
+} from "@/server/items/functions";
 import { fetchPlaces } from "@/server/spaces/functions";
 
 /** The photo is kept here, so filling the form in from it never loses it. */
@@ -39,11 +44,39 @@ const PhotoField = ({
   onFill: () => void;
 }) => {
   const { t } = useI18n();
+  const [preview, setPreview] = useState<string>();
+  useEffect(() => {
+    if (!file) {
+      setPreview(undefined);
+      return;
+    }
+    const url = URL.createObjectURL(file);
+    setPreview(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
   return (
     <div className="stack">
-      <label className="add-photo wide">
-        <ImagePlus aria-hidden size={24} />
-        <span className="one-line">{file?.name || t("photo.add")}</span>
+      <label className="photo-picker press">
+        {preview ? (
+          <>
+            <img
+              alt=""
+              className="preview"
+              height={200}
+              src={preview}
+              width={400}
+            />
+            <span className="button quiet compact change">
+              {t("photo.change")}
+            </span>
+          </>
+        ) : (
+          <>
+            <Drawing name="camera" size={54} />
+            <strong>{t("photo.attach")}</strong>
+            <span className="secondary small">{t("photo.attachBody")}</span>
+          </>
+        )}
         <input
           accept="image/*"
           onChange={(event) => onFile(event.target.files?.[0] ?? null)}
@@ -71,6 +104,49 @@ const PhotoField = ({
   );
 };
 
+/** IV-05: the same item again, or a different one with a similar name. */
+const Duplicates = ({
+  items,
+  onMerge,
+  pending,
+  quantity,
+}: {
+  items: ItemSummary[];
+  onMerge: (item: ItemSummary) => void;
+  pending: boolean;
+  quantity: number;
+}) => {
+  const { t } = useI18n();
+  // An item waiting to leave cannot change (D-24).
+  const mergeable = items.filter((item) => item.lifecycle === "active");
+  return (
+    <section className="stack" role="alert">
+      <div className="note warning">
+        <span>
+          <strong>{t("duplicate.title")}</strong>
+          <br />
+          {t("duplicate.body")}
+        </span>
+      </div>
+      <ItemList items={items} />
+      {mergeable.map((item) => (
+        <button
+          className="button quiet press"
+          disabled={pending}
+          key={item.id}
+          onClick={() => onMerge(item)}
+          type="button"
+        >
+          {t("duplicate.merge", {
+            name: item.name,
+            total: item.quantity + quantity,
+          })}
+        </button>
+      ))}
+    </section>
+  );
+};
+
 /** CP-01 to CP-03 for manual entry (IV-01, IV-05, DC-03) */
 const NewItem = () => {
   const { locale, t } = useI18n();
@@ -84,6 +160,7 @@ const NewItem = () => {
   const [placeId, setPlaceId] = useState(place ?? "");
   const [draft, setDraft] = useState<PhotoDraft | null>(null);
   const [duplicates, setDuplicates] = useState<ItemSummary[]>([]);
+  const [checkedQuantity, setCheckedQuantity] = useState(1);
   /** The name the person already confirmed is a different item. */
   const reviewedName = useRef<string>(undefined);
   // Stays the same across retries, so one form can only create one item.
@@ -110,6 +187,37 @@ const NewItem = () => {
     }
   };
 
+  /** Adds the photo, then goes back to the session or on to the item. */
+  const finish = async (
+    itemId: string,
+    done: MessageKey,
+    withoutPhoto: MessageKey,
+    name = ""
+  ) => {
+    const uploaded =
+      photo && photo.size > 0
+        ? await sendPhoto(itemId, photo).catch(() => ({ ok: false }))
+        : { ok: true };
+    if (session) {
+      const included = await includeInSession({
+        data: { itemId, sessionId: session },
+      }).catch(() => ({ ok: false }));
+      showToast(t(included.ok ? "session.added" : "session.addFailed"));
+      await navigate({
+        to: "/declutter/$sessionId",
+        params: { sessionId: session },
+        replace: true,
+      });
+      return;
+    }
+    showToast(t(uploaded.ok ? done : withoutPhoto, { name }));
+    await navigate({
+      to: "/items/$itemId",
+      params: { itemId },
+      replace: true,
+    });
+  };
+
   const submit = async (fields: ItemFields) => {
     if (reviewedName.current !== fields.name) {
       const check = await save(() =>
@@ -119,6 +227,7 @@ const NewItem = () => {
         return;
       }
       setDuplicates(check.data);
+      setCheckedQuantity(fields.quantity);
       reviewedName.current = fields.name;
       if (check.data.length) {
         return;
@@ -138,29 +247,35 @@ const NewItem = () => {
     if (!created) {
       return;
     }
-    const itemId = created.data.id;
-    const uploaded =
-      photo && photo.size > 0
-        ? await sendPhoto(itemId, photo).catch(() => ({ ok: false }))
-        : { ok: true };
-    if (session) {
-      const included = await includeInSession({
-        data: { itemId, sessionId: session },
-      }).catch(() => ({ ok: false }));
-      showToast(t(included.ok ? "session.added" : "session.addFailed"));
-      await navigate({
-        to: "/declutter/$sessionId",
-        params: { sessionId: session },
-        replace: true,
-      });
+    await finish(created.data.id, "item.saved", "item.savedNoPhoto");
+  };
+
+  const merge = async (item: ItemSummary) => {
+    const merged = await save(() =>
+      addToItem({
+        data: {
+          id: item.id,
+          expectedVersion: item.version,
+          quantity: checkedQuantity,
+        },
+      })
+    );
+    if (merged) {
+      await finish(
+        item.id,
+        "duplicate.merged",
+        "duplicate.mergedNoPhoto",
+        item.name
+      );
       return;
     }
-    showToast(t(uploaded.ok ? "item.saved" : "item.savedNoPhoto"));
-    await navigate({
-      to: "/items/$itemId",
-      params: { itemId },
-      replace: true,
-    });
+    // Someone changed it meanwhile: show the current quantity before trying again.
+    const latest = await checkDuplicates({ data: { name: item.name } }).catch(
+      () => null
+    );
+    if (latest?.ok) {
+      setDuplicates(latest.data);
+    }
   };
 
   return (
@@ -171,16 +286,12 @@ const NewItem = () => {
         error={error}
         footer={
           duplicates.length ? (
-            <section className="stack" role="alert">
-              <div className="note warning">
-                <span>
-                  <strong>{t("duplicate.title")}</strong>
-                  <br />
-                  {t("duplicate.body")}
-                </span>
-              </div>
-              <ItemList items={duplicates} />
-            </section>
+            <Duplicates
+              items={duplicates}
+              onMerge={merge}
+              pending={pending}
+              quantity={checkedQuantity}
+            />
           ) : null
         }
         initial={
@@ -197,6 +308,20 @@ const NewItem = () => {
         }
         // A new draft replaces what is in the fields.
         key={draft ? JSON.stringify(draft) : "empty"}
+        lead={
+          IS_DEMO ? null : (
+            <PhotoField
+              error={reading.error}
+              file={photo}
+              filling={reading.pending}
+              onFile={(file) => {
+                setPhoto(file);
+                reading.setError(undefined);
+              }}
+              onFill={fill}
+            />
+          )
+        }
         onSubmit={submit}
         pending={pending}
         submitLabel={t(duplicates.length ? "duplicate.save" : "item.save")}
@@ -209,18 +334,6 @@ const NewItem = () => {
           places={places}
           value={placeId}
         />
-        {IS_DEMO ? null : (
-          <PhotoField
-            error={reading.error}
-            file={photo}
-            filling={reading.pending}
-            onFile={(file) => {
-              setPhoto(file);
-              reading.setError(undefined);
-            }}
-            onFill={fill}
-          />
-        )}
       </ItemForm>
     </>
   );
