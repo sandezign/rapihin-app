@@ -135,7 +135,11 @@ const PlacePage = () => {
           </Link>
         ) : null}
         {editable ? (
-          <Link search={{ place: place.id }} to="/items/new">
+          <Link
+            className={buttonClass()}
+            search={{ place: place.id }}
+            to="/items/new"
+          >
             <Plus aria-hidden size={18} />
             {t("item.add")}
           </Link>

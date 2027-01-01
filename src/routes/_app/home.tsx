@@ -156,6 +156,7 @@ const NextCategory = ({ editable }: { editable: boolean }) => {
             aria-label={t(running ? "home.continueFor" : "declutter.startFor", {
               category,
             })}
+            className={buttonClass()}
             search={{ category: next.category }}
             to="/declutter/new"
           >

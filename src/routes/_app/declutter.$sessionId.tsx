@@ -132,7 +132,9 @@ const Summary = ({ session }: { session: DeclutterSession }) => {
           ))}
         </ul>
       </section>
-      <Link to="/activity">{t("session.openActivity")}</Link>
+      <Link className={buttonClass()} to="/activity">
+        {t("session.openActivity")}
+      </Link>
       <Link className={buttonClass({ variant: "quiet" })} to="/declutter">
         {t("session.backToRoadmap")}
       </Link>
