@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { CircleAlert, Users } from "lucide-react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import { fetchInvitation, joinFamily } from "@/server/family/functions";
@@ -89,14 +90,9 @@ const Join = () => {
         <p className="secondary small">
           {t("join.signedInAs", { name: user.name })}
         </p>
-        <button
-          className="button press"
-          disabled={pending || !hydrated}
-          onClick={accept}
-          type="button"
-        >
+        <Button disabled={pending || !hydrated} onClick={accept} type="button">
           {t(pending ? "join.joining" : "join.accept")}
-        </button>
+        </Button>
       </div>
     );
   }

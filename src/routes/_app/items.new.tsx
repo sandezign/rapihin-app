@@ -9,6 +9,7 @@ import { ItemList } from "@/components/items/item-list";
 import { PlaceSelect } from "@/components/items/place-select";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { PhotoDraft } from "@/lib/assistant";
@@ -84,15 +85,15 @@ const PhotoField = ({
         />
       </label>
       {file ? (
-        <button
-          className="button quiet press"
+        <Button
           disabled={filling}
           onClick={onFill}
           type="button"
+          variant="quiet"
         >
           <Sparkles aria-hidden size={18} />
           {filling ? t("capture.filling") : t("capture.fill")}
-        </button>
+        </Button>
       ) : null}
       {error ? (
         <p className="field-error" role="alert">
@@ -130,18 +131,18 @@ const Duplicates = ({
       </div>
       <ItemList items={items} />
       {mergeable.map((item) => (
-        <button
-          className="button quiet press"
+        <Button
           disabled={pending}
           key={item.id}
           onClick={() => onMerge(item)}
           type="button"
+          variant="quiet"
         >
           {t("duplicate.merge", {
             name: item.name,
             total: item.quantity + quantity,
           })}
-        </button>
+        </Button>
       ))}
     </section>
   );

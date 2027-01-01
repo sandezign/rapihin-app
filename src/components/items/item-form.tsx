@@ -4,6 +4,7 @@ import type { FormEvent, ReactNode } from "react";
 import { useId, useRef, useState } from "react";
 import { CategorySuggestion } from "@/components/assistant/category-suggestion";
 import { Drawing } from "@/components/drawing";
+import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { TextInput } from "@/components/ui/text-input";
 import { useI18n } from "@/i18n/provider";
@@ -222,13 +223,9 @@ export const ItemForm = ({
           {t(error)}
         </p>
       ) : null}
-      <button
-        className="button press"
-        disabled={pending || !hydrated}
-        type="submit"
-      >
+      <Button disabled={pending || !hydrated} type="submit">
         {buttonLabel}
-      </button>
+      </Button>
     </form>
   );
 };

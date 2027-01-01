@@ -10,6 +10,7 @@ import { formatPath, ItemList } from "@/components/items/item-list";
 import { PageHeader } from "@/components/page-header";
 import { AddPlaceDialog } from "@/components/spaces/add-place";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { NameDialog } from "@/components/ui/name-dialog";
 import { useI18n } from "@/i18n/provider";
@@ -102,10 +103,10 @@ const PlacePage = () => {
             </ul>
           ) : null}
           {editable ? (
-            <button
-              className="button quiet press"
+            <Button
               onClick={() => setOpen("add")}
               type="button"
+              variant="quiet"
             >
               <Plus aria-hidden size={18} />
               {t(
@@ -113,7 +114,7 @@ const PlacePage = () => {
                   ? "spaces.addStorage"
                   : "spaces.addSection"
               )}
-            </button>
+            </Button>
           ) : null}
         </section>
       )}
@@ -155,20 +156,21 @@ const PlacePage = () => {
       </section>
       {editable ? (
         <div className="columns">
-          <button
-            className="button quiet press"
+          <Button
             onClick={() => setOpen("rename")}
             type="button"
+            variant="quiet"
           >
             {t("spaces.rename")}
-          </button>
-          <button
-            className="button quiet danger press"
+          </Button>
+          <Button
+            danger
             onClick={() => setOpen("delete")}
             type="button"
+            variant="quiet"
           >
             {t("spaces.delete")}
-          </button>
+          </Button>
         </div>
       ) : null}
       {open === "add" ? (

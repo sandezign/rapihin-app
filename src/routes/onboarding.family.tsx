@@ -7,6 +7,7 @@ import {
 } from "@tanstack/react-router";
 import type { FormEvent } from "react";
 import { useRef, useState } from "react";
+import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/ui/text-input";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
@@ -65,13 +66,9 @@ const CreateFamily = () => {
           placeholder={t("family.namePlaceholder")}
           required
         />
-        <button
-          className="button press"
-          disabled={pending || !hydrated}
-          type="submit"
-        >
+        <Button disabled={pending || !hydrated} type="submit">
           {t(pending ? "common.saving" : "family.create")}
-        </button>
+        </Button>
       </form>
       <p className="note">{t("family.haveInvite")}</p>
     </main>

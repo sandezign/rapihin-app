@@ -13,6 +13,7 @@ import { useId, useRef, useState } from "react";
 import { ActionCard } from "@/components/assistant/action-card";
 import { AiLabel } from "@/components/assistant/ai-label";
 import { ItemList } from "@/components/items/item-list";
+import { IconButton } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { ChatReply, ChatTurn } from "@/lib/assistant";
@@ -180,14 +181,13 @@ const Chat = () => {
           type="text"
           value={text}
         />
-        <button
+        <IconButton
           aria-label={t("assistant.send")}
-          className="icon-button press"
           disabled={pending || !text.trim()}
           type="submit"
         >
           <SendHorizontal aria-hidden size={20} />
-        </button>
+        </IconButton>
       </form>
       <p className="secondary small">{t("assistant.private")}</p>
     </>

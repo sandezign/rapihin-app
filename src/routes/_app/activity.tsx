@@ -10,6 +10,7 @@ import { Drawing } from "@/components/drawing";
 import { RemindersCard } from "@/components/family/reminders-card";
 import { Thumb } from "@/components/items/thumb";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { ActionKind } from "@/lib/declutter";
@@ -61,18 +62,19 @@ const ApprovalActions = ({
   const target = { id: item.id, expectedVersion: item.version };
   return approval.canResolve ? (
     <>
-      <button
-        className="button quiet compact press"
+      <Button
+        compact
         disabled={pending}
         onClick={() =>
           run(() => refuseItemRelease({ data: target }), "approval.refused")
         }
         type="button"
+        variant="quiet"
       >
         {t("approval.refuse")}
-      </button>
-      <button
-        className="button compact press"
+      </Button>
+      <Button
+        compact
         disabled={pending}
         onClick={() =>
           run(() => approveItemRelease({ data: target }), "approval.approved")
@@ -80,7 +82,7 @@ const ApprovalActions = ({
         type="button"
       >
         {t("approval.approve")}
-      </button>
+      </Button>
     </>
   ) : null;
 };
@@ -105,33 +107,31 @@ const ActionRow = ({
   const close = () => setOpen(false);
 
   const openButton = (label: MessageKey) => (
-    <button
-      className="button compact press"
-      onClick={() => setOpen(true)}
-      type="button"
-    >
+    <Button compact onClick={() => setOpen(true)} type="button">
       {t(label)}
-    </button>
+    </Button>
   );
   const cancelButton = (
-    <button
-      className="button quiet compact press"
+    <Button
+      compact
       disabled={pending}
       onClick={cancelRelease}
       type="button"
+      variant="quiet"
     >
       {t("release.cancel")}
-    </button>
+    </Button>
   );
   const snoozeButton = (
-    <button
-      className="button quiet compact press"
+    <Button
+      compact
       disabled={pending}
       onClick={() => snooze(today)}
       type="button"
+      variant="quiet"
     >
       {t("activity.snooze")}
-    </button>
+    </Button>
   );
   const actions: Record<ActionKind, ReactNode> = {
     release: (
@@ -153,25 +153,21 @@ const ActionRow = ({
       </>
     ),
     followUp: (
-      <button
-        className="button compact press"
-        disabled={pending}
-        onClick={finishFollowUp}
-        type="button"
-      >
+      <Button compact disabled={pending} onClick={finishFollowUp} type="button">
         {t("common.done")}
-      </button>
+      </Button>
     ),
     later: (
       <>
         {snoozeButton}
-        <button
-          className="button quiet compact press"
+        <Button
+          compact
           onClick={() => setOpen(true)}
           type="button"
+          variant="quiet"
         >
           {t("common.change")}
-        </button>
+        </Button>
       </>
     ),
   };

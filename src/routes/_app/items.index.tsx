@@ -9,6 +9,7 @@ import {
 import { Drawing } from "@/components/drawing";
 import { formatPath, ItemList } from "@/components/items/item-list";
 import { ItemTiles } from "@/components/items/item-tiles";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { SearchAnswer } from "@/lib/assistant";
 import type { ItemSummary, Place } from "@/lib/inventory";
@@ -284,8 +285,7 @@ const ItemsPage = () => {
           </p>
           <Results items={found.items} />
           {found.total > found.items.length ? (
-            <button
-              className="button quiet press"
+            <Button
               onClick={() =>
                 navigate({
                   replace: true,
@@ -300,9 +300,10 @@ const ItemsPage = () => {
                 })
               }
               type="button"
+              variant="quiet"
             >
               {t("items.more")}
-            </button>
+            </Button>
           ) : null}
         </section>
       ) : null}

@@ -1,5 +1,6 @@
 import { Sparkles } from "lucide-react";
 import { formatPath, ItemList } from "@/components/items/item-list";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { SearchAnswer } from "@/lib/assistant";
 import type { Place } from "@/lib/inventory";
@@ -57,9 +58,9 @@ export const QuestionAnswer = ({
       ) : (
         <p className="note">{t("search.noMatch")}</p>
       )}
-      <button className="button quiet press" onClick={onClose} type="button">
+      <Button onClick={onClose} type="button" variant="quiet">
         {t("search.close")}
-      </button>
+      </Button>
     </section>
   );
 };

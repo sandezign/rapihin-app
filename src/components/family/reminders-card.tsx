@@ -3,6 +3,7 @@ import { CalendarCheck, Lightbulb } from "lucide-react";
 import { useState } from "react";
 import { SimulatedBadge } from "@/components/assistant/simulated-badge";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { useFormatDate } from "@/lib/use-format-date";
 import { completeReview } from "@/server/family/functions";
@@ -76,14 +77,15 @@ export const RemindersCard = ({ reminders }: { reminders: Reminders }) => {
             <strong>{t("reminders.checkupDue")}</strong>
           </p>
           <p className="secondary small">{t("reminders.checkupBody")}</p>
-          <button
-            className="button quiet compact press"
+          <Button
+            compact
             disabled={pending}
             onClick={done}
             type="button"
+            variant="quiet"
           >
             {t("reminders.checkupDone")}
-          </button>
+          </Button>
         </div>
       ) : null}
       {suggestions.length ? (

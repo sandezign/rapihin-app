@@ -1,6 +1,7 @@
 import { Sparkles } from "lucide-react";
 import type { RefObject } from "react";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { CategorySuggestion as Suggestion } from "@/lib/assistant";
 import type { Category } from "@/lib/inventory";
@@ -47,8 +48,8 @@ export const CategorySuggestion = ({
             <br />
             <span className="secondary small">{suggestion.reason}</span>
           </p>
-          <button
-            className="button compact press"
+          <Button
+            compact
             onClick={() => {
               onUse(suggestion.category);
               setSuggestion(null);
@@ -56,7 +57,7 @@ export const CategorySuggestion = ({
             type="button"
           >
             {t("category.use")}
-          </button>
+          </Button>
         </div>
       ) : (
         <button

@@ -2,6 +2,7 @@ import { useRouter } from "@tanstack/react-router";
 import { Copy, Share2 } from "lucide-react";
 import { useState } from "react";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
@@ -94,14 +95,9 @@ export const InviteCard = ({
         <p className="secondary small">
           {t(HINTS[chosen] ?? "invite.roleHint.member")}
         </p>
-        <button
-          className="button press"
-          disabled={pending}
-          onClick={create}
-          type="button"
-        >
+        <Button disabled={pending} onClick={create} type="button">
           {t(pending ? "invite.creating" : "invite.create")}
-        </button>
+        </Button>
         {error ? (
           <p className="note error" role="alert">
             {t(error)}
@@ -120,23 +116,25 @@ export const InviteCard = ({
               {t("invite.expires", { date: formatDate(created.expiresAt) })}
             </p>
             <div className="draft-actions">
-              <button
-                className="button quiet compact press"
+              <Button
+                compact
                 onClick={() => copy(created.link)}
                 type="button"
+                variant="quiet"
               >
                 <Copy aria-hidden size={16} />
                 {t("invite.copy")}
-              </button>
+              </Button>
               {typeof navigator !== "undefined" && "share" in navigator ? (
-                <button
-                  className="button quiet compact press"
+                <Button
+                  compact
                   onClick={() => share(created.link)}
                   type="button"
+                  variant="quiet"
                 >
                   <Share2 aria-hidden size={16} />
                   {t("invite.share")}
-                </button>
+                </Button>
               ) : null}
             </div>
           </div>
@@ -161,13 +159,14 @@ export const InviteCard = ({
                     })}
                   </span>
                 </span>
-                <button
-                  className="button quiet compact press"
+                <Button
+                  compact
                   onClick={() => revoke(invitation.id)}
                   type="button"
+                  variant="quiet"
                 >
                   {t("invite.revoke")}
-                </button>
+                </Button>
               </li>
             ))}
           </ul>

@@ -20,6 +20,7 @@ import { Thumb } from "@/components/items/thumb";
 import { Circled } from "@/components/marks";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { DeclutterSession } from "@/lib/declutter";
@@ -205,22 +206,21 @@ const Review = ({ item, onSkip }: { item: ItemDetail; onSkip: () => void }) => {
         ) : null}
       </section>
       <div className="session-actions">
-        <button
-          className="button plain press"
+        <Button
           disabled={pending || !hydrated}
           onClick={onSkip}
           type="button"
+          variant="plain"
         >
           {t("session.skip")}
-        </button>
-        <button
-          className="button press"
+        </Button>
+        <Button
           disabled={pending || !(hydrated && fields.decision)}
           onClick={submit}
           type="button"
         >
           {t(saveLabel)}
-        </button>
+        </Button>
       </div>
       {splitting ? (
         <SplitDialog item={item} onClose={() => setSplitting(false)} />
@@ -254,25 +254,16 @@ const Finish = ({
         <>
           <h2>{t("session.skippedTitle", { count: skipped })}</h2>
           <p className="secondary">{t("session.skippedBody")}</p>
-          <button
-            className="button quiet press"
-            onClick={onReviewSkipped}
-            type="button"
-          >
+          <Button onClick={onReviewSkipped} type="button" variant="quiet">
             {t("session.reviewSkipped")}
-          </button>
+          </Button>
         </>
       ) : (
         <h2>{t("activity.emptyTitle")}</h2>
       )}
-      <button
-        className="button press"
-        disabled={pending}
-        onClick={finish}
-        type="button"
-      >
+      <Button disabled={pending} onClick={finish} type="button">
         {t("session.finish")}
-      </button>
+      </Button>
       {error ? (
         <p className="field-error" role="alert">
           {t(error)}

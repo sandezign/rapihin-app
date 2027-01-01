@@ -1,6 +1,7 @@
 import { Link, useRouter } from "@tanstack/react-router";
 import { CircleAlert, SearchX } from "lucide-react";
 import type { ReactNode } from "react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 
 const StatusPage = ({
@@ -30,13 +31,9 @@ export const ErrorPage = () => {
   return (
     <StatusPage
       action={
-        <button
-          className="button press"
-          onClick={() => router.invalidate()}
-          type="button"
-        >
+        <Button onClick={() => router.invalidate()} type="button">
           {t("common.retry")}
-        </button>
+        </Button>
       }
       body={t("error.body")}
       icon={<CircleAlert aria-hidden />}

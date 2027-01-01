@@ -1,5 +1,6 @@
 import { useHydrated } from "@tanstack/react-router";
 import { useState } from "react";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { authClient } from "@/lib/auth-client";
 import { unwrap } from "@/lib/unwrap";
@@ -48,14 +49,9 @@ const TryDemo = ({ next }: { next?: string }) => {
 
   return (
     <div className="stack">
-      <button
-        className="button press"
-        disabled={pending || !hydrated}
-        onClick={start}
-        type="button"
-      >
+      <Button disabled={pending || !hydrated} onClick={start} type="button">
         {t(pending ? "demo.preparing" : "demo.start")}
-      </button>
+      </Button>
       <p className="secondary small">{t("demo.note")}</p>
       {failed ? (
         <p className="field-error" role="alert">

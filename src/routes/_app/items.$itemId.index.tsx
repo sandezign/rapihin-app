@@ -7,6 +7,7 @@ import { MoveSheet } from "@/components/items/move-sheet";
 import { PhotoGallery } from "@/components/items/photo-gallery";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import { todayIn } from "@/lib/declutter";
 import type { ItemDetail, ItemEvent, Place } from "@/lib/inventory";
@@ -90,14 +91,14 @@ const LocationCard = ({
       </p>
       {editable ? (
         <div className="stack">
-          <button
-            className="button dark press"
+          <Button
             disabled={pending}
             onClick={main.run}
             type="button"
+            variant="dark"
           >
             {t(main.label)}
-          </button>
+          </Button>
           {item.placePath && !checkedToday ? (
             <button
               className="text-link plain"

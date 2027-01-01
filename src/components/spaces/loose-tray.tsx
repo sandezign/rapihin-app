@@ -1,5 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { Thumb } from "@/components/items/thumb";
+import { Button } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { ItemSummary } from "@/lib/inventory";
 import { useSpaces } from "./spaces-context";
@@ -29,13 +30,9 @@ export const LooseTray = ({
           <span className="row-title">{held.name}</span>
           <span className="secondary small">{t("spaces.heldBody")}</span>
         </span>
-        <button
-          className="button quiet compact press"
-          onClick={() => onPick()}
-          type="button"
-        >
+        <Button compact onClick={() => onPick()} type="button" variant="quiet">
           {t("common.cancel")}
-        </button>
+        </Button>
       </div>
     );
   }
