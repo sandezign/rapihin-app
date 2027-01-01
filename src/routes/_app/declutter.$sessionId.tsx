@@ -20,7 +20,7 @@ import { Thumb } from "@/components/items/thumb";
 import { Circled } from "@/components/marks";
 import { PageHeader } from "@/components/page-header";
 import { useToast } from "@/components/toast";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { DeclutterSession } from "@/lib/declutter";
@@ -132,10 +132,8 @@ const Summary = ({ session }: { session: DeclutterSession }) => {
           ))}
         </ul>
       </section>
-      <Link className="button press" to="/activity">
-        {t("session.openActivity")}
-      </Link>
-      <Link className="button quiet press" to="/declutter">
+      <Link to="/activity">{t("session.openActivity")}</Link>
+      <Link className={buttonClass({ variant: "quiet" })} to="/declutter">
         {t("session.backToRoadmap")}
       </Link>
     </>

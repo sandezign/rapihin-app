@@ -46,11 +46,7 @@ export const NotFoundPage = () => {
   const { t } = useI18n();
   return (
     <StatusPage
-      action={
-        <Link className="button press" to="/home">
-          {t("nav.home")}
-        </Link>
-      }
+      action={<Link to="/home">{t("nav.home")}</Link>}
       body={t("error.notFoundBody")}
       icon={<SearchX aria-hidden />}
       title={t("error.notFoundTitle")}

@@ -10,7 +10,7 @@ import { formatPath, ItemList } from "@/components/items/item-list";
 import { PageHeader } from "@/components/page-header";
 import { AddPlaceDialog } from "@/components/spaces/add-place";
 import { useToast } from "@/components/toast";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { FormDialog } from "@/components/ui/form-dialog";
 import { NameDialog } from "@/components/ui/name-dialog";
 import { useI18n } from "@/i18n/provider";
@@ -127,7 +127,7 @@ const PlacePage = () => {
         )}
         {found.total > found.items.length ? (
           <Link
-            className="button quiet press"
+            className={buttonClass({ variant: "quiet" })}
             search={{ place: place.id }}
             to="/items"
           >
@@ -135,18 +135,14 @@ const PlacePage = () => {
           </Link>
         ) : null}
         {editable ? (
-          <Link
-            className="button press"
-            search={{ place: place.id }}
-            to="/items/new"
-          >
+          <Link search={{ place: place.id }} to="/items/new">
             <Plus aria-hidden size={18} />
             {t("item.add")}
           </Link>
         ) : null}
         {editable && found.items.length ? (
           <Link
-            className="button quiet press"
+            className={buttonClass({ variant: "quiet" })}
             search={{ place: place.id }}
             to="/declutter/new"
           >

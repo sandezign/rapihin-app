@@ -2,6 +2,37 @@ import type { ComponentPropsWithRef } from "react";
 
 type Variant = "default" | "dark" | "quiet" | "plain" | "floating";
 
+interface ButtonClassOptions {
+  className?: string;
+  compact?: boolean;
+  danger?: boolean;
+  destructive?: boolean;
+  variant?: Variant;
+}
+
+/**
+ * The classes for the app's button look, for elements that cannot be a
+ * `Button`, such as a router `Link` (its typed `to` and `search` stay checked).
+ */
+export const buttonClass = ({
+  className,
+  compact = false,
+  danger = false,
+  destructive = false,
+  variant = "default",
+}: ButtonClassOptions = {}) =>
+  [
+    "button",
+    VARIANT_CLASS[variant],
+    compact ? "compact" : "",
+    danger ? "danger" : "",
+    destructive ? "destructive" : "",
+    "press",
+    className ?? "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
 type ButtonProps = ComponentPropsWithRef<"button"> & {
   compact?: boolean;
   /** Red text, for actions that remove or discard something. */
@@ -31,20 +62,18 @@ export const Button = ({
   destructive = false,
   variant = "default",
   ...props
-}: ButtonProps) => {
-  const classes = [
-    "button",
-    VARIANT_CLASS[variant],
-    compact ? "compact" : "",
-    danger ? "danger" : "",
-    destructive ? "destructive" : "",
-    "press",
-    className ?? "",
-  ]
-    .filter(Boolean)
-    .join(" ");
-  return <button className={classes} {...props} />;
-};
+}: ButtonProps) => (
+  <button
+    className={buttonClass({
+      className,
+      compact,
+      danger,
+      destructive,
+      variant,
+    })}
+    {...props}
+  />
+);
 
 type IconButtonProps = ComponentPropsWithRef<"button"> & {
   /** A round surface behind the icon, for use over photos and content. */

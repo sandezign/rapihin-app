@@ -6,6 +6,7 @@ import { CategorySuggestion } from "@/components/assistant/category-suggestion";
 import { Drawing } from "@/components/drawing";
 import { Button } from "@/components/ui/button";
 import { ChoiceChips } from "@/components/ui/choice-chips";
+import { SelectField } from "@/components/ui/select-field";
 import { TextInput } from "@/components/ui/text-input";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
@@ -176,20 +177,18 @@ export const ItemForm = ({
           onChange={setQuantity}
           value={quantity}
         />
-        <div className="field">
-          <label htmlFor={conditionId}>{t("item.condition")}</label>
-          <select
-            defaultValue={initial.condition}
-            id={conditionId}
-            name="condition"
-          >
-            {CONDITIONS.map((condition) => (
-              <option key={condition} value={condition}>
-                {t(`condition.${condition}`)}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField
+          defaultValue={initial.condition}
+          id={conditionId}
+          label={t("item.condition")}
+          name="condition"
+        >
+          {CONDITIONS.map((condition) => (
+            <option key={condition} value={condition}>
+              {t(`condition.${condition}`)}
+            </option>
+          ))}
+        </SelectField>
       </div>
       <div className="stack">
         <ChoiceChips

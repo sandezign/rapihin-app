@@ -1,5 +1,5 @@
 import type { ComponentPropsWithRef } from "react";
-import { useId } from "react";
+import { SelectField } from "@/components/ui/select-field";
 import type { Place } from "@/lib/inventory";
 import { formatPath } from "./item-list";
 
@@ -13,19 +13,13 @@ export const PlaceSelect = ({
   emptyLabel: string;
   label: string;
   places: Place[];
-}) => {
-  const id = useId();
-  return (
-    <div className="field">
-      <label htmlFor={id}>{label}</label>
-      <select {...props} id={id}>
-        <option value="">{emptyLabel}</option>
-        {places.map((place) => (
-          <option key={place.id} value={place.id}>
-            {formatPath(place.path)}
-          </option>
-        ))}
-      </select>
-    </div>
-  );
-};
+}) => (
+  <SelectField label={label} {...props}>
+    <option value="">{emptyLabel}</option>
+    {places.map((place) => (
+      <option key={place.id} value={place.id}>
+        {formatPath(place.path)}
+      </option>
+    ))}
+  </SelectField>
+);

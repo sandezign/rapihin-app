@@ -172,11 +172,7 @@ const SetupPage = () => {
           </span>
           <h2>{t("setup.emptyTitle")}</h2>
           <p className="secondary">{t("setup.emptyBody")}</p>
-          <Link
-            className="button press"
-            search={{ category, place }}
-            to="/items/new"
-          >
+          <Link search={{ category, place }} to="/items/new">
             {t("item.add")}
           </Link>
         </div>

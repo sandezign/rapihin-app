@@ -9,7 +9,7 @@ import {
 import { Drawing } from "@/components/drawing";
 import { formatPath, ItemList } from "@/components/items/item-list";
 import { ItemTiles } from "@/components/items/item-tiles";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { SearchAnswer } from "@/lib/assistant";
 import type { ItemSummary, Place } from "@/lib/inventory";
@@ -99,7 +99,11 @@ const NoItems = ({ filtered }: { filtered: boolean }) => {
         {t(filtered ? "items.noMatchBody" : "items.emptyBody")}
       </p>
       {filtered ? (
-        <Link className="button quiet press" search={{}} to="/items">
+        <Link
+          className={buttonClass({ variant: "quiet" })}
+          search={{}}
+          to="/items"
+        >
           {t("items.clear")}
         </Link>
       ) : null}
@@ -264,7 +268,7 @@ const ItemsPage = () => {
       <Filters places={places} />
       {can(workspace.role, "inventory.edit") ? (
         <Link
-          className="button floating press"
+          className={buttonClass({ variant: "floating" })}
           search={
             search.place && search.place !== "none"
               ? { place: search.place }

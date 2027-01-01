@@ -8,6 +8,7 @@ import { RemindersCard } from "@/components/family/reminders-card";
 import { GettingStarted } from "@/components/home/getting-started";
 import { Thumb, ThumbStack } from "@/components/items/thumb";
 import { Circled, Highlighted } from "@/components/marks";
+import { buttonClass } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import type { ActionKind } from "@/lib/declutter";
@@ -155,7 +156,6 @@ const NextCategory = ({ editable }: { editable: boolean }) => {
             aria-label={t(running ? "home.continueFor" : "declutter.startFor", {
               category,
             })}
-            className="button press"
             search={{ category: next.category }}
             to="/declutter/new"
           >
@@ -206,14 +206,14 @@ const Finished = () => {
       </div>
       {unplaced ? (
         <Link
-          className="button quiet press"
+          className={buttonClass({ variant: "quiet" })}
           search={{ place: "none" }}
           to="/items"
         >
           {t("home.givePlace")}
         </Link>
       ) : (
-        <Link className="button quiet press" to="/spaces">
+        <Link className={buttonClass({ variant: "quiet" })} to="/spaces">
           {t(stale ? "home.checkStale" : "home.viewSpaces")}
         </Link>
       )}
@@ -280,11 +280,11 @@ const Dashboard = ({ editable }: { editable: boolean }) => {
       <div className="home-column">
         {editable ? (
           <div className="columns">
-            <Link className="button quiet press" to="/items/new">
+            <Link className={buttonClass({ variant: "quiet" })} to="/items/new">
               <Camera aria-hidden size={19} />
               {t("item.add")}
             </Link>
-            <Link className="button quiet press" to="/spaces">
+            <Link className={buttonClass({ variant: "quiet" })} to="/spaces">
               <MapPin aria-hidden size={19} />
               {t("home.organize")}
             </Link>

@@ -7,7 +7,7 @@ import {
 } from "@tanstack/react-router";
 import { CircleAlert, Users } from "lucide-react";
 import { useState } from "react";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { useI18n } from "@/i18n/provider";
 import type { MessageKey } from "@/i18n/translate";
 import { fetchInvitation, joinFamily } from "@/server/family/functions";
@@ -34,7 +34,7 @@ const Join = () => {
           <h1>{t("join.invalidTitle")}</h1>
           <p className="lead">{t("error.invitation_invalid")}</p>
         </div>
-        <Link className="button quiet press" to="/">
+        <Link className={buttonClass({ variant: "quiet" })} to="/">
           {t("common.back")}
         </Link>
       </main>
@@ -61,11 +61,7 @@ const Join = () => {
   };
 
   let action = (
-    <Link
-      className="button press"
-      search={{ next: `/join/${token}` }}
-      to="/auth"
-    >
+    <Link search={{ next: `/join/${token}` }} to="/auth">
       {t("join.signIn")}
     </Link>
   );
@@ -79,7 +75,7 @@ const Join = () => {
             {t("join.alreadyBody")}
           </span>
         </div>
-        <Link className="button quiet press" to="/home">
+        <Link className={buttonClass({ variant: "quiet" })} to="/home">
           {t("join.goHome")}
         </Link>
       </div>
